@@ -18,9 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## SmartTrip
 
-- simulation-lab é a única aplicação ativa. Evolua esta base, sem aplicações paralelas por etapa.
+- `simulation-lab` é a única aplicação ativa. Evolua esta base, sem aplicações paralelas por etapa.
 - Preserve funcionalidades homologadas e mantenha cálculos físicos independentes da renderização.
-- Centralize contratos e fontes dos assets tridimensionais em ssets/; mantenha um GLB ativo em public/.
+- Centralize contratos e fontes dos assets tridimensionais em `assets/`; mantenha um GLB ativo em `public/`.
 - Execute testes de regressão proporcionais à alteração antes de concluir.
 - Registre a evolução do código em Git.
-
