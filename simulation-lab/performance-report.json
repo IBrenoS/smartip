@@ -1,0 +1,75 @@
+{
+  "methodology": "Chrome real, build de produção, viewport 1600x900 DPR 1, Canvas contínuo; três janelas de rAF de 5 s: repouso, simulação 36 km/h e arrasto orbital durante simulação. Intervalos rAF não são tempo exclusivo da GPU nem apresentação de frame.",
+  "browser": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "Win32",
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "dpr": 1,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1050 Ti (0x00001C82) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webglVersion": 2,
+    "glb": {
+      "durationMs": 110.5,
+      "downloadMs": 103.5,
+      "transferSize": 275234,
+      "loadAndProcessMs": 320.09999990463257,
+      "processingAfterDownloadMs": 209.59999990463257
+    },
+    "sceneTriangles": 29536
+  },
+  "load": {
+    "navigationToReadyWallMs": 984,
+    "firstPresentedFrameMs": null,
+    "firstPresentedFrameStatus": "BLOCKED"
+  },
+  "static": {
+    "samples": 301,
+    "durationMs": 5016.599999999999,
+    "meanMs": 16.66644518272425,
+    "meanFps": 60.00079735278875,
+    "medianMs": 16.699999999999818,
+    "p95Ms": 16.800000000000182,
+    "maxMs": 16.899999999999864,
+    "above33_3Ms": 0,
+    "drawCalls": 70,
+    "renderedTriangles": 59154
+  },
+  "running": {
+    "samples": 300,
+    "durationMs": 4999.700000000001,
+    "meanMs": 16.66566666666667,
+    "meanFps": 60.00360021601295,
+    "medianMs": 16.699999999999818,
+    "p95Ms": 16.799999999999272,
+    "maxMs": 16.900000000000546,
+    "above33_3Ms": 0,
+    "drawCalls": 69,
+    "renderedTriangles": 59132
+  },
+  "cameraInteraction": {
+    "samples": 300,
+    "durationMs": 4999.9,
+    "meanMs": 16.66633333333333,
+    "meanFps": 60.00120002400049,
+    "medianMs": 16.69999999999891,
+    "p95Ms": 16.799999999999272,
+    "maxMs": 16.899999999999636,
+    "above33_3Ms": 0,
+    "drawCalls": 98,
+    "renderedTriangles": 59270
+  },
+  "spk04Baseline": {
+    "staticFps": 60.00200006666889,
+    "cameraFps": 60.00100001666693,
+    "drawCalls": 50,
+    "renderedTriangles": 59074
+  },
+  "console": {
+    "warnings": [
+      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    ],
+    "errors": []
+  }
+}

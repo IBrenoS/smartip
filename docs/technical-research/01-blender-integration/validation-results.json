@@ -1,0 +1,398 @@
+{
+  "blender_version": "5.2.1 LTS",
+  "scene_name": "SmartTrip_SPK01",
+  "unit_system": "METRIC",
+  "scale_length": 1.0,
+  "length_unit": "METERS",
+  "total_tests": 10,
+  "passed": 10,
+  "failed": 0,
+  "blocked": 0,
+  "tests": [
+    {
+      "id": "T01",
+      "name": "Dimensões efetivas da carroceria e cabine",
+      "status": "PASS",
+      "expected": {
+        "Vehicle_Body": [
+          4.2,
+          1.8,
+          0.6
+        ],
+        "Vehicle_Cabin": [
+          2.1,
+          1.5,
+          0.55
+        ],
+        "tolerance_m": 0.001
+      },
+      "actual": {
+        "Vehicle_Body": [
+          4.2,
+          1.8,
+          0.6
+        ],
+        "Vehicle_Cabin": [
+          2.1,
+          1.5,
+          0.55
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "name": "Dimensões efetivas das quatro rodas",
+      "status": "PASS",
+      "expected": {
+        "dimensions_xyz_m": [
+          0.64,
+          0.22,
+          0.64
+        ],
+        "radius_m": 0.32,
+        "tolerance_m": 0.001
+      },
+      "actual": {
+        "Wheel_FL": [
+          0.64,
+          0.22,
+          0.64
+        ],
+        "Wheel_FR": [
+          0.64,
+          0.22,
+          0.64
+        ],
+        "Wheel_RL": [
+          0.64,
+          0.22,
+          0.64
+        ],
+        "Wheel_RR": [
+          0.64,
+          0.22,
+          0.64
+        ]
+      }
+    },
+    {
+      "id": "T03",
+      "name": "Pontos de origem das rodas e contato com o solo",
+      "status": "PASS",
+      "expected": {
+        "local_bbox_center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "world_min_z": 0.0,
+        "world_origin_z": 0.32,
+        "tolerance_m": 0.001
+      },
+      "actual": {
+        "Wheel_FL": {
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_origin": [
+            1.3,
+            0.88,
+            0.32
+          ],
+          "world_min_z": 0.0,
+          "world_max_z": 0.64,
+          "ground_top_z": 0.0,
+          "centered_at_origin": true,
+          "ground_contact": true
+        },
+        "Wheel_FR": {
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_origin": [
+            1.3,
+            -0.88,
+            0.32
+          ],
+          "world_min_z": 0.0,
+          "world_max_z": 0.64,
+          "ground_top_z": 0.0,
+          "centered_at_origin": true,
+          "ground_contact": true
+        },
+        "Wheel_RL": {
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_origin": [
+            -1.3,
+            0.88,
+            0.32
+          ],
+          "world_min_z": 0.0,
+          "world_max_z": 0.64,
+          "ground_top_z": 0.0,
+          "centered_at_origin": true,
+          "ground_contact": true
+        },
+        "Wheel_RR": {
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_origin": [
+            -1.3,
+            -0.88,
+            0.32
+          ],
+          "world_min_z": 0.0,
+          "world_max_z": 0.64,
+          "ground_top_z": 0.0,
+          "centered_at_origin": true,
+          "ground_contact": true
+        }
+      }
+    },
+    {
+      "id": "T04",
+      "name": "Rotação individual de Wheel_FL em 90 graus no eixo Y",
+      "status": "PASS",
+      "expected": {
+        "rotation_y_deg": 90.0,
+        "origin_preserved": [
+          1.3,
+          0.88,
+          0.32
+        ]
+      },
+      "actual": {
+        "rotation_euler_deg": [
+          0.0,
+          90.000003,
+          0.0
+        ],
+        "world_origin": [
+          1.3,
+          0.88,
+          0.32
+        ]
+      }
+    },
+    {
+      "id": "T05",
+      "name": "Isolamento da rotação da roda frente aos demais componentes",
+      "status": "PASS",
+      "actual": {
+        "matrix_world_unchanged": {
+          "Vehicle_Root": true,
+          "Vehicle_Body": true,
+          "Vehicle_Cabin": true,
+          "Wheel_FR": true,
+          "Wheel_RL": true,
+          "Wheel_RR": true
+        }
+      }
+    },
+    {
+      "id": "T06",
+      "name": "Restauração da transformação original de Wheel_FL",
+      "status": "PASS",
+      "actual": {
+        "rotation_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "matrix_world_restored": true
+      }
+    },
+    {
+      "id": "T07",
+      "name": "Deslocamento de Vehicle_Root em +1,0 m no eixo X",
+      "status": "PASS",
+      "expected": {
+        "world_location": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "actual": {
+        "world_location": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "T08",
+      "name": "Propagação do deslocamento para todos os componentes filhos",
+      "status": "PASS",
+      "expected": {
+        "delta_world_m": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "ground_unchanged": true
+      },
+      "actual": {
+        "children_deltas": {
+          "Vehicle_Body": {
+            "delta_world": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "new_world_pos": [
+              1.0,
+              0.0,
+              0.5
+            ],
+            "ok": true
+          },
+          "Vehicle_Cabin": {
+            "delta_world": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "new_world_pos": [
+              0.75,
+              0.0,
+              1.075
+            ],
+            "ok": true
+          },
+          "Wheel_FL": {
+            "delta_world": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "new_world_pos": [
+              2.3,
+              0.88,
+              0.32
+            ],
+            "ok": true
+          },
+          "Wheel_FR": {
+            "delta_world": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "new_world_pos": [
+              2.3,
+              -0.88,
+              0.32
+            ],
+            "ok": true
+          },
+          "Wheel_RL": {
+            "delta_world": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "new_world_pos": [
+              -0.3,
+              0.88,
+              0.32
+            ],
+            "ok": true
+          },
+          "Wheel_RR": {
+            "delta_world": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "new_world_pos": [
+              -0.3,
+              -0.88,
+              0.32
+            ],
+            "ok": true
+          }
+        },
+        "ground_unchanged": true
+      }
+    },
+    {
+      "id": "T09",
+      "name": "Restauração da posição original do conjunto",
+      "status": "PASS",
+      "actual": {
+        "positions_restored": {
+          "Vehicle_Root": true,
+          "Vehicle_Body": true,
+          "Vehicle_Cabin": true,
+          "Wheel_FL": true,
+          "Wheel_FR": true,
+          "Wheel_RL": true,
+          "Wheel_RR": true
+        }
+      }
+    },
+    {
+      "id": "T10",
+      "name": "Verificação de hierarquia, materiais, coleções e preservação da cena pré-existente",
+      "status": "PASS",
+      "actual": {
+        "hierarchy_ok": true,
+        "vehicle_root_children": [
+          "Vehicle_Body",
+          "Vehicle_Cabin",
+          "Wheel_FL",
+          "Wheel_FR",
+          "Wheel_RL",
+          "Wheel_RR"
+        ],
+        "collections_ok": true,
+        "collections": {
+          "ST_SPK01_VEHICLE": [
+            "Vehicle_Body",
+            "Vehicle_Cabin",
+            "Vehicle_Root",
+            "Wheel_FL",
+            "Wheel_FR",
+            "Wheel_RL",
+            "Wheel_RR"
+          ],
+          "ST_SPK01_ENVIRONMENT": [
+            "Camera_Inspection",
+            "Ground_Platform"
+          ],
+          "ST_SPK01_LIGHTING": [
+            "Fill_Area",
+            "Key_Sun",
+            "Rim_Area"
+          ]
+        },
+        "materials_ok": true,
+        "materials": {
+          "Vehicle_Body": "MAT_Vehicle_Body",
+          "Vehicle_Cabin": "MAT_Vehicle_Body",
+          "Ground_Platform": "MAT_Ground_Platform",
+          "Wheel_FL": "MAT_Wheel_Tire",
+          "Wheel_FR": "MAT_Wheel_Tire",
+          "Wheel_RL": "MAT_Wheel_Tire",
+          "Wheel_RR": "MAT_Wheel_Tire"
+        },
+        "preexisting_scene_preserved": true
+      }
+    }
+  ],
+  "blend_file": "D:\\smartip\\spikes\\01-blender-integration\\smarttrip-spk01.blend",
+  "results_json": "D:\\smartip\\spikes\\01-blender-integration\\validation-results.json"
+}

@@ -1,0 +1,822 @@
+{
+  "blender_version": "5.2.1 LTS",
+  "scene_name": "SmartTrip_SPK02",
+  "unit_system": "METRIC",
+  "scale_length": 1.0,
+  "length_unit": "METERS",
+  "total_tests": 13,
+  "passed": 13,
+  "failed": 0,
+  "blocked": 0,
+  "tests": [
+    {
+      "id": "T01",
+      "name": "Comunicação efetiva com o Blender e cena isolada",
+      "status": "PASS",
+      "actual": {
+        "blender_version": "5.2.1 LTS",
+        "scene_name": "SmartTrip_SPK02",
+        "unit_system": "METRIC",
+        "scale_length": 1.0,
+        "length_unit": "METERS"
+      }
+    },
+    {
+      "id": "T02",
+      "name": "Dimensões e escala do veículo e rodas",
+      "status": "PASS",
+      "actual": {
+        "body_dimensions_m": [
+          4.2028,
+          1.7991,
+          1.2237
+        ],
+        "vehicle_with_tires_no_mirrors_m": [
+          4.2097,
+          1.7991,
+          1.3837
+        ],
+        "outer_tire_to_tire_width_m": 1.78,
+        "full_vehicle_with_mirrors_m": [
+          4.2097,
+          2.0045,
+          1.3837
+        ],
+        "wheelbase_left_m": 2.6,
+        "wheelbase_right_m": 2.6,
+        "tire_dimensions_m": {
+          "Wheel_FL": [
+            0.64,
+            0.22,
+            0.64
+          ],
+          "Wheel_FR": [
+            0.64,
+            0.22,
+            0.64
+          ],
+          "Wheel_RL": [
+            0.64,
+            0.22,
+            0.64
+          ],
+          "Wheel_RR": [
+            0.64,
+            0.22,
+            0.64
+          ]
+        }
+      }
+    },
+    {
+      "id": "T03",
+      "name": "Hierarquia dos componentes e coleções",
+      "status": "PASS",
+      "actual": {
+        "root_children": [
+          "Headlights",
+          "Rear_Window",
+          "Side_Mirrors",
+          "Side_Windows",
+          "Taillights",
+          "Vehicle_Body",
+          "Vehicle_Trim_Exterior",
+          "Wheel_FL",
+          "Wheel_FR",
+          "Wheel_RL",
+          "Wheel_RR",
+          "Windshield"
+        ],
+        "wheel_subchildren_ok": true,
+        "st_spk02_vehicle_count": 21
+      }
+    },
+    {
+      "id": "T04",
+      "name": "Integridade dos materiais Principled BSDF compatíveis com glTF",
+      "status": "PASS",
+      "actual": {
+        "MAT_Paint_Metallic": {
+          "exists": true,
+          "node_types": [
+            "BSDF_PRINCIPLED",
+            "OUTPUT_MATERIAL"
+          ],
+          "gltf_compatible_simple_pbr": true,
+          "metallic": 0.86,
+          "roughness": 0.23,
+          "alpha": 1.0,
+          "emission_strength": 0.0
+        },
+        "MAT_Tire_Rubber": {
+          "exists": true,
+          "node_types": [
+            "BSDF_PRINCIPLED",
+            "OUTPUT_MATERIAL"
+          ],
+          "gltf_compatible_simple_pbr": true,
+          "metallic": 0.0,
+          "roughness": 0.86,
+          "alpha": 1.0,
+          "emission_strength": 0.0
+        },
+        "MAT_Rim_Alloy": {
+          "exists": true,
+          "node_types": [
+            "BSDF_PRINCIPLED",
+            "OUTPUT_MATERIAL"
+          ],
+          "gltf_compatible_simple_pbr": true,
+          "metallic": 0.92,
+          "roughness": 0.18,
+          "alpha": 1.0,
+          "emission_strength": 0.0
+        },
+        "MAT_Glass_Tinted": {
+          "exists": true,
+          "node_types": [
+            "BSDF_PRINCIPLED",
+            "OUTPUT_MATERIAL"
+          ],
+          "gltf_compatible_simple_pbr": true,
+          "metallic": 0.12,
+          "roughness": 0.05,
+          "alpha": 1.0,
+          "emission_strength": 0.0
+        },
+        "MAT_Headlight": {
+          "exists": true,
+          "node_types": [
+            "BSDF_PRINCIPLED",
+            "OUTPUT_MATERIAL"
+          ],
+          "gltf_compatible_simple_pbr": true,
+          "metallic": 0.1,
+          "roughness": 0.08,
+          "alpha": 1.0,
+          "emission_strength": 2.2
+        },
+        "MAT_Taillight": {
+          "exists": true,
+          "node_types": [
+            "BSDF_PRINCIPLED",
+            "OUTPUT_MATERIAL"
+          ],
+          "gltf_compatible_simple_pbr": true,
+          "metallic": 0.1,
+          "roughness": 0.1,
+          "alpha": 1.0,
+          "emission_strength": 2.0
+        },
+        "MAT_Plastic_Trim": {
+          "exists": true,
+          "node_types": [
+            "BSDF_PRINCIPLED",
+            "OUTPUT_MATERIAL"
+          ],
+          "gltf_compatible_simple_pbr": true,
+          "metallic": 0.0,
+          "roughness": 0.6,
+          "alpha": 1.0,
+          "emission_strength": 0.0
+        },
+        "MAT_Studio_Floor": {
+          "exists": true,
+          "node_types": [
+            "BSDF_PRINCIPLED",
+            "OUTPUT_MATERIAL"
+          ],
+          "gltf_compatible_simple_pbr": true,
+          "metallic": 0.0,
+          "roughness": 0.78,
+          "alpha": 1.0,
+          "emission_strength": 0.0
+        }
+      }
+    },
+    {
+      "id": "T05",
+      "name": "Independência dos quatro pivôs das rodas",
+      "status": "PASS",
+      "actual": {
+        "Wheel_FL": {
+          "pivot_and_children_rotated": true,
+          "all_other_components_unchanged": true
+        },
+        "Wheel_FR": {
+          "pivot_and_children_rotated": true,
+          "all_other_components_unchanged": true
+        },
+        "Wheel_RL": {
+          "pivot_and_children_rotated": true,
+          "all_other_components_unchanged": true
+        },
+        "Wheel_RR": {
+          "pivot_and_children_rotated": true,
+          "all_other_components_unchanged": true
+        }
+      }
+    },
+    {
+      "id": "T06",
+      "name": "Centralização dos eixos de rotação das rodas",
+      "status": "PASS",
+      "actual": {
+        "Wheel_FL": {
+          "pivot_world": [
+            1.25,
+            0.78,
+            0.32
+          ],
+          "tire_local_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rim_local_center": [
+            0.0,
+            0.009,
+            0.0
+          ],
+          "centered_ok": true
+        },
+        "Wheel_FR": {
+          "pivot_world": [
+            1.25,
+            -0.78,
+            0.32
+          ],
+          "tire_local_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rim_local_center": [
+            0.0,
+            -0.009,
+            0.0
+          ],
+          "centered_ok": true
+        },
+        "Wheel_RL": {
+          "pivot_world": [
+            -1.35,
+            0.78,
+            0.32
+          ],
+          "tire_local_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rim_local_center": [
+            0.0,
+            0.009,
+            0.0
+          ],
+          "centered_ok": true
+        },
+        "Wheel_RR": {
+          "pivot_world": [
+            -1.35,
+            -0.78,
+            0.32
+          ],
+          "tire_local_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rim_local_center": [
+            0.0,
+            -0.009,
+            0.0
+          ],
+          "centered_ok": true
+        }
+      }
+    },
+    {
+      "id": "T07",
+      "name": "Contato dos quatro pneus com o plano do solo",
+      "status": "PASS",
+      "actual": {
+        "Wheel_FL": {
+          "tire_min_z_m": 0.0,
+          "tire_max_z_m": 0.64,
+          "ground_top_z_m": 0.0,
+          "gap_m": 0.0,
+          "ok": true
+        },
+        "Wheel_FR": {
+          "tire_min_z_m": 0.0,
+          "tire_max_z_m": 0.64,
+          "ground_top_z_m": 0.0,
+          "gap_m": 0.0,
+          "ok": true
+        },
+        "Wheel_RL": {
+          "tire_min_z_m": 0.0,
+          "tire_max_z_m": 0.64,
+          "ground_top_z_m": 0.0,
+          "gap_m": 0.0,
+          "ok": true
+        },
+        "Wheel_RR": {
+          "tire_min_z_m": 0.0,
+          "tire_max_z_m": 0.64,
+          "ground_top_z_m": 0.0,
+          "gap_m": 0.0,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "T08",
+      "name": "Folgas geométricas entre pneus, carroceria e acabamentos",
+      "status": "PASS",
+      "actual": {
+        "Wheel_FL": {
+          "body_triangle_overlaps": 0,
+          "trim_triangle_overlaps": 0,
+          "min_clearance_to_body_m": 0.05528,
+          "min_clearance_to_trim_m": 0.32964,
+          "ok": true
+        },
+        "Wheel_FR": {
+          "body_triangle_overlaps": 0,
+          "trim_triangle_overlaps": 0,
+          "min_clearance_to_body_m": 0.05528,
+          "min_clearance_to_trim_m": 0.32964,
+          "ok": true
+        },
+        "Wheel_RL": {
+          "body_triangle_overlaps": 0,
+          "trim_triangle_overlaps": 0,
+          "min_clearance_to_body_m": 0.05528,
+          "min_clearance_to_trim_m": 0.32276,
+          "ok": true
+        },
+        "Wheel_RR": {
+          "body_triangle_overlaps": 0,
+          "trim_triangle_overlaps": 0,
+          "min_clearance_to_body_m": 0.05528,
+          "min_clearance_to_trim_m": 0.32276,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "T09",
+      "name": "Rotação individual de cada uma das quatro rodas (90° no eixo Y)",
+      "status": "PASS",
+      "actual": {
+        "Wheel_FL": {
+          "pivot_and_children_rotated": true,
+          "all_other_components_unchanged": true
+        },
+        "Wheel_FR": {
+          "pivot_and_children_rotated": true,
+          "all_other_components_unchanged": true
+        },
+        "Wheel_RL": {
+          "pivot_and_children_rotated": true,
+          "all_other_components_unchanged": true
+        },
+        "Wheel_RR": {
+          "pivot_and_children_rotated": true,
+          "all_other_components_unchanged": true
+        }
+      }
+    },
+    {
+      "id": "T10",
+      "name": "Rotação completa de 360 graus sem deslocamentos indesejados",
+      "status": "PASS",
+      "actual": {
+        "wheel_tested": "Wheel_FL",
+        "max_origin_drift_m": 0.0,
+        "max_vertical_z_deviation_m": 0.0,
+        "max_360_closure_vertex_error_m": 0.0,
+        "steps": [
+          {
+            "angle_deg": 0,
+            "origin_drift_m": 0.0,
+            "tire_min_z_m": 0.0,
+            "tire_max_z_m": 0.64
+          },
+          {
+            "angle_deg": 45,
+            "origin_drift_m": 0.0,
+            "tire_min_z_m": 0.0,
+            "tire_max_z_m": 0.64
+          },
+          {
+            "angle_deg": 90,
+            "origin_drift_m": 0.0,
+            "tire_min_z_m": 0.0,
+            "tire_max_z_m": 0.64
+          },
+          {
+            "angle_deg": 135,
+            "origin_drift_m": 0.0,
+            "tire_min_z_m": 0.0,
+            "tire_max_z_m": 0.64
+          },
+          {
+            "angle_deg": 180,
+            "origin_drift_m": 0.0,
+            "tire_min_z_m": 0.0,
+            "tire_max_z_m": 0.64
+          },
+          {
+            "angle_deg": 225,
+            "origin_drift_m": 0.0,
+            "tire_min_z_m": 0.0,
+            "tire_max_z_m": 0.64
+          },
+          {
+            "angle_deg": 270,
+            "origin_drift_m": 0.0,
+            "tire_min_z_m": 0.0,
+            "tire_max_z_m": 0.64
+          },
+          {
+            "angle_deg": 315,
+            "origin_drift_m": 0.0,
+            "tire_min_z_m": 0.0,
+            "tire_max_z_m": 0.64
+          },
+          {
+            "angle_deg": 360,
+            "origin_drift_m": 0.0,
+            "tire_min_z_m": 0.0,
+            "tire_max_z_m": 0.64
+          }
+        ]
+      }
+    },
+    {
+      "id": "T11",
+      "name": "Transformação composta do conjunto por Vehicle_Root (+2.5m X, -1.0m Y, +30° Z)",
+      "status": "PASS",
+      "actual": {
+        "ground_unchanged": true,
+        "children_rigid_transform_ok": {
+          "Vehicle_Body": true,
+          "Windshield": true,
+          "Rear_Window": true,
+          "Side_Windows": true,
+          "Vehicle_Trim_Exterior": true,
+          "Side_Mirrors": true,
+          "Headlights": true,
+          "Taillights": true,
+          "Wheel_FL": true,
+          "Wheel_FL_Tire": true,
+          "Wheel_FL_Rim": true,
+          "Wheel_FR": true,
+          "Wheel_FR_Tire": true,
+          "Wheel_FR_Rim": true,
+          "Wheel_RL": true,
+          "Wheel_RL_Tire": true,
+          "Wheel_RL_Rim": true,
+          "Wheel_RR": true,
+          "Wheel_RR_Tire": true,
+          "Wheel_RR_Rim": true
+        }
+      }
+    },
+    {
+      "id": "T12",
+      "name": "Auditoria de geometrias degeneradas, normais, manifold e interseções",
+      "status": "PASS",
+      "actual": {
+        "tire_extra_overlaps": {
+          "Headlights": 0,
+          "Taillights": 0,
+          "Side_Mirrors": 0,
+          "Windshield": 0,
+          "Rear_Window": 0,
+          "Side_Windows": 0
+        },
+        "mesh_quality_checked": 16
+      }
+    },
+    {
+      "id": "T13",
+      "name": "Inventário geométrico completo (vértices, polígonos, triângulos e materiais)",
+      "status": "PASS",
+      "actual": {
+        "totals": {
+          "mesh_objects": 16,
+          "materials_in_scene": 8,
+          "total_base_vertices": 6677,
+          "total_base_polygons": 6194,
+          "total_eval_vertices": 15010,
+          "total_eval_polygons": 14472,
+          "total_eval_triangles": 29536
+        },
+        "per_object": {
+          "Vehicle_Body": {
+            "base_vertices": 257,
+            "base_polygons": 232,
+            "eval_vertices": 7322,
+            "eval_edges": 14640,
+            "eval_polygons": 7320,
+            "eval_triangles": 14640,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 5.833364,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Paint_Metallic",
+              "MAT_Plastic_Trim"
+            ]
+          },
+          "Windshield": {
+            "base_vertices": 35,
+            "base_polygons": 24,
+            "eval_vertices": 225,
+            "eval_edges": 416,
+            "eval_polygons": 192,
+            "eval_triangles": 384,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 64,
+            "signed_volume_m3": null,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Glass_Tinted"
+            ]
+          },
+          "Rear_Window": {
+            "base_vertices": 35,
+            "base_polygons": 24,
+            "eval_vertices": 225,
+            "eval_edges": 416,
+            "eval_polygons": 192,
+            "eval_triangles": 384,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 64,
+            "signed_volume_m3": null,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Glass_Tinted"
+            ]
+          },
+          "Side_Windows": {
+            "base_vertices": 18,
+            "base_polygons": 10,
+            "eval_vertices": 110,
+            "eval_edges": 188,
+            "eval_polygons": 80,
+            "eval_triangles": 160,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 56,
+            "signed_volume_m3": null,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Glass_Tinted"
+            ]
+          },
+          "Vehicle_Trim_Exterior": {
+            "base_vertices": 76,
+            "base_polygons": 60,
+            "eval_vertices": 496,
+            "eval_edges": 960,
+            "eval_polygons": 480,
+            "eval_triangles": 960,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.016066,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Plastic_Trim"
+            ]
+          },
+          "Side_Mirrors": {
+            "base_vertices": 16,
+            "base_polygons": 12,
+            "eval_vertices": 104,
+            "eval_edges": 192,
+            "eval_polygons": 96,
+            "eval_triangles": 192,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.002453,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Plastic_Trim",
+              "MAT_Paint_Metallic"
+            ]
+          },
+          "Headlights": {
+            "base_vertices": 24,
+            "base_polygons": 20,
+            "eval_vertices": 168,
+            "eval_edges": 320,
+            "eval_polygons": 160,
+            "eval_triangles": 320,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.004302,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Headlight",
+              "MAT_Plastic_Trim"
+            ]
+          },
+          "Taillights": {
+            "base_vertices": 24,
+            "base_polygons": 20,
+            "eval_vertices": 168,
+            "eval_edges": 320,
+            "eval_polygons": 160,
+            "eval_triangles": 320,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.005087,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Taillight",
+              "MAT_Plastic_Trim"
+            ]
+          },
+          "Wheel_FL_Tire": {
+            "base_vertices": 960,
+            "base_polygons": 960,
+            "eval_vertices": 960,
+            "eval_edges": 1920,
+            "eval_polygons": 960,
+            "eval_triangles": 1920,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.038965,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Tire_Rubber"
+            ]
+          },
+          "Wheel_FL_Rim": {
+            "base_vertices": 588,
+            "base_polygons": 488,
+            "eval_vertices": 588,
+            "eval_edges": 1050,
+            "eval_polygons": 488,
+            "eval_triangles": 1124,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.0067,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Rim_Alloy",
+              "MAT_Plastic_Trim"
+            ]
+          },
+          "Wheel_FR_Tire": {
+            "base_vertices": 960,
+            "base_polygons": 960,
+            "eval_vertices": 960,
+            "eval_edges": 1920,
+            "eval_polygons": 960,
+            "eval_triangles": 1920,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.038965,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Tire_Rubber"
+            ]
+          },
+          "Wheel_FR_Rim": {
+            "base_vertices": 588,
+            "base_polygons": 488,
+            "eval_vertices": 588,
+            "eval_edges": 1050,
+            "eval_polygons": 488,
+            "eval_triangles": 1124,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.0067,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Rim_Alloy",
+              "MAT_Plastic_Trim"
+            ]
+          },
+          "Wheel_RL_Tire": {
+            "base_vertices": 960,
+            "base_polygons": 960,
+            "eval_vertices": 960,
+            "eval_edges": 1920,
+            "eval_polygons": 960,
+            "eval_triangles": 1920,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.038965,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Tire_Rubber"
+            ]
+          },
+          "Wheel_RL_Rim": {
+            "base_vertices": 588,
+            "base_polygons": 488,
+            "eval_vertices": 588,
+            "eval_edges": 1050,
+            "eval_polygons": 488,
+            "eval_triangles": 1124,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.0067,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Rim_Alloy",
+              "MAT_Plastic_Trim"
+            ]
+          },
+          "Wheel_RR_Tire": {
+            "base_vertices": 960,
+            "base_polygons": 960,
+            "eval_vertices": 960,
+            "eval_edges": 1920,
+            "eval_polygons": 960,
+            "eval_triangles": 1920,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.038965,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Tire_Rubber"
+            ]
+          },
+          "Wheel_RR_Rim": {
+            "base_vertices": 588,
+            "base_polygons": 488,
+            "eval_vertices": 588,
+            "eval_edges": 1050,
+            "eval_polygons": 488,
+            "eval_triangles": 1124,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "loose_vertices": 0,
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "signed_volume_m3": 0.0067,
+            "invalid_material_indices": 0,
+            "materials": [
+              "MAT_Rim_Alloy",
+              "MAT_Plastic_Trim"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "blend_file": "D:\\smartip\\spikes\\02-vehicle-prototype\\smarttrip-spk02.blend",
+  "results_json": "D:\\smartip\\spikes\\02-vehicle-prototype\\validation-results.json"
+}
