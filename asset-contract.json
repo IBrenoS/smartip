@@ -1,0 +1,314 @@
+{
+  "asset_id": "smarttrip-compact-hatchback-spk03",
+  "version": "0.3.0-spike",
+  "format": "glTF 2.0 Binary (GLB)",
+  "unit": "meter",
+  "dimensions_m": {
+    "body_xyz_blender": [
+      4.2028,
+      1.7991,
+      1.2237
+    ],
+    "vehicle_no_mirrors_xyz_blender": [
+      4.2334,
+      1.7991,
+      1.3837
+    ],
+    "vehicle_with_mirrors_xyz_blender": [
+      4.2334,
+      2.0045,
+      1.3837
+    ],
+    "wheelbase_m": 2.6,
+    "wheel_radius_m": 0.32,
+    "tire_width_m": 0.22
+  },
+  "coordinate_conventions": {
+    "blender": {
+      "handedness": "right-handed",
+      "vertical_up": "+Z",
+      "vehicle_forward": "+X",
+      "vehicle_left": "+Y"
+    },
+    "glb": {
+      "handedness": "right-handed",
+      "vertical_up": "+Y",
+      "vehicle_forward": "+X",
+      "vehicle_left": "-Z",
+      "vehicle_right": "+Z",
+      "axis_mapping_from_blender": "(X_glb, Y_glb, Z_glb) = (X_bl, Z_bl, -Y_bl)",
+      "baked_in_vertices_and_translations": true
+    }
+  },
+  "orientation": {
+    "forward_axis_blender": "+X",
+    "vertical_axis_blender": "+Z",
+    "forward_axis_glb": "+X",
+    "vertical_axis_glb": "+Y"
+  },
+  "root_node_id": "Vehicle_Root",
+  "wheel_pivots": {
+    "Wheel_FL": {
+      "node_name": "Wheel_FL",
+      "child_nodes": [
+        "Wheel_FL_Tire",
+        "Wheel_FL_Rim"
+      ],
+      "blender_local_location_m": [
+        1.25,
+        0.78,
+        0.32
+      ],
+      "glb_node_translation_m": [
+        1.25,
+        0.32,
+        -0.78
+      ],
+      "glb_node_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "effective_rotation_axis_blender": "+Y",
+      "forward_rotation_sign_blender": "+1",
+      "effective_rotation_axis_glb_threejs": "-Z (Three.js rotation.z)",
+      "forward_rotation_sign_glb_threejs": "-1 (decreasing rotation.z rolls +X forward)",
+      "radius_m": 0.32,
+      "tire_width_m": 0.22
+    },
+    "Wheel_FR": {
+      "node_name": "Wheel_FR",
+      "child_nodes": [
+        "Wheel_FR_Tire",
+        "Wheel_FR_Rim"
+      ],
+      "blender_local_location_m": [
+        1.25,
+        -0.78,
+        0.32
+      ],
+      "glb_node_translation_m": [
+        1.25,
+        0.32,
+        0.78
+      ],
+      "glb_node_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "effective_rotation_axis_blender": "+Y",
+      "forward_rotation_sign_blender": "+1",
+      "effective_rotation_axis_glb_threejs": "-Z (Three.js rotation.z)",
+      "forward_rotation_sign_glb_threejs": "-1 (decreasing rotation.z rolls +X forward)",
+      "radius_m": 0.32,
+      "tire_width_m": 0.22
+    },
+    "Wheel_RL": {
+      "node_name": "Wheel_RL",
+      "child_nodes": [
+        "Wheel_RL_Tire",
+        "Wheel_RL_Rim"
+      ],
+      "blender_local_location_m": [
+        -1.35,
+        0.78,
+        0.32
+      ],
+      "glb_node_translation_m": [
+        -1.35,
+        0.32,
+        -0.78
+      ],
+      "glb_node_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "effective_rotation_axis_blender": "+Y",
+      "forward_rotation_sign_blender": "+1",
+      "effective_rotation_axis_glb_threejs": "-Z (Three.js rotation.z)",
+      "forward_rotation_sign_glb_threejs": "-1 (decreasing rotation.z rolls +X forward)",
+      "radius_m": 0.32,
+      "tire_width_m": 0.22
+    },
+    "Wheel_RR": {
+      "node_name": "Wheel_RR",
+      "child_nodes": [
+        "Wheel_RR_Tire",
+        "Wheel_RR_Rim"
+      ],
+      "blender_local_location_m": [
+        -1.35,
+        -0.78,
+        0.32
+      ],
+      "glb_node_translation_m": [
+        -1.35,
+        0.32,
+        0.78
+      ],
+      "glb_node_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "effective_rotation_axis_blender": "+Y",
+      "forward_rotation_sign_blender": "+1",
+      "effective_rotation_axis_glb_threejs": "-Z (Three.js rotation.z)",
+      "forward_rotation_sign_glb_threejs": "-1 (decreasing rotation.z rolls +X forward)",
+      "radius_m": 0.32,
+      "tire_width_m": 0.22
+    }
+  },
+  "materials": [
+    {
+      "name": "MAT_Headlight",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8799999952316284,
+          0.9399999976158142,
+          1,
+          1
+        ],
+        "metallicFactor": 0.10000000149011612,
+        "roughnessFactor": 0.07999999821186066
+      },
+      "emissiveFactor": [
+        0.8999999761581421,
+        0.9599999785423279,
+        1
+      ],
+      "extensions": [
+        "KHR_materials_emissive_strength"
+      ]
+    },
+    {
+      "name": "MAT_Plastic_Trim",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.04500000178813934,
+          0.04800000041723251,
+          0.052000001072883606,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.6000000238418579
+      },
+      "emissiveFactor": null,
+      "extensions": []
+    },
+    {
+      "name": "MAT_Glass_Tinted",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.014999999664723873,
+          0.02199999988079071,
+          0.03200000151991844,
+          1
+        ],
+        "metallicFactor": 0.11999999731779099,
+        "roughnessFactor": 0.05000000074505806
+      },
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_specular",
+        "KHR_materials_ior"
+      ]
+    },
+    {
+      "name": "MAT_Paint_Metallic",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.44999998807907104,
+          0.49000000953674316,
+          0.5400000214576721,
+          1
+        ],
+        "metallicFactor": 0.8600000143051147,
+        "roughnessFactor": 0.23000000417232513
+      },
+      "emissiveFactor": null,
+      "extensions": []
+    },
+    {
+      "name": "MAT_Taillight",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.6800000071525574,
+          0.029999999329447746,
+          0.029999999329447746,
+          1
+        ],
+        "metallicFactor": 0.10000000149011612,
+        "roughnessFactor": 0.10000000149011612
+      },
+      "emissiveFactor": [
+        1,
+        0.04347825910903108,
+        0.03260869433177331
+      ],
+      "extensions": [
+        "KHR_materials_emissive_strength"
+      ]
+    },
+    {
+      "name": "MAT_Rim_Alloy",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.7400000095367432,
+          0.7599999904632568,
+          0.7900000214576721,
+          1
+        ],
+        "metallicFactor": 0.9200000166893005,
+        "roughnessFactor": 0.18000000715255737
+      },
+      "emissiveFactor": null,
+      "extensions": []
+    },
+    {
+      "name": "MAT_Tire_Rubber",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.02199999988079071,
+          0.02199999988079071,
+          0.02500000037252903,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8600000143051147
+      },
+      "emissiveFactor": null,
+      "extensions": []
+    }
+  ],
+  "geometry_inventory": {
+    "meshes_count": 16,
+    "nodes_count": 21,
+    "glb_total_vertices": 15536,
+    "glb_total_triangles": 29536,
+    "reimported_blender_polygons": 29536,
+    "reimported_blender_triangles": 29536,
+    "extensions_used": [
+      "KHR_materials_emissive_strength",
+      "KHR_materials_specular",
+      "KHR_materials_ior"
+    ],
+    "extensions_required": []
+  },
+  "known_limitations": [
+    "Single-sided open glazing sheets (Windshield, Rear_Window, Side_Windows) backed by dark closed cabin recesses on Vehicle_Body.",
+    "No explicit UV maps or image textures; uses uniform Principled BSDF materials compatible with glTF 2.0.",
+    "Headlights, Taillights, and Side_Mirrors remain separate mounting pods intersecting body skin cleanly without broad silhouette remodeling.",
+    "Front wheels (Wheel_FL, Wheel_FR) currently expose rolling axis only; steering axis pivot (Y/Z steering) deferred for future rigging.",
+    "Official Khronos gltf-validator CLI not installed in environment; binary structural & schema verification performed directly on GLB chunks plus Blender reimport."
+  ],
+  "glb_file": "D:\\smartip\\spikes\\03-asset-export\\smarttrip-vehicle.glb",
+  "glb_size_bytes": 515484,
+  "glb_sha256": "F24EA6D2B51564D45F9B52B2D3D42BB90DB80CD8FD06861F6F5FEE356332D2C1"
+}
