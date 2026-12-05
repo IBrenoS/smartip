@@ -10,14 +10,13 @@ import type { SimulationState } from "@/lib/kinematics";
 const SEGMENT_M = 12;
 const SEGMENT_COUNT = 9;
 
-export function StudioEnvironment() {
-  const { gl, scene } = useThree();
+export function StudioEnvironment({ background = "#d7e2e8" }: { background?: string }) {
+  const { gl, scene, invalidate } = useThree();
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
     const room = new RoomEnvironment();
     const env = pmrem.fromScene(room);
     scene.environment = env.texture;
-    scene.background = new Color("#d7e2e8");
     return () => {
       scene.environment = null;
       env.dispose();
@@ -25,6 +24,11 @@ export function StudioEnvironment() {
       pmrem.dispose();
     };
   }, [gl, scene]);
+  useEffect(() => {
+    scene.background = new Color(background);
+    invalidate();
+    return () => { scene.background = null; };
+  }, [background, invalidate, scene]);
   return (
     <>
       <hemisphereLight intensity={0.9} color="#ffffff" groundColor="#6a7479" />
