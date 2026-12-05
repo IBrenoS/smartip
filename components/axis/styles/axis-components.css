@@ -724,6 +724,15 @@
   flex-shrink: 0;
 }
 
+.axis-nav-item__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
 .axis-nav-item--selected .axis-nav-item__indicator {
   background-color: var(--axis-accent);
 }

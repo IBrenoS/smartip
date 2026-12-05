@@ -1,11 +1,13 @@
 "use client";
 
 import { AxisNavigationItem } from "../navigation-item";
+import type { ReactNode } from "react";
 
 export interface AxisSidebarItem {
   id: string;
   label: string;
   shortLabel?: string;
+  icon?: ReactNode;
   href?: string;
   disabled?: boolean;
 }
@@ -54,6 +56,7 @@ export function AxisWorkspaceSidebar({
             key={item.id}
             label={item.label}
             shortLabel={item.shortLabel}
+            icon={item.icon}
             selected={item.id === activeId}
             collapsed={collapsed}
             disabled={item.disabled}

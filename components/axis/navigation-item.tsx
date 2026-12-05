@@ -37,11 +37,11 @@ export function AxisNavigationItem({
     .join(" ");
 
   const content = collapsed ? (
-    <span>{shortLabel ?? label.slice(0, 2).toUpperCase()}</span>
+    icon ? <span className="axis-nav-item__icon">{icon}</span> : <span>{shortLabel ?? label.slice(0, 2).toUpperCase()}</span>
   ) : (
     <>
       <span aria-hidden="true" className="axis-nav-item__indicator" />
-      {icon}
+      {icon && <span className="axis-nav-item__icon">{icon}</span>}
       <span>{label}</span>
     </>
   );
