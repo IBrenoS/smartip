@@ -1,4 +1,15 @@
-"""Validate Polo Highline 2025 Blockout dimensions, topology, pivots, and render VE-04A evidence."""
+"""Validate Polo Highline 2025 (VE-04B Body & Surface Modeling) and generate all VE-04B visual evidences.
+
+Adapted from VE-04A validator cleanly to support multi-panel body architecture:
+- Evaluates 21 dimensional specs against VE-03 targets via depsgraph in world space.
+- Audits all 4 wheel pivots & 90 deg +Y rotation independence across all vehicle objects.
+- Computes BVHTree tire-to-body/fender/bumper/door clearances (zero intersections required).
+- Measures Fender-to-Door and Door-to-Door shutline gaps and L/R door symmetry.
+- Audits normals, degenerate faces, zero edges, loose verts, ngons, and distinguishes intentional
+  open boundaries in stamped panels / glazing sheets / cavity trims from manifold defects.
+- Captures all 14+ mandatory VE-04B visual evidences (neutral clay, wireframe, closeups, raking-light
+  reflections, Vermelho Sunset metallic, pivots/guides, and before/after VE-04A vs VE-04B comparison).
+"""
 
 from __future__ import annotations
 
@@ -9,7 +20,8 @@ from typing import Any
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+import numpy as np
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 
@@ -37,6 +49,29 @@ TARGETS = {
     "wheel_radius_m": (0.31045, 0.001),
     "tire_width_m": (0.195, 0.003),
     "ground_contact_z_m": (0.000, 0.001),
+}
+
+# Objects intentionally built with open stamped back edges or glazing sheets (not closed watertight solids)
+INTENTIONAL_OPEN_PANELS = {
+    "Panel_Hood",
+    "Panel_Fender_Front",
+    "Panel_Door_FL",
+    "Panel_Door_FR",
+    "Panel_Door_RL",
+    "Panel_Door_RR",
+    "Panel_Fuel_Flap_R",
+    "Panel_Bumper_Front",
+    "Panel_Tailgate",
+    "Panel_Bumper_Rear",
+    "Glass_Windshield",
+    "Glass_Rear_Window",
+    "Glass_Side_Front",
+    "Glass_Side_Rear",
+    "Glass_Side_Quarter",
+    "Trim_Front_Grille_Upper",
+    "Trim_Front_Intake_Lower",
+    "Trim_Rear_Diffuser",
+    "Lights_High_Mount_Stop",
 }
 
 
@@ -99,16 +134,40 @@ def _mesh_health(obj: bpy.types.Object, depsgraph: bpy.types.Depsgraph) -> dict[
     ev_loose = sum(1 for v in bm_ev.verts if not v.link_faces)
     ev_nm = sum(1 for e in bm_ev.edges if len(e.link_faces) > 2)
     ev_boundary = sum(1 for e in bm_ev.edges if len(e.link_faces) == 1)
+
+    # Check outward normal consistency across connected face neighborhood
+    flipped_neighbor_pairs = 0
+    for e in bm_ev.edges:
+        if len(e.link_faces) == 2:
+            f0, f1 = e.link_faces[0], e.link_faces[1]
+            # Adjacent faces sharing an edge should have consistent winding (edge loops opposite directions)
+            l0 = next((l for l in f0.loops if l.edge == e), None)
+            l1 = next((l for l in f1.loops if l.edge == e), None)
+            if l0 is not None and l1 is not None and l0.vert == l1.vert:
+                flipped_neighbor_pairs += 1
     bm_ev.free()
 
+    boundary_class = (
+        "intentional_open_sheet"
+        if (obj.name in INTENTIONAL_OPEN_PANELS and ev_boundary > 0)
+        else ("closed_manifold" if ev_boundary == 0 else "unexpected_open_boundary")
+    )
+
+    is_plate_text = obj.name.endswith("_Text")
     return {
         "collection": next((c.name for c in obj.users_collection if c.name in VEHICLE_COLLECTIONS), "OTHER"),
         "modifiers": [m.type for m in obj.modifiers],
-        "base": {"verts": base_verts, "polys": base_polys, "tris": base_tris, "ngons": base_ngons, "loose": base_loose, "non_manifold": base_nm},
+        "boundary_classification": boundary_class,
+        "normals_flipped_pairs": flipped_neighbor_pairs,
+        "base": {
+            "verts": base_verts, "polys": base_polys, "tris": base_tris,
+            "ngons": base_ngons, "loose": base_loose, "non_manifold": base_nm,
+        },
         "eval": {
             "verts": ev_verts, "polys": ev_polys, "tris": ev_tris, "ngons": ev_ngons,
             "degenerate_faces": ev_degen, "zero_edges": ev_zero_e, "loose_verts": ev_loose,
             "non_manifold_edges": ev_nm, "boundary_edges": ev_boundary,
+            "is_text_mesh": is_plate_text,
         },
     }
 
@@ -153,7 +212,6 @@ def _test_wheel_pivots_and_independence(depsgraph: bpy.types.Depsgraph) -> dict[
             "status": "PASS" if (pos_err <= 0.001 and scale_ok and rot_ok and piv.parent == root and children == [f"{w}_Rim", f"{w}_Tire"]) else "FAIL",
         }
 
-        # Rotate 90 deg around +Y local and verify independence
         orig_eu = piv.rotation_euler.copy()
         piv.rotation_euler = (0.0, math.radians(90.0), 0.0)
         bpy.context.view_layer.update()
@@ -174,6 +232,53 @@ def _test_wheel_pivots_and_independence(depsgraph: bpy.types.Depsgraph) -> dict[
     return {"pivots": pivot_checks, "independence_90deg_y": rotation_checks}
 
 
+def _check_panel_gaps_and_symmetry(depsgraph: bpy.types.Depsgraph) -> dict[str, Any]:
+    """Measure shutline X separation across Door_FL and L/R symmetry of door panels."""
+    def ev_pts(name: str) -> np.ndarray:
+        bm = _eval_bmesh_world(bpy.data.objects[name], depsgraph)
+        arr = np.array([(v.co.x, v.co.y, v.co.z) for v in bm.verts], dtype=np.float64)
+        bm.free()
+        return arr
+
+    fl = ev_pts("Panel_Door_FL")
+    fr = ev_pts("Panel_Door_FR")
+    rl = ev_pts("Panel_Door_RL")
+    rr = ev_pts("Panel_Door_RR")
+    fender = ev_pts("Panel_Fender_Front")
+
+    # Sample fender rear border vs Door_FL front border in constant horizontal band (Z in 0.54..0.59)
+    fen_seam = fender[(fender[:, 1] > 0.78) & (fender[:, 2] > 0.54) & (fender[:, 2] < 0.59)]
+    fl_front = fl[(fl[:, 0] > 0.78) & (fl[:, 2] > 0.54) & (fl[:, 2] < 0.59)]
+    gap_fender_fl_mm = float((fen_seam[:, 0].min() - fl_front[:, 0].max()) * 1000.0) if (len(fen_seam) and len(fl_front)) else -1.0
+
+    # Sample B-pillar gap around Z in [0.54..0.59]
+    fl_rear = fl[(fl[:, 0] < -0.10) & (fl[:, 2] > 0.54) & (fl[:, 2] < 0.59)]
+    rl_front = rl[(rl[:, 0] > -0.22) & (rl[:, 2] > 0.54) & (rl[:, 2] < 0.59)]
+    gap_fl_rl_mm = float((fl_rear[:, 0].min() - rl_front[:, 0].max()) * 1000.0) if (len(fl_rear) and len(rl_front)) else -1.0
+
+    # Check exact L/R door bounding box mirror symmetry
+    sym_front_err = float(max(
+        abs(fl[:, 0].min() - fr[:, 0].min()),
+        abs(fl[:, 0].max() - fr[:, 0].max()),
+        abs(abs(fl[:, 1]).max() - abs(fr[:, 1]).max()),
+        abs(fl[:, 2].max() - fr[:, 2].max()),
+    ))
+    sym_rear_err = float(max(
+        abs(rl[:, 0].min() - rr[:, 0].min()),
+        abs(rl[:, 0].max() - rr[:, 0].max()),
+        abs(abs(rl[:, 1]).max() - abs(rr[:, 1]).max()),
+        abs(rl[:, 2].max() - rr[:, 2].max()),
+    ))
+
+    return {
+        "gap_fender_to_front_door_mm": round(gap_fender_fl_mm, 2),
+        "gap_front_to_rear_door_mm": round(gap_fl_rl_mm, 2),
+        "symmetry_front_doors_m": round(sym_front_err, 6),
+        "symmetry_rear_doors_m": round(sym_rear_err, 6),
+        "status": "PASS" if (sym_front_err < 1e-4 and sym_rear_err < 1e-4 and 2.0 <= gap_fender_fl_mm <= 6.0 and 2.0 <= gap_fl_rl_mm <= 6.0) else "CHECK",
+    }
+
+
 def run_validation() -> dict[str, Any]:
     scene = bpy.context.scene
     bpy.context.view_layer.update()
@@ -181,7 +286,7 @@ def run_validation() -> dict[str, Any]:
 
     veh_meshes = _vehicle_mesh_objects()
     body = bpy.data.objects["Vehicle_Body"]
-    mirrors = bpy.data.objects["Blockout_Side_Mirrors"]
+    mirrors = bpy.data.objects.get("Trim_Side_Mirrors") or bpy.data.objects.get("Blockout_Side_Mirrors")
     no_mirrors = [o for o in veh_meshes if o != mirrors]
 
     bmin, bmax = _bounds_world([body], depsgraph)
@@ -198,13 +303,27 @@ def run_validation() -> dict[str, Any]:
     track_f = fl.y - fr.y
     track_r = rl.y - rr.y
 
-    # Measure each tire & rim individually
+    # Collect body + surrounding wheel-arch panel BVHTrees for exhaustive wheel collision check!
+    clearance_targets = ["Vehicle_Body", "Panel_Fender_Front", "Panel_Bumper_Front", "Panel_Door_FL", "Panel_Door_FR", "Panel_Door_RL", "Panel_Door_RR", "Panel_Bumper_Rear"]
+    bm_merged = bmesh.new()
+    for tname in clearance_targets:
+        tobj = bpy.data.objects.get(tname)
+        if tobj is None:
+            continue
+        bm_tmp = _eval_bmesh_world(tobj, depsgraph)
+        v_map = {v: bm_merged.verts.new(v.co) for v in bm_tmp.verts}
+        for f in bm_tmp.faces:
+            try:
+                bm_merged.faces.new(tuple(v_map[v] for v in f.verts))
+            except ValueError:
+                pass
+        bm_tmp.free()
+    bm_merged.verts.ensure_lookup_table()
+    bvh_surrounding = BVHTree.FromBMesh(bm_merged)
+
     tire_metrics = {}
     rim_metrics = {}
     clearances = {}
-    bm_body = _eval_bmesh_world(body, depsgraph)
-    bvh_body = BVHTree.FromBMesh(bm_body)
-
     try:
         for w in WHEEL_NAMES:
             tire = bpy.data.objects[f"{w}_Tire"]
@@ -217,9 +336,13 @@ def run_validation() -> dict[str, Any]:
                 center = bpy.data.objects[w].matrix_world.translation
                 rad_meas = max(math.hypot(v.co.x - center.x, v.co.z - center.z) for v in bm_t.verts)
                 bvh_t = BVHTree.FromBMesh(bm_t)
-                ov = len(bvh_t.overlap(bvh_body))
-                min_d = min(d for v in bm_t.verts for _, _, _, d in [bvh_body.find_nearest(v.co)] if d is not None)
-                clearances[w] = {"overlaps": ov, "min_clearance_m": round(float(min_d), 5), "status": "PASS" if (ov == 0 and min_d >= 0.035) else "FAIL"}
+                ov = len(bvh_t.overlap(bvh_surrounding))
+                min_d = min(d for v in bm_t.verts for _, _, _, d in [bvh_surrounding.find_nearest(v.co)] if d is not None)
+                clearances[w] = {
+                    "overlaps": ov,
+                    "min_clearance_m": round(float(min_d), 5),
+                    "status": "PASS" if (ov == 0 and min_d >= 0.035) else "FAIL",
+                }
             finally:
                 bm_t.free()
 
@@ -234,9 +357,8 @@ def run_validation() -> dict[str, Any]:
                 "width_m": round(float(rmax.y - rmin.y), 6),
             }
     finally:
-        bm_body.free()
+        bm_merged.free()
 
-    # Dimensional matrix
     checks = [
         _check_metric("D01", "Comprimento total", fmax.x - fmin.x, *TARGETS["length_m"]),
         _check_metric("D02", "Largura sem retrovisores", vmax.y - vmin.y, *TARGETS["width_no_mirrors_m"]),
@@ -248,17 +370,21 @@ def run_validation() -> dict[str, Any]:
         _check_metric("D08", "Bitola traseira", track_r, *TARGETS["track_rear_m"]),
         _check_metric("D09", "Vão livre representativo (Vehicle_Body Z_min)", bmin.z, *TARGETS["ground_clearance_m"]),
     ]
-    for idx, w in enumerate(WHEEL_NAMES):
+    for w in WHEEL_NAMES:
         tm = tire_metrics[w]
         checks.append(_check_metric(f"D10_{w}", f"Raio {w}_Tire", tm["radius_m"], *TARGETS["wheel_radius_m"]))
         checks.append(_check_metric(f"D11_{w}", f"Largura {w}_Tire", tm["width_m"], *TARGETS["tire_width_m"]))
         checks.append(_check_metric(f"D12_{w}", f"Contato solo {w}_Tire (Z_min)", tm["ground_z_min_m"], *TARGETS["ground_contact_z_m"]))
 
     pivot_audit = _test_wheel_pivots_and_independence(depsgraph)
+    panel_audit = _check_panel_gaps_and_symmetry(depsgraph) if bpy.data.objects.get("Panel_Door_FL") else {}
 
-    # Mesh inventory & health
     inventory = {}
     totals = {"base_verts": 0, "base_polys": 0, "base_tris": 0, "eval_verts": 0, "eval_polys": 0, "eval_tris": 0}
+    unexpected_boundaries = []
+    flipped_normal_objects = []
+    non_text_defects = []
+
     for o in veh_meshes:
         h = _mesh_health(o, depsgraph)
         inventory[o.name] = h
@@ -268,6 +394,14 @@ def run_validation() -> dict[str, Any]:
         totals["eval_verts"] += h["eval"]["verts"]
         totals["eval_polys"] += h["eval"]["polys"]
         totals["eval_tris"] += h["eval"]["tris"]
+        if h["boundary_classification"] == "unexpected_open_boundary":
+            unexpected_boundaries.append(o.name)
+        if h["normals_flipped_pairs"] > 0:
+            flipped_normal_objects.append((o.name, h["normals_flipped_pairs"]))
+        if not h["eval"]["is_text_mesh"]:
+            ev = h["eval"]
+            if ev["ngons"] or ev["degenerate_faces"] or ev["zero_edges"] or ev["loose_verts"] or ev["non_manifold_edges"]:
+                non_text_defects.append((o.name, ev))
 
     overhang_front = float(fmax.x - fl.x)
     overhang_rear = float(rl.x - fmin.x)
@@ -293,13 +427,29 @@ def run_validation() -> dict[str, Any]:
             "failed": sum(1 for c in checks if c["status"] == "FAIL"),
         },
         "pivot_audit": pivot_audit,
+        "panel_audit": panel_audit,
         "tire_metrics": tire_metrics,
         "rim_metrics": rim_metrics,
         "wheel_clearances_bvh": clearances,
+        "health_summary": {
+            "mesh_count": len(veh_meshes),
+            "unexpected_open_boundaries": unexpected_boundaries,
+            "flipped_normal_objects": flipped_normal_objects,
+            "non_text_defects": non_text_defects,
+        },
         "geometry_inventory": inventory,
         "geometry_totals": totals,
         "collections": {c.name: [o.name for o in sorted(c.objects, key=lambda x: x.name)] for c in scene.collection.children},
     }
+
+
+def _set_finish_mode(mode: str) -> None:
+    import sys
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import build_polo_ve04b as b
+    b.set_body_finish(mode)
 
 
 def _render_camera(cam_name: str, out_path: Path, samples: int = 64, show_refs: bool = False) -> None:
@@ -317,15 +467,52 @@ def _render_camera(cam_name: str, out_path: Path, samples: int = 64, show_refs: 
     bpy.ops.render.render(write_still=True)
 
 
-def _render_wireframe_control_mesh(out_path: Path) -> None:
-    """Render control-mesh wireframe over neutral solid clay shading via VIEW_3D OpenGL."""
+def _render_raking_light(out_path: Path, samples: int = 48) -> None:
+    """Render grazing-angle strip highlight over semi-gloss neutral paint to verify Class-A reflection flow."""
     scene = bpy.context.scene
+    _set_finish_mode("clay")
+    paint = bpy.data.materials["MAT_Polo_Body_Paint"]
+    bsdf = next(n for n in paint.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (0.14, 0.145, 0.155, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.08
+    bsdf.inputs["Roughness"].default_value = 0.15
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 0.92
+    if "Coat Roughness" in bsdf.inputs:
+        bsdf.inputs["Coat Roughness"].default_value = 0.04
+
+    studio_lamps = [bpy.data.objects[n] for n in ("Studio_Key_Area", "Studio_Fill_Area", "Studio_Overhead_Soft", "Studio_Rim_Area")]
+    prev_energies = [o.data.energy for o in studio_lamps]
+    for o, low_e in zip(studio_lamps, (70.0, 90.0, 140.0, 90.0)):
+        o.data.energy = low_e
+
+    ld = bpy.data.lights.new("Temp_Raking_Strip_Data", type="AREA")
+    ld.energy = 1600.0
+    ld.shape = "RECTANGLE"
+    ld.size = 4.4
+    ld.size_y = 0.22
+    lo = bpy.data.objects.new("Temp_Raking_Strip", ld)
+    lo.location = Vector((2.65, 2.20, 1.02))
+    lo.rotation_euler = (Vector((-0.30, 0.72, 0.65)) - lo.location).to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(lo)
+
+    _render_camera("Camera_Raking_Side", out_path, samples=samples, show_refs=False)
+
+    bpy.data.objects.remove(lo, do_unlink=True)
+    bpy.data.lights.remove(ld)
+    for o, pe in zip(studio_lamps, prev_energies):
+        o.data.energy = pe
+    _set_finish_mode("clay")
+
+
+def _render_wireframe_control_mesh(out_path: Path) -> None:
+    scene = bpy.context.scene
+    _set_finish_mode("clay")
     win = bpy.context.window_manager.windows[0]
     v3d_area = next(a for a in win.screen.areas if a.type == "VIEW_3D")
     space = v3d_area.spaces.active
     reg = next(r for r in v3d_area.regions if r.type == "WINDOW")
 
-    # Save previous states
     prev_cam = scene.camera
     prev_persp = space.region_3d.view_perspective
     prev_shading = space.shading.type
@@ -340,7 +527,6 @@ def _render_wireframe_control_mesh(out_path: Path) -> None:
     if ref_col:
         ref_col.hide_viewport = True
 
-    # Temporarily disable Subsurf in viewport so we display the TRUE editable control cage!
     toggled_mods = []
     for o in _vehicle_mesh_objects():
         for m in o.modifiers:
@@ -366,7 +552,6 @@ def _render_wireframe_control_mesh(out_path: Path) -> None:
     with bpy.context.temp_override(window=win, screen=win.screen, area=v3d_area, region=reg):
         bpy.ops.render.opengl(write_still=True)
 
-    # Restore everything
     for m in toggled_mods:
         m.show_viewport = True
     if ref_col:
@@ -383,8 +568,8 @@ def _render_wireframe_control_mesh(out_path: Path) -> None:
 
 
 def _render_pivots_and_guides(out_path: Path) -> None:
-    """Render all 4 wheel pivots (with axis gizmos) and dimensional reference guides."""
     scene = bpy.context.scene
+    _set_finish_mode("clay")
     win = bpy.context.window_manager.windows[0]
     v3d_area = next(a for a in win.screen.areas if a.type == "VIEW_3D")
     space = v3d_area.spaces.active
@@ -402,7 +587,6 @@ def _render_pivots_and_guides(out_path: Path) -> None:
     if ref_col:
         ref_col.hide_viewport = False
 
-    # Hide STUDIO cameras & lights temporarily so only vehicle, pivots, and REFERENCES show cleanly
     hidden_studio = []
     studio_col = bpy.data.collections.get("STUDIO")
     if studio_col:
@@ -438,64 +622,92 @@ def _render_pivots_and_guides(out_path: Path) -> None:
     bpy.context.view_layer.update()
 
 
-def _capture_outliner(out_path: Path) -> bool:
-    """Maximize Outliner area temporarily, show compact collection/object hierarchy, capture screenshot, and restore."""
-    win = bpy.context.window_manager.windows[0]
-    out_area = next((a for a in win.screen.areas if a.type == "OUTLINER"), None)
-    if out_area is None:
-        return False
+def _compose_ve04a_vs_ve04b_sheet(ve04a_dir: Path, ve04b_dir: Path, out_path: Path) -> str:
+    """Assemble 4x2 Before (VE-04A) vs After (VE-04B) comparison board using Blender image pixels + numpy."""
+    pairs = [
+        ("01-front-ortho.png", "01-front-ortho.png"),
+        ("06-front-three-quarter.png", "06-front-three-quarter.png"),
+        ("03-side-left-ortho.png", "03-side-left-ortho.png"),
+        ("07-rear-three-quarter.png", "07-rear-three-quarter.png"),
+    ]
+    tw, th = 800, 450
+    pad = 12
+    canvas_w = tw * 2 + pad * 3
+    canvas_h = th * 4 + pad * 5
+    canvas = np.full((canvas_h, canvas_w, 4), 0.14, dtype=np.float32)
+    canvas[:, :, 3] = 1.0
 
-    reg = next(r for r in out_area.regions if r.type == "WINDOW")
-    with bpy.context.temp_override(window=win, screen=win.screen, area=out_area, region=reg):
-        bpy.ops.screen.screen_full_area()
-    win = bpy.context.window_manager.windows[0]
-    full_out = next(a for a in win.screen.areas if a.type == "OUTLINER")
-    full_space = full_out.spaces.active
-    prev_obj_content = getattr(full_space, "use_filter_object_content", True)
-    if hasattr(full_space, "use_filter_object_content"):
-        full_space.use_filter_object_content = False
-    full_reg = next(r for r in full_out.regions if r.type == "WINDOW")
-    with bpy.context.temp_override(window=win, screen=win.screen, area=full_out, region=full_reg):
-        for _ in range(4):
-            bpy.ops.outliner.show_one_level(open=True)
-        bpy.ops.screen.screenshot_area(filepath=str(out_path))
-        if hasattr(full_space, "use_filter_object_content"):
-            full_space.use_filter_object_content = prev_obj_content
-        bpy.ops.screen.back_to_previous()
-    return out_path.exists()
+    for r_idx, (a_name, b_name) in enumerate(pairs):
+        for c_idx, src in enumerate([ve04a_dir / a_name, ve04b_dir / b_name]):
+            if not src.exists():
+                continue
+            img = bpy.data.images.load(str(src), check_existing=False)
+            try:
+                img.scale(tw, th)
+                px = np.array(img.pixels[:], dtype=np.float32).reshape((th, tw, 4))
+                y0 = canvas_h - pad - (r_idx + 1) * th - r_idx * pad
+                x0 = pad + c_idx * (tw + pad)
+                canvas[y0:y0 + th, x0:x0 + tw, :] = px
+            finally:
+                bpy.data.images.remove(img)
+
+    out_img = bpy.data.images.new("VE04A_vs_VE04B_Sheet", width=canvas_w, height=canvas_h, alpha=True)
+    try:
+        out_img.pixels.foreach_set(canvas.ravel())
+        out_img.filepath_raw = str(out_path)
+        out_img.file_format = "PNG"
+        out_img.save()
+    finally:
+        bpy.data.images.remove(out_img)
+    return out_path.name
 
 
-def render_all_evidence(out_dir: Path) -> dict[str, str]:
-    out_dir.mkdir(parents=True, exist_ok=True)
+def render_all_ve04b_evidence(ev_dir: Path, ve04a_dir: Path) -> dict[str, str]:
+    ev_dir.mkdir(parents=True, exist_ok=True)
     files = {}
 
-    renders = [
-        ("01_front_ortho", "Camera_Front_Ortho", out_dir / "01-front-ortho.png", False),
-        ("02_rear_ortho", "Camera_Rear_Ortho", out_dir / "02-rear-ortho.png", False),
-        ("03_side_left_ortho", "Camera_Side_Left_Ortho", out_dir / "03-side-left-ortho.png", False),
-        ("04_side_right_ortho", "Camera_Side_Right_Ortho", out_dir / "04-side-right-ortho.png", False),
-        ("05_top_ortho", "Camera_Top_Ortho", out_dir / "05-top-ortho.png", False),
-        ("06_front_3q", "Camera_Front_3Q", out_dir / "06-front-three-quarter.png", False),
-        ("07_rear_3q", "Camera_Rear_3Q", out_dir / "07-rear-three-quarter.png", False),
-        ("11_side_ref_comparison", "Camera_Side_Left_Ortho", out_dir / "11-side-reference-comparison.png", True),
+    # 1..7 + 9..11 in Neutral Clay Inspection finish
+    _set_finish_mode("clay")
+    clay_renders = [
+        ("01_front_ortho", "Camera_Front_Ortho", "01-front-ortho.png"),
+        ("02_rear_ortho", "Camera_Rear_Ortho", "02-rear-ortho.png"),
+        ("03_side_left_ortho", "Camera_Side_Left_Ortho", "03-side-left-ortho.png"),
+        ("04_side_right_ortho", "Camera_Side_Right_Ortho", "04-side-right-ortho.png"),
+        ("05_top_ortho", "Camera_Top_Ortho", "05-top-ortho.png"),
+        ("06_front_3q", "Camera_Front_3Q", "06-front-three-quarter.png"),
+        ("07_rear_3q", "Camera_Rear_3Q", "07-rear-three-quarter.png"),
+        ("09_close_front", "Camera_Close_Front", "09-close-front-fascia.png"),
+        ("10_close_doors", "Camera_Close_Doors", "10-close-doors-handles.png"),
+        ("11_close_rear", "Camera_Close_Rear", "11-close-rear-fascia.png"),
     ]
-    for key, cam, path, show_refs in renders:
-        _render_camera(cam, path, samples=64, show_refs=show_refs)
-        files[key] = path.name
+    for key, cam, fname in clay_renders:
+        _render_camera(cam, ev_dir / fname, samples=48, show_refs=False)
+        files[key] = fname
 
-    wf_path = out_dir / "08-wireframe-control-mesh.png"
-    _render_wireframe_control_mesh(wf_path)
-    files["08_wireframe_control_mesh"] = wf_path.name
+    _render_wireframe_control_mesh(ev_dir / "08-wireframe-control-mesh.png")
+    files["08_wireframe_control_mesh"] = "08-wireframe-control-mesh.png"
 
-    piv_path = out_dir / "10-pivots-and-guides.png"
-    _render_pivots_and_guides(piv_path)
-    files["10_pivots_and_guides"] = piv_path.name
+    _render_raking_light(ev_dir / "12-raking-light-reflections.png", samples=48)
+    files["12_raking_light_reflections"] = "12-raking-light-reflections.png"
 
-    outl_path = out_dir / "09-outliner-hierarchy.png"
-    ok_outl = _capture_outliner(outl_path)
-    files["09_outliner_hierarchy"] = outl_path.name if ok_outl else "BLOCKED"
+    # 13: Vermelho Sunset Hero + Rear 3/4 + Side
+    _set_finish_mode("vermelho")
+    _render_camera("Camera_Front_3Q", ev_dir / "13-red-metallic-vermelho-sunset.png", samples=64, show_refs=False)
+    files["13_red_metallic_hero"] = "13-red-metallic-vermelho-sunset.png"
+    _render_camera("Camera_Rear_3Q", ev_dir / "13b-red-metallic-rear-3q.png", samples=48, show_refs=False)
+    files["13b_red_metallic_rear"] = "13b-red-metallic-rear-3q.png"
 
-    # Restore clean studio default camera & hide REFERENCES render
+    # 14: Side-by-side Before/After VE-04A vs VE-04B contact board
+    files["14_comparison_ve04a_vs_ve04b"] = _compose_ve04a_vs_ve04b_sheet(
+        ve04a_dir, ev_dir, ev_dir / "14-comparison-ve04a-vs-ve04b.png"
+    )
+
+    # 15: Pivots and reference envelopes preserved
+    _render_pivots_and_guides(ev_dir / "15-pivots-and-guides.png")
+    files["15_pivots_and_guides"] = "15-pivots-and-guides.png"
+
+    # Restore primary Vermelho Sunset hero view
+    _set_finish_mode("vermelho")
     ref_col = bpy.data.collections.get("REFERENCES")
     if ref_col:
         ref_col.hide_render = True
@@ -505,9 +717,10 @@ def render_all_evidence(out_dir: Path) -> dict[str, str]:
 
 def main() -> dict[str, Any]:
     repo_root = Path(__file__).resolve().parents[4]
-    ev_dir = repo_root / "docs" / "vehicle-engineering" / "evidence" / "polo-highline-2025" / "ve04a"
+    ev_dir = repo_root / "docs" / "vehicle-engineering" / "evidence" / "polo-highline-2025" / "ve04b"
+    ve04a_dir = repo_root / "docs" / "vehicle-engineering" / "evidence" / "polo-highline-2025" / "ve04a"
     results = run_validation()
-    ev_files = render_all_evidence(ev_dir)
+    ev_files = render_all_ve04b_evidence(ev_dir, ve04a_dir)
     results["evidence_files"] = ev_files
 
     out_json = ev_dir / "validation-results.json"
@@ -517,11 +730,10 @@ def main() -> dict[str, Any]:
 
 if __name__ == "__main__":
     res = main()
-    print("Validation summary:", res["dimensional_summary"])
-    for c in res["dimensional_checks"]:
-        print(f"  {c['id']} [{c['status']}] {c['label']}: actual={c['actual_m']} target={c['target_m']} dev={c['abs_deviation_m']} tol={c['tolerance_m']}")
-    print("Pivot status:", {k: v["status"] for k, v in res["pivot_audit"]["pivots"].items()})
-    print("Independence status:", {k: v["status"] for k, v in res["pivot_audit"]["independence_90deg_y"].items()})
-    print("BVH clearances:", res["wheel_clearances_bvh"])
-    print("Geometry totals:", res["geometry_totals"])
-    print("Evidence files:", res["evidence_files"])
+    print("VE-04B Dimensional summary:", res["dimensional_summary"])
+    print("VE-04B Panel audit:", res["panel_audit"])
+    print("VE-04B Pivot status:", {k: v["status"] for k, v in res["pivot_audit"]["pivots"].items()})
+    print("VE-04B Independence:", {k: v["status"] for k, v in res["pivot_audit"]["independence_90deg_y"].items()})
+    print("VE-04B BVH clearances:", res["wheel_clearances_bvh"])
+    print("VE-04B Health summary:", res["health_summary"])
+    print("VE-04B Geometry totals:", res["geometry_totals"])
