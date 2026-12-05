@@ -13,6 +13,8 @@ import {
 import { matchesVehicleContract } from "@/lib/asset";
 import type { AssetMetrics, WheelName } from "@/lib/asset";
 import { sample } from "@/lib/kinematics";
+import { calculatePhysics, EXPERIMENTAL_PHYSICS } from "@/lib/physics";
+import type { PhysicsParameters } from "@/lib/physics";
 import { useSimulation } from "@/lib/use-simulation";
 import { viewLabels } from "@/lib/studio-types";
 import type { AssetState, FrameStats, ViewName } from "@/lib/studio-types";
@@ -25,6 +27,7 @@ import { ModelErrorBoundary } from "./model-error-boundary";
 import { PerformanceMonitor } from "./performance-monitor";
 import { SimulationDriver } from "./simulation-driver";
 import { Vehicle } from "./vehicle";
+import { PhysicsEffects } from "./physics-effects";
 
 const zeroAngles: Record<WheelName, number> = {
   Wheel_FL: 0,
@@ -43,6 +46,8 @@ const emptyAsset: AssetState = {
 
 export default function Studio() {
   const motion = useSimulation();
+  const [parameters, setParameters] = useState<PhysicsParameters>({ ...EXPERIMENTAL_PHYSICS });
+  const [effects, setEffects] = useState({ aerodynamic: true, rolling: true, traction: true, airflow: false, frontalArea: false });
   const [asset, setAsset] = useState<AssetState>(emptyAsset);
   const [draftUrl, setDraftUrl] = useState("/smarttrip-vehicle.glb");
   const [loadedUrl, setLoadedUrl] = useState("/smarttrip-vehicle.glb");
@@ -140,6 +145,7 @@ export default function Studio() {
     setManualAngles(zeroAngles);
   }
   const physical = sample(motion.display);
+  const physics = calculatePhysics({ ...parameters, speedKmh: motion.display.config.speedKmh, totalDistanceM: motion.display.config.totalDistanceM });
 
   return (
     <main className="studio">
@@ -199,6 +205,10 @@ export default function Studio() {
           draftUrl={draftUrl}
           onDraftUrl={setDraftUrl}
           onLoad={loadAsset}
+          physicsParameters={parameters}
+          onPhysicsParameters={setParameters}
+          effects={effects}
+          onEffects={setEffects}
         />
         <div className="viewport">
           <div className="viewportbadge">
@@ -251,6 +261,7 @@ export default function Studio() {
               axes={axes}
               bounds={bounds}
             />
+            {asset.compatible && <PhysicsEffects result={physics} speedKmh={motion.display.config.speedKmh} frontalAreaM2={parameters.frontalAreaM2} effects={effects} />}
             <CameraRig
               view={view}
               reset={cameraReset}
@@ -270,6 +281,8 @@ export default function Studio() {
           asset={asset.metrics}
           simulation={motion.display}
           stats={stats}
+          parameters={parameters}
+          physics={physics}
         />
       </div>
     </main>

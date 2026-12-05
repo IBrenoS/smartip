@@ -4,6 +4,8 @@ import type { AssetMetrics } from "@/lib/asset";
 import { sample } from "@/lib/kinematics";
 import type { SimulationState } from "@/lib/kinematics";
 import type { FrameStats } from "@/lib/studio-types";
+import type { PhysicsParameters, PhysicsResult } from "@/lib/physics";
+import { PhysicsPanel } from "./physics-panel";
 
 const fmt = (value: number, places = 2) =>
   value.toLocaleString("pt-BR", {
@@ -21,10 +23,14 @@ export function InspectorPanel({
   asset,
   simulation,
   stats,
+  parameters,
+  physics,
 }: {
   asset: AssetMetrics | null;
   simulation: SimulationState;
   stats: FrameStats | null;
+  parameters: PhysicsParameters;
+  physics: PhysicsResult;
 }) {
   const motion = sample(simulation);
   const { config } = simulation;
@@ -36,7 +42,7 @@ export function InspectorPanel({
           <h2>{statuses[simulation.status]}</h2>
         </div>
         <div className="assetname">
-          Velocidade configurada: {fmt(config.speedKmh, 0)} km/h{" "}
+          Velocidade configurada: {fmt(config.speedKmh, 2)} km/h{" "}
           <small>
             {fmt(motion.speedMs, 3)} m/s · escala temporal {config.timeScale}×
           </small>
@@ -67,7 +73,7 @@ export function InspectorPanel({
             <strong>{fmt(motion.omegaRadS, 3)} rad/s</strong>
           </div>
           <div>
-            <span>Rotação efetiva na animação</span>
+            <span>Velocidade angular da reprodução</span>
             <strong>{fmt(motion.effectiveOmegaRadS, 3)} rad/s</strong>
           </div>
           <div>
@@ -79,11 +85,13 @@ export function InspectorPanel({
             <strong>{fmt(motion.revolutions, 3)}</strong>
           </div>
           <div>
-            <span>RPM efetivo</span>
+            <span>RPM da reprodução</span>
             <strong>{fmt(motion.effectiveRpm, 2)}</strong>
           </div>
         </div>
       </section>
+      <PhysicsPanel parameters={parameters} result={physics} speedKmh={config.speedKmh}
+        totalDistanceM={config.totalDistanceM} distanceM={motion.distanceM} />
       <section>
         <div className="sectionhead">
           <span>CÁLCULO EM TEMPO REAL</span>

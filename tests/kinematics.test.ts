@@ -41,6 +41,10 @@ test("pausa, retomada, reset e conclusão exata", () => {
 });
 
 test("escala temporal e taxa de quadros não alteram a física", () => {
+  const playback = sample(startSimulation(createSimulation({ ...base, timeScale: 5 }), 0));
+  near(playback.omegaRadS, 31.25);
+  near(playback.effectiveOmegaRadS, 156.25);
+  near(playback.effectiveRpm, playback.rpm * 5);
   for (const scale of [1, 2, 5, 10]) {
     const expectedDistance = 10 * 2 * scale;
     for (const fps of [30, 60, 120, 144]) {

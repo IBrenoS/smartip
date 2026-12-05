@@ -3,6 +3,8 @@ import { useState } from "react";
 import { wheelNames } from "@/lib/asset";
 import type { WheelName } from "@/lib/asset";
 import { validateConfig } from "@/lib/kinematics";
+import { EXPERIMENTAL_PHYSICS, validatePhysicalScenario } from "@/lib/physics";
+import type { PhysicsParameters } from "@/lib/physics";
 import type { SimulationConfig, SimulationStatus } from "@/lib/kinematics";
 import { viewLabels } from "@/lib/studio-types";
 import type { ViewName } from "@/lib/studio-types";
@@ -35,6 +37,10 @@ type Props = {
   draftUrl: string;
   onDraftUrl: (value: string) => void;
   onLoad: () => void;
+  physicsParameters: PhysicsParameters;
+  onPhysicsParameters: (value: PhysicsParameters) => void;
+  effects: Record<"aerodynamic" | "rolling" | "traction" | "airflow" | "frontalArea", boolean>;
+  onEffects: (value: Props["effects"]) => void;
 };
 
 export function ControlPanel(props: Props) {
@@ -42,6 +48,11 @@ export function ControlPanel(props: Props) {
   const [distance, setDistance] = useState(String(props.config.totalDistanceM));
   const [scale, setScale] = useState(String(props.config.timeScale));
   const [error, setError] = useState<string | null>(null);
+  const [physicsDraft, setPhysicsDraft] = useState<Record<keyof PhysicsParameters, string>>({
+    massKg: String(props.physicsParameters.massKg), rollingCoefficient: String(props.physicsParameters.rollingCoefficient),
+    dragCoefficient: String(props.physicsParameters.dragCoefficient), frontalAreaM2: String(props.physicsParameters.frontalAreaM2),
+    airDensityKgM3: String(props.physicsParameters.airDensityKgM3), gravityMs2: String(props.physicsParameters.gravityMs2),
+  });
   const editable = props.status === "ready";
   const commonAngle = wheelNames.every(
     (name) => props.manualAngles[name] === props.manualAngles.Wheel_FL,
@@ -69,7 +80,16 @@ export function ControlPanel(props: Props) {
       });
       if (speed.trim() === "" || distance.trim() === "")
         throw new RangeError("Preencha velocidade e distância");
+      if (Object.values(physicsDraft).some((value) => value.trim() === ""))
+        throw new RangeError("Preencha todos os parâmetros físicos");
+      const parameters: PhysicsParameters = {
+        massKg: Number(physicsDraft.massKg), rollingCoefficient: Number(physicsDraft.rollingCoefficient),
+        dragCoefficient: Number(physicsDraft.dragCoefficient), frontalAreaM2: Number(physicsDraft.frontalAreaM2),
+        airDensityKgM3: Number(physicsDraft.airDensityKgM3), gravityMs2: Number(physicsDraft.gravityMs2),
+      };
+      validatePhysicalScenario({ ...parameters, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM });
       props.onConfigure(config);
+      props.onPhysicsParameters(parameters);
       setError(null);
       return true;
     } catch (cause) {
@@ -160,6 +180,35 @@ export function ControlPanel(props: Props) {
           A velocidade é fixa durante a execução. Para outra velocidade,
           reinicie. Em 0 km/h o cenário permanece parado até o reinício.
         </p>
+      </section>
+      <section>
+        <div className="sectionhead"><span>02 / PHYSICS LAB</span><h2>Parâmetros experimentais</h2></div>
+        <p className="hint">Perfil genérico hipotético, não calibrado para o GLB. Pista plana, ar parado, velocidade constante positiva.</p>
+        <div className="physicsfields">
+          {([
+            ["massKg", "Massa", "kg"], ["rollingCoefficient", "Crr", "adimensional"],
+            ["dragCoefficient", "Cd", "adimensional"], ["frontalAreaM2", "Área frontal", "m²"],
+            ["airDensityKgM3", "Densidade do ar", "kg/m³"], ["gravityMs2", "Gravidade", "m/s²"],
+          ] as const).map(([key, label, unit]) => <label key={key}>{label} <small>{unit}</small>
+            <input aria-label={`${label} ${unit}`} type="number" min="0" step="any" value={physicsDraft[key]} disabled={!editable}
+              onChange={(event) => setPhysicsDraft((previous) => ({ ...previous, [key]: event.target.value }))} />
+          </label>)}
+        </div>
+        <button className="secondary full" disabled={!editable} onClick={() => { commit(); }}>Aplicar cenário</button>
+        <button className="textbutton full" disabled={!editable} onClick={() => {
+          setPhysicsDraft({ massKg: String(EXPERIMENTAL_PHYSICS.massKg), rollingCoefficient: String(EXPERIMENTAL_PHYSICS.rollingCoefficient),
+            dragCoefficient: String(EXPERIMENTAL_PHYSICS.dragCoefficient), frontalAreaM2: String(EXPERIMENTAL_PHYSICS.frontalAreaM2),
+            airDensityKgM3: String(EXPERIMENTAL_PHYSICS.airDensityKgM3), gravityMs2: String(EXPERIMENTAL_PHYSICS.gravityMs2) });
+          props.onPhysicsParameters({ ...EXPERIMENTAL_PHYSICS });
+          setError(null);
+        }}>Restaurar perfil experimental</button>
+        <p className="hint">Parâmetros bloqueados durante execução e pausa. Reinicie para configurar outro cenário.</p>
+        <h3 className="subhead">Representações 3D</h3>
+        {([
+          ["aerodynamic", "Resistência aerodinâmica"], ["rolling", "Resultante de rolamento"],
+          ["traction", "Tração"], ["airflow", "Fluxo de ar ilustrativo"], ["frontalArea", "Área frontal de referência"],
+        ] as const).map(([key, label]) => <label className="toggle" key={key}><span>{label}</span><input type="checkbox" checked={props.effects[key]}
+          onChange={(event) => props.onEffects({ ...props.effects, [key]: event.target.checked })} /></label>)}
       </section>
       <section>
         <div className="sectionhead">

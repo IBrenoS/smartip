@@ -1,0 +1,19 @@
+{
+  "methodology": "Chrome headless, produção, viewport 1600x900 DPR 1; janelas rAF de 3 s em repouso. rAF mede cadência de agendamento, não tempo GPU nem apresentação.",
+  "enabled": {
+    "samples": 181,
+    "meanMs": 16.666298342541435,
+    "meanFps": 60.00132599615462,
+    "p95Ms": 16.800000000000182,
+    "drawCalls": 76,
+    "triangles": 59184
+  },
+  "disabled": {
+    "samples": 175,
+    "meanMs": 17.142285714285713,
+    "meanFps": 58.335277842594756,
+    "p95Ms": 16.800000000000182,
+    "drawCalls": 70,
+    "triangles": 59154
+  }
+}

@@ -13,7 +13,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:math": "node --experimental-strip-types --test tests/kinematics.test.ts",
+    "test:math": "node --experimental-strip-types --test tests/kinematics.test.ts tests/physics.test.ts",
     "test:browser": "playwright test"
   },
   "keywords": [],

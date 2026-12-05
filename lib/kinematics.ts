@@ -99,11 +99,11 @@ export function sample(state: SimulationState) {
     distanceM,
     remainingM: state.status === "completed" ? 0 : Math.max(0, state.config.totalDistanceM - distanceM),
     omegaRadS: angularSpeed(state.config.speedKmh, state.config.radiusM),
-    effectiveOmegaRadS: state.status === "running" ? angularSpeed(state.config.speedKmh, state.config.radiusM) : 0,
+    effectiveOmegaRadS: state.status === "running" ? angularSpeed(state.config.speedKmh, state.config.radiusM) * state.config.timeScale : 0,
     thetaZRad,
     revolutions: revolutions(thetaZRad),
     rpm: rpm(state.config.speedKmh, state.config.radiusM),
-    effectiveRpm: state.status === "running" ? rpm(state.config.speedKmh, state.config.radiusM) : 0,
+    effectiveRpm: state.status === "running" ? rpm(state.config.speedKmh, state.config.radiusM) * state.config.timeScale : 0,
     progress:
       state.status === "completed" ? 1 : state.config.totalDistanceM === 0
         ? 0
