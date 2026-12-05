@@ -1,0 +1,210 @@
+/* Axis Design System — Token Layer (Graphite & Energy)
+ * Fonte: Figma SmartTrip (96 variáveis oficiais across Axis/Primitives, Color, Scale, Component)
+ */
+
+:root {
+  /* Axis / Primitives (30) */
+  --axis-palette-f5f7f9: #f5f7f9;
+  --axis-palette-101419: #101419;
+  --axis-palette-ffffff: #ffffff;
+  --axis-palette-191f26: #191f26;
+  --axis-palette-e9eef2: #e9eef2;
+  --axis-palette-232a32: #232a32;
+  --axis-palette-17232d: #17232d;
+  --axis-palette-f2f5f7: #f2f5f7;
+  --axis-palette-526273: #526273;
+  --axis-palette-a6b2bf: #a6b2bf;
+  --axis-palette-08766b: #08766b;
+  --axis-palette-48d6c3: #48d6c3;
+  --axis-palette-065e55: #065e55;
+  --axis-palette-70e3d4: #70e3d4;
+  --axis-palette-045047: #045047;
+  --axis-palette-32bfae: #32bfae;
+  --axis-palette-d6dee6: #d6dee6;
+  --axis-palette-303a44: #303a44;
+  --axis-palette-71808e: #71808e;
+  --axis-palette-647484: #647484;
+  --axis-palette-166534: #166534;
+  --axis-palette-86d99a: #86d99a;
+  --axis-palette-966000: #966000;
+  --axis-palette-f4c36a: #f4c36a;
+  --axis-palette-b42318: #b42318;
+  --axis-palette-fda4af: #fda4af;
+  --axis-palette-2467b3: #2467b3;
+  --axis-palette-82b9ff: #82b9ff;
+  --axis-palette-b84439: #b84439;
+  --axis-palette-ff9b8d: #ff9b8d;
+
+  /* Axis / Scale — Spacing (13) */
+  --axis-space-2: 2px;
+  --axis-space-4: 4px;
+  --axis-space-8: 8px;
+  --axis-space-12: 12px;
+  --axis-space-16: 16px;
+  --axis-space-20: 20px;
+  --axis-space-24: 24px;
+  --axis-space-32: 32px;
+  --axis-space-40: 40px;
+  --axis-space-48: 48px;
+  --axis-space-64: 64px;
+  --axis-space-80: 80px;
+  --axis-space-96: 96px;
+
+  /* Axis / Scale — Radius (4) */
+  --axis-radius-xs: 4px;
+  --axis-radius-sm: 6px;
+  --axis-radius-md: 10px;
+  --axis-radius-lg: 16px;
+
+  /* Axis / Scale — Size (7) */
+  --axis-size-small: 32px;
+  --axis-size-medium: 40px;
+  --axis-size-large: 48px;
+  --axis-size-topbar: 56px;
+  --axis-size-sidebar: 224px;
+  --axis-size-sidebar-collapsed: 64px;
+  --axis-size-panel: 320px;
+
+  /* Axis / Scale — Motion (6) */
+  --axis-motion-instant: 0ms;
+  --axis-motion-fast: 120ms;
+  --axis-motion-normal: 180ms;
+  --axis-motion-panel: 240ms;
+  --axis-motion-page: 300ms;
+  --axis-motion-camera: 500ms;
+
+  /* Engenharia — Tipografia, borda, elevação tonal e curva */
+  --axis-font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --axis-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --axis-border-width: 1px;
+  --axis-focus-width: 2px;
+  --axis-elevation-shadow: none;
+
+  /* Default Light semantic alias baseline (antes de JS ou modo Light explícito) */
+  --axis-background: var(--axis-palette-f5f7f9);
+  --axis-surface: var(--axis-palette-ffffff);
+  --axis-surface-elevated: var(--axis-palette-e9eef2);
+  --axis-text-primary: var(--axis-palette-17232d);
+  --axis-text-secondary: var(--axis-palette-526273);
+  --axis-accent: var(--axis-palette-08766b);
+  --axis-accent-hover: var(--axis-palette-065e55);
+  --axis-accent-pressed: var(--axis-palette-045047);
+  --axis-on-accent: var(--axis-palette-ffffff);
+  --axis-divider: var(--axis-palette-d6dee6);
+  --axis-control-border: var(--axis-palette-71808e);
+  --axis-success: var(--axis-palette-166534);
+  --axis-warning: var(--axis-palette-966000);
+  --axis-error: var(--axis-palette-b42318);
+  --axis-information: var(--axis-palette-2467b3);
+  --axis-scientific-drag: var(--axis-palette-b84439);
+  --axis-scientific-roll: var(--axis-palette-966000);
+  --axis-scientific-traction: var(--axis-palette-08766b);
+  --axis-scientific-airflow: var(--axis-palette-2467b3);
+  --axis-destructive-background: var(--axis-palette-b42318);
+  --axis-on-destructive: var(--axis-palette-ffffff);
+
+  /* Axis / Component — Tokens com alias para Axis / Color (15) */
+  --axis-button-primary-background: var(--axis-accent);
+  --axis-button-primary-hover: var(--axis-accent-hover);
+  --axis-button-primary-pressed: var(--axis-accent-pressed);
+  --axis-button-primary-foreground: var(--axis-on-accent);
+  --axis-button-secondary-background: var(--axis-surface-elevated);
+  --axis-button-secondary-foreground: var(--axis-text-primary);
+  --axis-button-ghost-foreground: var(--axis-accent);
+  --axis-button-destructive-background: var(--axis-destructive-background);
+  --axis-button-destructive-foreground: var(--axis-on-destructive);
+  --axis-button-disabled-background: var(--axis-surface-elevated);
+  --axis-button-disabled-foreground: var(--axis-text-secondary);
+  --axis-number-input-background: var(--axis-surface);
+  --axis-number-input-border: var(--axis-control-border);
+  --axis-number-input-focus: var(--axis-accent);
+  --axis-number-input-error: var(--axis-error);
+}
+
+html[data-axis-theme="light"] {
+  color-scheme: light;
+  --axis-background: var(--axis-palette-f5f7f9);
+  --axis-surface: var(--axis-palette-ffffff);
+  --axis-surface-elevated: var(--axis-palette-e9eef2);
+  --axis-text-primary: var(--axis-palette-17232d);
+  --axis-text-secondary: var(--axis-palette-526273);
+  --axis-accent: var(--axis-palette-08766b);
+  --axis-accent-hover: var(--axis-palette-065e55);
+  --axis-accent-pressed: var(--axis-palette-045047);
+  --axis-on-accent: var(--axis-palette-ffffff);
+  --axis-divider: var(--axis-palette-d6dee6);
+  --axis-control-border: var(--axis-palette-71808e);
+  --axis-success: var(--axis-palette-166534);
+  --axis-warning: var(--axis-palette-966000);
+  --axis-error: var(--axis-palette-b42318);
+  --axis-information: var(--axis-palette-2467b3);
+  --axis-scientific-drag: var(--axis-palette-b84439);
+  --axis-scientific-roll: var(--axis-palette-966000);
+  --axis-scientific-traction: var(--axis-palette-08766b);
+  --axis-scientific-airflow: var(--axis-palette-2467b3);
+  --axis-destructive-background: var(--axis-palette-b42318);
+  --axis-on-destructive: var(--axis-palette-ffffff);
+}
+
+html[data-axis-theme="dark"] {
+  color-scheme: dark;
+  --axis-background: var(--axis-palette-101419);
+  --axis-surface: var(--axis-palette-191f26);
+  --axis-surface-elevated: var(--axis-palette-232a32);
+  --axis-text-primary: var(--axis-palette-f2f5f7);
+  --axis-text-secondary: var(--axis-palette-a6b2bf);
+  --axis-accent: var(--axis-palette-48d6c3);
+  --axis-accent-hover: var(--axis-palette-70e3d4);
+  --axis-accent-pressed: var(--axis-palette-32bfae);
+  --axis-on-accent: var(--axis-palette-101419);
+  --axis-divider: var(--axis-palette-303a44);
+  --axis-control-border: var(--axis-palette-647484);
+  --axis-success: var(--axis-palette-86d99a);
+  --axis-warning: var(--axis-palette-f4c36a);
+  --axis-error: var(--axis-palette-fda4af);
+  --axis-information: var(--axis-palette-82b9ff);
+  --axis-scientific-drag: var(--axis-palette-ff9b8d);
+  --axis-scientific-roll: var(--axis-palette-f4c36a);
+  --axis-scientific-traction: var(--axis-palette-48d6c3);
+  --axis-scientific-airflow: var(--axis-palette-82b9ff);
+  --axis-destructive-background: var(--axis-palette-fda4af);
+  --axis-on-destructive: var(--axis-palette-101419);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-axis-theme]) {
+    color-scheme: dark;
+    --axis-background: var(--axis-palette-101419);
+    --axis-surface: var(--axis-palette-191f26);
+    --axis-surface-elevated: var(--axis-palette-232a32);
+    --axis-text-primary: var(--axis-palette-f2f5f7);
+    --axis-text-secondary: var(--axis-palette-a6b2bf);
+    --axis-accent: var(--axis-palette-48d6c3);
+    --axis-accent-hover: var(--axis-palette-70e3d4);
+    --axis-accent-pressed: var(--axis-palette-32bfae);
+    --axis-on-accent: var(--axis-palette-101419);
+    --axis-divider: var(--axis-palette-303a44);
+    --axis-control-border: var(--axis-palette-647484);
+    --axis-success: var(--axis-palette-86d99a);
+    --axis-warning: var(--axis-palette-f4c36a);
+    --axis-error: var(--axis-palette-fda4af);
+    --axis-information: var(--axis-palette-82b9ff);
+    --axis-scientific-drag: var(--axis-palette-ff9b8d);
+    --axis-scientific-roll: var(--axis-palette-f4c36a);
+    --axis-scientific-traction: var(--axis-palette-48d6c3);
+    --axis-scientific-airflow: var(--axis-palette-82b9ff);
+    --axis-destructive-background: var(--axis-palette-fda4af);
+    --axis-on-destructive: var(--axis-palette-101419);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  html[data-axis-theme] {
+    --axis-motion-fast: 0ms;
+    --axis-motion-normal: 0ms;
+    --axis-motion-panel: 0ms;
+    --axis-motion-page: 0ms;
+    --axis-motion-camera: 0ms;
+  }
+}

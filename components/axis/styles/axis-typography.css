@@ -1,0 +1,189 @@
+/* Axis Design System — Typography (15 estilos Inter + Presentation Mode) */
+
+.axis-root {
+  font-family: var(--axis-font-sans);
+  color: var(--axis-text-primary);
+  background-color: var(--axis-background);
+}
+
+.axis-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.axis-text-display {
+  font-family: var(--axis-font-sans);
+  font-weight: 600;
+  font-size: 48px;
+  line-height: 56px;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.axis-text-heading-1 {
+  font-family: var(--axis-font-sans);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.axis-text-heading-2 {
+  font-family: var(--axis-font-sans);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.axis-text-heading-3 {
+  font-family: var(--axis-font-sans);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.axis-text-body {
+  font-family: var(--axis-font-sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+
+.axis-text-body-small {
+  font-family: var(--axis-font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+.axis-text-label {
+  font-family: var(--axis-font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+
+.axis-text-caption {
+  font-family: var(--axis-font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+.axis-text-telemetry-lg {
+  font-family: var(--axis-font-sans);
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 48px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis-text-telemetry-md {
+  font-family: var(--axis-font-sans);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis-text-telemetry-sm {
+  font-family: var(--axis-font-sans);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Presentation Mode (referência 1920 × 1080 px) */
+.axis-text-presentation-title {
+  font-family: var(--axis-font-sans);
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 68px;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.axis-text-presentation-equation {
+  font-family: var(--axis-font-sans);
+  font-weight: 500;
+  font-size: 44px;
+  line-height: 58px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis-text-presentation-body {
+  font-family: var(--axis-font-sans);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 34px;
+  letter-spacing: 0;
+}
+
+.axis-text-presentation-label {
+  font-family: var(--axis-font-sans);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+
+/* Responsividade legível em viewports menores (390 px / 834 px) para títulos de exibição */
+@media (max-width: 600px) {
+  .axis-text-display {
+    font-size: 36px;
+    line-height: 44px;
+  }
+
+  .axis-text-presentation-title {
+    font-size: 36px;
+    line-height: 44px;
+  }
+
+  .axis-text-presentation-equation {
+    font-size: 28px;
+    line-height: 38px;
+  }
+}
+
+/* Preparado para renderização matemática KaTeX em incrementos futuros */
+.axis-formula-plate {
+  background-color: var(--axis-surface-elevated);
+  border-radius: var(--axis-radius-sm);
+  padding: var(--axis-space-16) var(--axis-space-20);
+  color: var(--axis-text-primary);
+  overflow-x: auto;
+}
+
+.axis-formula-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--axis-space-8);
+  min-width: max-content;
+}
+
+.axis-fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--axis-space-4);
+}
+
+.axis-fraction-bar {
+  width: 100%;
+  height: 1px;
+  background-color: var(--axis-text-primary);
+}
