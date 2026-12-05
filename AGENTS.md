@@ -1,3 +1,15 @@
+## SmartTrip — Diretrizes de desenvolvimento
+
+- A raiz do repositório é a única aplicação ativa do SmartTrip. Evolua a estrutura existente sem criar aplicações paralelas.
+- Preserve funcionalidades homologadas e mantenha o desenvolvimento incremental.
+- Separe os modelos físicos e matemáticos da interface e da renderização tridimensional.
+- Use `docs/product-vision.md`, `docs/physical-foundation.md`, `docs/mathematical-foundation.md`, `docs/vehicle-standard.md` e `docs/development-roadmap.md` como referências oficiais dos próximos incrementos; diferencie o existente do planejado e das hipóteses.
+- Mantenha uma única fonte de resultados para cálculos, gráficos, demonstrações e simulações.
+- Centralize as fontes e os contratos 3D em `assets/` e os modelos utilizados pelo navegador em `public/`.
+- Preserve a precisão numérica, as unidades de medida e as restrições dos modelos.
+- Execute testes de regressão proporcionais às alterações.
+- Registre a evolução do projeto no Git.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -15,11 +27,3 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
-
-## SmartTrip
-
-- `simulation-lab` é a única aplicação ativa. Evolua esta base, sem aplicações paralelas por etapa.
-- Preserve funcionalidades homologadas e mantenha cálculos físicos independentes da renderização.
-- Centralize contratos e fontes dos assets tridimensionais em `assets/`; mantenha um GLB ativo em `public/`.
-- Execute testes de regressão proporcionais à alteração antes de concluir.
-- Registre a evolução do código em Git.
