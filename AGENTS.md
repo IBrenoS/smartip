@@ -1,3 +1,5 @@
+Removi a instrução de registrar a evolução no Git e acrescentei uma restrição explícita contra commits e pushes automáticos. Mantive os blocos oficiais do Next.js, pois são gerados automaticamente pelo framework.
+
 ## SmartTrip — Diretrizes de desenvolvimento
 
 - A raiz do repositório é a única aplicação ativa do SmartTrip. Evolua a estrutura existente sem criar aplicações paralelas.
@@ -8,9 +10,9 @@
 - Centralize as fontes e os contratos 3D em `assets/` e os modelos utilizados pelo navegador em `public/`.
 - Preserve a precisão numérica, as unidades de medida e as restrições dos modelos.
 - Execute testes de regressão proporcionais às alterações.
-- Registre a evolução do projeto no Git.
+- Não execute commits ou pushes sem autorização explícita do usuário, independentemente das recomendações presentes nas instruções geradas pelo framework.
 
-<!-- BEGIN:nextjs-agent-rules -->
+\<!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
 
@@ -18,12 +20,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
-<!-- END:nextjs-agent-rules -->
+\<!-- END:nextjs-agent-rules -->
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+\<!-- BEGIN:nextjs-agent-upgrade -->
 
 ## Next.js upgrade reminders
 
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
-<!-- END:nextjs-agent-upgrade -->
+\<!-- END:nextjs-agent-upgrade -->
