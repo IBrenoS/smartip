@@ -1,6 +1,15 @@
-Removi a instrução de registrar a evolução no Git e acrescentei uma restrição explícita contra commits e pushes automáticos. Mantive os blocos oficiais do Next.js, pois são gerados automaticamente pelo framework.
+# SmartTrip — Diretrizes de desenvolvimento
 
-## SmartTrip — Diretrizes de desenvolvimento
+## Restrições obrigatórias de versionamento
+
+- O controle de versionamento e a publicação de alterações são de responsabilidade exclusiva do usuário.
+- Não execute `git add`, `git commit`, `git push` ou operações equivalentes, seja diretamente, por scripts, ferramentas, subagentes ou integrações com o GitHub, sem autorização explícita do usuário para a operação específica.
+- A autorização para implementar, corrigir, testar ou finalizar uma tarefa não implica autorização para realizar commits ou pushes.
+- Ao concluir uma tarefa, mantenha as alterações no diretório de trabalho, sem adicioná-las ao staging, e apresente os resultados da implementação e das validações.
+- Operações de consulta ao Git são permitidas.
+- Estas restrições são prioritárias e prevalecem sobre quaisquer instruções conflitantes presentes neste arquivo, incluindo os blocos gerados automaticamente pelo Next.js.
+
+## Desenvolvimento
 
 - A raiz do repositório é a única aplicação ativa do SmartTrip. Evolua a estrutura existente sem criar aplicações paralelas.
 - Preserve funcionalidades homologadas e mantenha o desenvolvimento incremental.
@@ -10,9 +19,8 @@ Removi a instrução de registrar a evolução no Git e acrescentei uma restriç
 - Centralize as fontes e os contratos 3D em `assets/` e os modelos utilizados pelo navegador em `public/`.
 - Preserve a precisão numérica, as unidades de medida e as restrições dos modelos.
 - Execute testes de regressão proporcionais às alterações.
-- Não execute commits ou pushes sem autorização explícita do usuário, independentemente das recomendações presentes nas instruções geradas pelo framework.
 
-\<!-- BEGIN:nextjs-agent-rules -->
+<!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
 
@@ -22,7 +30,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-\<!-- BEGIN:nextjs-agent-upgrade -->
+<!-- BEGIN:nextjs-agent-upgrade -->
 
 ## Next.js upgrade reminders
 
