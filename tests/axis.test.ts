@@ -8,6 +8,7 @@ import {
   AXIS_COMPONENT_TOKENS,
   AXIS_ELEVATION_TIERS,
   AXIS_FIGMA_VARIABLE_COUNTS,
+  AXIS_INTERACTION_CONSTANTS,
   AXIS_MOTION_TOKENS,
   AXIS_PRIMITIVES,
   AXIS_RADIUS_TOKENS,
@@ -26,6 +27,13 @@ import {
 
 const ROOT = process.cwd();
 
+function declarations(css: string, selector: string): Map<string, string> {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const block = css.match(new RegExp(`${escaped}\\s*\\{([^}]+)\\}`));
+  assert.ok(block, `Regra CSS ausente: ${selector}`);
+  return new Map([...block[1].matchAll(/(--axis-[\w-]+)\s*:\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]));
+}
+
 test("Axis possui exatamente os inventários mapeados do Figma (96 variáveis + 15 estilos)", () => {
   assert.equal(AXIS_FIGMA_VARIABLE_COUNTS.primitives, 30);
   assert.equal(AXIS_FIGMA_VARIABLE_COUNTS.color, 21);
@@ -36,7 +44,7 @@ test("Axis possui exatamente os inventários mapeados do Figma (96 variáveis + 
   assert.equal(AXIS_ELEVATION_TIERS.length, 3);
 });
 
-test("Todos os 96 tokens CSS e 15 classes tipográficas estão declarados nas folhas Axis", () => {
+test("Valores dos 96 tokens, aliases alternativos e 15 estilos tipográficos correspondem ao catálogo TS", () => {
   const tokensCss = fs.readFileSync(
     path.join(ROOT, "components/axis/styles/axis-tokens.css"),
     "utf8",
@@ -46,18 +54,33 @@ test("Todos os 96 tokens CSS e 15 classes tipográficas estão declarados nas fo
     "utf8",
   );
 
+  const root = declarations(tokensCss, ":root");
+  const light = declarations(tokensCss, 'html[data-axis-theme="light"]');
+  const dark = declarations(tokensCss, 'html[data-axis-theme="dark"]');
+  const darkFallback = declarations(tokensCss, "html:not([data-axis-theme])");
   for (const primitive of Object.values(AXIS_PRIMITIVES)) {
-    assert.ok(tokensCss.includes(`${primitive.cssVar}: ${primitive.hex.toLowerCase()};`), `Falta ${primitive.cssVar}`);
+    assert.equal(root.get(primitive.cssVar), primitive.hex.toLowerCase(), primitive.cssVar);
   }
   for (const semantic of Object.values(AXIS_COLOR_TOKENS)) {
-    assert.ok(tokensCss.includes(`${semantic.cssVar}:`), `Falta ${semantic.cssVar}`);
+    for (const [mode, block] of [["light", light], ["dark", dark]] as const) {
+      const expected = `var(${AXIS_PRIMITIVES[semantic[mode]].cssVar})`;
+      assert.equal(block.get(semantic.cssVar), expected, `${mode}:${semantic.cssVar}`);
+      assert.equal((mode === "light" ? root : darkFallback).get(semantic.cssVar), expected, `fallback:${mode}:${semantic.cssVar}`);
+    }
   }
   for (const componentToken of AXIS_COMPONENT_TOKENS) {
-    assert.ok(tokensCss.includes(`${componentToken.cssVar}:`), `Falta ${componentToken.cssVar}`);
+    assert.equal(root.get(componentToken.cssVar), `var(${AXIS_COLOR_TOKENS[componentToken.aliasTo].cssVar})`, componentToken.cssVar);
   }
-  for (const scaleGroup of [AXIS_SPACE_TOKENS, AXIS_RADIUS_TOKENS, AXIS_SIZE_TOKENS, AXIS_MOTION_TOKENS]) {
+  for (const scaleGroup of [AXIS_SPACE_TOKENS, AXIS_RADIUS_TOKENS, AXIS_SIZE_TOKENS]) {
     for (const token of Object.values(scaleGroup)) {
-      assert.ok(tokensCss.includes(`${token.cssVar}:`), `Falta ${token.cssVar}`);
+      assert.equal(root.get(token.cssVar), `${token.px}px`, token.cssVar);
+    }
+  }
+  for (const token of Object.values(AXIS_MOTION_TOKENS)) {
+    assert.equal(root.get(token.cssVar), `${token.ms}ms`, token.cssVar);
+    if (token.ms > 0) {
+      const reducedMotion = declarations(tokensCss, "html[data-axis-theme]");
+      assert.equal(reducedMotion.get(token.cssVar), "0ms", `reduced-motion:${token.cssVar}`);
     }
   }
 
@@ -67,24 +90,20 @@ test("Todos os 96 tokens CSS e 15 classes tipográficas estão declarados nas fo
   assert.ok(tokensCss.includes("@media (prefers-reduced-motion: reduce)"));
 
   for (const textStyle of AXIS_TEXT_STYLES) {
-    assert.ok(
-      typographyCss.includes(`.${textStyle.className}`),
-      `Falta classe tipográfica ${textStyle.className}`,
-    );
-    assert.ok(
-      typographyCss.includes(`font-size: ${textStyle.fontSizePx}px;`),
-      `Tamanho incorreto para ${textStyle.className}`,
-    );
-    assert.ok(
-      typographyCss.includes(`line-height: ${textStyle.lineHeightPx}px;`),
-      `Altura de linha incorreta para ${textStyle.className}`,
-    );
+    const rule = typographyCss.match(new RegExp(`\\.${textStyle.className}\\s*\\{([^}]+)\\}`));
+    assert.ok(rule, `Falta ${textStyle.className}`);
+    const property = (name: string) => rule[1].match(new RegExp(`${name}:\\s*([^;]+);`))?.[1];
+    assert.equal(property("font-weight"), String(textStyle.fontWeight), textStyle.className);
+    assert.equal(property("font-size"), `${textStyle.fontSizePx}px`, textStyle.className);
+    assert.equal(property("line-height"), `${textStyle.lineHeightPx}px`, textStyle.className);
+    assert.equal(property("letter-spacing"), "0", textStyle.className);
   }
 });
 
 test("Todos os pares semânticos Light e Dark atendem WCAG 2.2 SC 1.4.3 (>=4.5:1) e SC 1.4.11 (>=3.0:1)", () => {
   const results = evaluateSemanticContrastPairs();
-  assert.equal(results.length, 48);
+  assert.equal(results.length, 80);
+  assert.equal(new Set(results.map((item) => `${item.mode}:${item.pair.id}`)).size, 80);
 
   const failures = results.filter((item) => !item.passes);
   assert.deepEqual(
@@ -99,6 +118,19 @@ test("Todos os pares semânticos Light e Dark atendem WCAG 2.2 SC 1.4.3 (>=4.5:1
   assert.equal(resolveSemanticHex("accent", "dark"), "#48D6C3");
 });
 
+test("Estados destrutivos variam apenas o fundo conforme constantes de engenharia", () => {
+  const css = fs.readFileSync(path.join(ROOT, "components/axis/styles/axis-components.css"), "utf8");
+  for (const [state, percent] of [
+    ["hover", AXIS_INTERACTION_CONSTANTS.destructiveHoverBackgroundPercent],
+    ["active", AXIS_INTERACTION_CONSTANTS.destructivePressedBackgroundPercent],
+  ] as const) {
+    const rule = css.match(new RegExp(`\\.axis-button--destructive:${state}[^{}]*\\{([^}]+)\\}`));
+    assert.ok(rule, state);
+    assert.ok(rule[1].includes(`color-mix(in srgb, var(--axis-button-destructive-background) ${percent}%, var(--axis-text-primary))`));
+    assert.doesNotMatch(rule[1], /\bopacity\s*:/);
+  }
+});
+
 test("Resolução de tema e script inline anti-flash operam corretamente para light, dark e system", () => {
   assert.equal(resolveAxisTheme("light", true), "light");
   assert.equal(resolveAxisTheme("dark", false), "dark");
@@ -107,7 +139,7 @@ test("Resolução de tema e script inline anti-flash operam corretamente para li
   assert.equal(parseAxisThemePreference("invalido"), "system");
   assert.equal(parseAxisThemePreference(null), "system");
 
-  const runInitScript = (stored: string | null, systemDark: boolean) => {
+  const runInitScript = (stored: string | null, systemDark: boolean, readFails = false) => {
     const attrs = new Map<string, string>();
     const documentElement = {
       style: { colorScheme: "" },
@@ -118,7 +150,10 @@ test("Resolução de tema e script inline anti-flash operam corretamente para li
     const sandbox = {
       window: {
         localStorage: {
-          getItem: (key: string) => (key === AXIS_THEME_STORAGE_KEY ? stored : null),
+          getItem: (key: string) => {
+            if (readFails) throw new Error("storage blocked");
+            return key === AXIS_THEME_STORAGE_KEY ? stored : null;
+          },
         },
         matchMedia: () => ({ matches: systemDark }),
       },
@@ -151,5 +186,10 @@ test("Resolução de tema e script inline anti-flash operam corretamente para li
     resolved: "light",
     preference: "system",
     colorScheme: "light",
+  });
+  assert.deepEqual(runInitScript(null, true, true), {
+    resolved: "dark",
+    preference: "system",
+    colorScheme: "dark",
   });
 });

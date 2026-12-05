@@ -6,15 +6,21 @@ export interface AxisContextTabItem {
   id: string;
   label: string;
   disabled?: boolean;
+  tabId?: string;
+  panelId?: string;
 }
 
-export interface AxisContextTabsProps {
-  items: readonly AxisContextTabItem[];
+interface AxisContextTabsBaseProps {
   value: string;
   onChange: (id: string) => void;
   ariaLabel: string;
   className?: string;
 }
+
+export type AxisContextTabsProps = AxisContextTabsBaseProps & (
+  | { mode: "tabs"; items: readonly (AxisContextTabItem & { tabId: string; panelId: string })[] }
+  | { mode: "selection"; items: readonly AxisContextTabItem[] }
+);
 
 export function AxisContextTabs({
   items,
@@ -22,8 +28,11 @@ export function AxisContextTabs({
   onChange,
   ariaLabel,
   className = "",
+  mode,
 }: AxisContextTabsProps) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selectedIndex = items.findIndex((item) => item.id === value && !item.disabled);
+  const fallbackIndex = items.findIndex((item) => !item.disabled);
 
   function moveFocus(startIndex: number, step: 1 | -1) {
     const enabledIndexes = items
@@ -71,7 +80,7 @@ export function AxisContextTabs({
   }
 
   return (
-    <div role="tablist" aria-label={ariaLabel} className={`axis-tabs ${className}`.trim()}>
+    <div role={mode === "tabs" ? "tablist" : "group"} aria-label={ariaLabel} className={`axis-tabs ${className}`.trim()}>
       {items.map((item, index) => {
         const selected = item.id === value && !item.disabled;
         return (
@@ -81,9 +90,12 @@ export function AxisContextTabs({
               tabRefs.current[index] = el;
             }}
             type="button"
-            role="tab"
-            aria-selected={selected}
-            tabIndex={selected ? 0 : -1}
+            id={mode === "tabs" ? item.tabId : undefined}
+            role={mode === "tabs" ? "tab" : undefined}
+            aria-selected={mode === "tabs" ? selected : undefined}
+            aria-pressed={mode === "selection" ? selected : undefined}
+            aria-controls={mode === "tabs" ? item.panelId : undefined}
+            tabIndex={index === (selectedIndex === -1 ? fallbackIndex : selectedIndex) ? 0 : -1}
             disabled={item.disabled}
             className="axis-tab axis-text-label"
             onClick={() => {

@@ -359,8 +359,8 @@ export const AXIS_INTERACTION_CONSTANTS = {
   easingStandard: "cubic-bezier(0.2, 0, 0, 1)",
   borderDefaultPx: 1,
   borderFocusPx: 2,
-  destructiveHoverOpacity: 0.88,
-  destructivePressedOpacity: 0.76,
+  destructiveHoverBackgroundPercent: 88,
+  destructivePressedBackgroundPercent: 76,
   disabledOpacity: 0.56,
   referenceViewportsPx: [390, 834, 1440] as const,
   presentationResolutionPx: { width: 1920, height: 1080 } as const,
@@ -512,6 +512,15 @@ export const AXIS_SEMANTIC_CONTRAST_PAIRS: readonly AxisContrastPairSpec[] = [
   { id: "control-border-on-surface", foreground: "control-border", background: "surface", criterion: "SC 1.4.11 (3.0:1)", minimumRatio: 3.0, label: "Borda de controle sobre surface" },
   { id: "control-border-on-background", foreground: "control-border", background: "background", criterion: "SC 1.4.11 (3.0:1)", minimumRatio: 3.0, label: "Borda de controle sobre background" },
   { id: "control-border-on-elevated", foreground: "control-border", background: "surface-elevated", criterion: "SC 1.4.11 (3.0:1)", minimumRatio: 3.0, label: "Borda de controle sobre surface-elevated" },
+  ...(["success", "warning", "error", "information", "scientific-drag", "scientific-roll", "scientific-traction", "scientific-airflow"] as const)
+    .flatMap((foreground) => (["background", "surface-elevated"] as const).map((background) => ({
+      id: `${foreground}-on-${background}`,
+      foreground,
+      background,
+      criterion: "SC 1.4.3 (4.5:1)" as const,
+      minimumRatio: 4.5,
+      label: `${foreground} sobre ${background}`,
+    }))),
 ] as const;
 
 export interface AxisContrastEvaluation {

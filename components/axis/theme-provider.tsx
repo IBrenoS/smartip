@@ -34,6 +34,7 @@ const SERVER_SNAPSHOT: AxisThemeSnapshot = Object.freeze({
 
 const listeners = new Set<() => void>();
 let cachedClientSnapshot: AxisThemeSnapshot | null = null;
+let sessionPreference: AxisThemePreference | null = null;
 
 function readSystemDark(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -68,7 +69,7 @@ function applyThemeToDom(preference: AxisThemePreference, resolved: AxisResolved
 }
 
 function computeClientSnapshot(): AxisThemeSnapshot {
-  const preference = readStoredPreference();
+  const preference = sessionPreference ?? readStoredPreference();
   const systemDark = readSystemDark();
   const systemTheme: AxisResolvedTheme = systemDark ? "dark" : "light";
   const resolvedTheme = resolveAxisTheme(preference, systemDark);
@@ -113,6 +114,7 @@ function subscribeThemeStore(listener: () => void): () => void {
   const handleMediaChange = () => emitThemeChange();
   const handleStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === AXIS_THEME_STORAGE_KEY) {
+      sessionPreference = null;
       emitThemeChange();
     }
   };
@@ -145,6 +147,7 @@ export function AxisThemeProvider({ children }: { children: React.ReactNode }) {
   }, [snapshot.preference, snapshot.resolvedTheme]);
 
   const setPreference = useCallback((nextPreference: AxisThemePreference) => {
+    sessionPreference = nextPreference;
     if (typeof window !== "undefined") {
       try {
         window.localStorage.setItem(AXIS_THEME_STORAGE_KEY, nextPreference);
@@ -152,11 +155,12 @@ export function AxisThemeProvider({ children }: { children: React.ReactNode }) {
         // Ignora indisponibilidade de storage em ambientes restritos mantendo tema em memória
       }
     }
-    const resolved = resolveAxisTheme(nextPreference, readSystemDark());
+    const systemDark = readSystemDark();
+    const resolved = resolveAxisTheme(nextPreference, systemDark);
     cachedClientSnapshot = {
       preference: nextPreference,
       resolvedTheme: resolved,
-      systemTheme: readSystemDark() ? "dark" : "light",
+      systemTheme: systemDark ? "dark" : "light",
       hydrated: true,
     };
     applyThemeToDom(nextPreference, resolved);

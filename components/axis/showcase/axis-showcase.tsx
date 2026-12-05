@@ -127,6 +127,7 @@ export function AxisShowcase() {
   const [checkedDrag, setCheckedDrag] = useState(false);
   const [airflowOn, setAirflowOn] = useState(true);
   const [activeCamera, setActiveCamera] = useState("frontal");
+  const [activeView, setActiveView] = useState("indisponivel");
   const [activeNav, setActiveNav] = useState("fisica");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [progressValue, setProgressValue] = useState(48);
@@ -383,6 +384,10 @@ export function AxisShowcase() {
                   })}
               </tbody>
             </table>
+            <p className="axis-text-caption" style={{ color: "var(--axis-text-secondary)" }}>
+              Matriz: 40 pares por tema, 80 avaliações. Estados interativos do botão destrutivo são
+              verificados separadamente sobre background, surface e surface-elevated.
+            </p>
           </AxisSurface>
         </section>
 
@@ -631,19 +636,46 @@ export function AxisShowcase() {
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--axis-space-12)" }}>
                 <h3 className="axis-text-heading-3">Axis / ContextTab (setas esquerda/direita)</h3>
                 <AxisContextTabs
+                  mode="tabs"
                   ariaLabel="Contextos do Physics Lab"
                   value={activeTab}
                   onChange={setActiveTab}
                   items={[
-                    { id: "aerodinamica", label: "Aerodinâmica" },
-                    { id: "forcas", label: "Forças" },
-                    { id: "potencia", label: "Potência" },
-                    { id: "bloqueada", label: "Energia (futuro)", disabled: true },
+                    { id: "aerodinamica", tabId: "axis-showcase-tab-aerodinamica", panelId: "axis-showcase-panel-aerodinamica", label: "Aerodinâmica" },
+                    { id: "forcas", tabId: "axis-showcase-tab-forcas", panelId: "axis-showcase-panel-forcas", label: "Forças" },
+                    { id: "potencia", tabId: "axis-showcase-tab-potencia", panelId: "axis-showcase-panel-potencia", label: "Potência" },
+                    { id: "bloqueada", tabId: "axis-showcase-tab-bloqueada", panelId: "axis-showcase-panel-bloqueada", label: "Energia (futuro)", disabled: true },
                   ]}
                 />
-                <p className="axis-text-caption" style={{ color: "var(--axis-text-secondary)", margin: 0 }}>
-                  Aba ativa: <strong>{activeTab}</strong>
-                </p>
+                {[
+                  { id: "aerodinamica", title: "Aerodinâmica" },
+                  { id: "forcas", title: "Forças" },
+                  { id: "potencia", title: "Potência" },
+                  { id: "bloqueada", title: "Energia (futuro)" },
+                ].map((panel) => (
+                  <div
+                    key={panel.id}
+                    id={`axis-showcase-panel-${panel.id}`}
+                    role="tabpanel"
+                    aria-labelledby={`axis-showcase-tab-${panel.id}`}
+                    hidden={activeTab !== panel.id}
+                    tabIndex={0}
+                    className="axis-text-caption"
+                  >
+                    Visualização de {panel.title} selecionada no catálogo.
+                  </div>
+                ))}
+                <AxisContextTabs
+                  mode="selection"
+                  ariaLabel="Visualização sem painel"
+                  value={activeView}
+                  onChange={setActiveView}
+                  items={[
+                    { id: "resumo", label: "Resumo" },
+                    { id: "detalhes", label: "Detalhes" },
+                    { id: "futuro", label: "Futuro", disabled: true },
+                  ]}
+                />
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--axis-space-12)" }}>

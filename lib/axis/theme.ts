@@ -33,5 +33,5 @@ export function resolveAxisTheme(
  * (flash de tema incorreto) mantendo SSR compatível com Next.js 16.
  */
 export function getAxisThemeInitScript(): string {
-  return `(function(){try{var k=${JSON.stringify(AXIS_THEME_STORAGE_KEY)};var raw=window.localStorage.getItem(k);var pref=(raw==="light"||raw==="dark"||raw==="system")?raw:"system";var dark=false;try{dark=window.matchMedia("(prefers-color-scheme: dark)").matches;}catch(e){}var resolved=pref==="light"?"light":pref==="dark"?"dark":(dark?"dark":"light");var root=document.documentElement;root.setAttribute(${JSON.stringify(AXIS_THEME_ATTRIBUTE)},resolved);root.setAttribute(${JSON.stringify(AXIS_PREFERENCE_ATTRIBUTE)},pref);root.style.colorScheme=resolved;}catch(e){}})();`;
+  return `(function(){var raw=null;try{raw=window.localStorage.getItem(${JSON.stringify(AXIS_THEME_STORAGE_KEY)});}catch(e){}var pref=(raw==="light"||raw==="dark"||raw==="system")?raw:"system";var dark=false;try{dark=window.matchMedia("(prefers-color-scheme: dark)").matches;}catch(e){}var resolved=pref==="light"?"light":pref==="dark"?"dark":(dark?"dark":"light");var root=document.documentElement;root.setAttribute(${JSON.stringify(AXIS_THEME_ATTRIBUTE)},resolved);root.setAttribute(${JSON.stringify(AXIS_PREFERENCE_ATTRIBUTE)},pref);root.style.colorScheme=resolved;})();`;
 }

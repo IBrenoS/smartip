@@ -140,11 +140,11 @@
 }
 
 .axis-button--destructive:hover:not(:disabled):not([aria-disabled="true"]) {
-  opacity: 0.88;
+  background-color: color-mix(in srgb, var(--axis-button-destructive-background) 88%, var(--axis-text-primary));
 }
 
 .axis-button--destructive:active:not(:disabled):not([aria-disabled="true"]) {
-  opacity: 0.76;
+  background-color: color-mix(in srgb, var(--axis-button-destructive-background) 76%, var(--axis-text-primary));
 }
 
 .axis-button--destructive:focus-visible {

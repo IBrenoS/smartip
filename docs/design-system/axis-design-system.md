@@ -69,6 +69,7 @@ Carregada via `next/font/google` no root layout ([app/layout.tsx](../../app/layo
 
 - **Preferências suportadas:** `"light"`, `"dark"` e `"system"`.
 - **Persistência:** `localStorage` sob a chave `smarttrip-axis-theme`.
+- **Storage indisponível:** a preferência escolhida fica em memória até o fim da sessão da página; falhas de leitura no script inicial não impedem a consulta a `prefers-color-scheme`. Uma alteração de `storage` em outra aba volta a consultar o valor persistido.
 - **Prevenção de FOUC e hidratação limpa (Next.js 16):**
   - [app/layout.tsx](../../app/layout.tsx) renderiza `html` com `suppressHydrationWarning`, `data-axis-theme="light"`, `data-axis-preference="system"` e injeta um `<script>` síncrono em `<head>` gerado por `getAxisThemeInitScript()`. Esse script aplica o tema salvo (ou resolvido via `prefers-color-scheme`) antes da primeira pintura.
   - `AxisThemeProvider` sincroniza estado via `useSyncExternalStore` (compatível com SSR/React 19 sem erros de hidratação), escuta alterações de `matchMedia("(prefers-color-scheme: dark)")` e eventos `storage`.
@@ -85,7 +86,7 @@ Carregada via `next/font/google` no root layout ([app/layout.tsx](../../app/layo
 - `AxisInput` (`label`, `hint`, `error`, `disabled`, associação explícita `<label>` + `aria-invalid` + `aria-describedby`)
 - `AxisScientificNumberInput` (`label`, `unit`, `hint`, `error`, `layout`: `vertical | compact`, `tabular`)
 - `AxisSelect` (`label`, `options`, `hint`, `error`, `disabled` sobre `<select>` nativo)
-- `AxisContextTabs` (`role="tablist"` / `role="tab"` com navegação por `ArrowLeft`, `ArrowRight`, `Home` e `End`)
+- `AxisContextTabs` exige `mode="tabs"` com `tabId` e `panelId` estáveis em cada item e painéis com `role="tabpanel"`, `id` e `aria-labelledby` correspondentes. Para escolha de visualização sem painéis, `mode="selection"` usa `role="group"` e `aria-pressed`. Ambos preservam setas, `Home`, `End`, foco visível e uma opção focalizável quando o valor é inválido ou desabilitado.
 - `AxisCheckbox` (`<input type="checkbox">` nativo com indicador visual `20×20`)
 - `AxisSwitch` (`role="switch"` + `aria-checked`)
 - `AxisParameterSlider` (`<input type="range">` nativo sobre trilha preenchida, leitura tabular e limites mínimo/máximo)
@@ -116,3 +117,4 @@ Carregada via `next/font/google` no root layout ([app/layout.tsx](../../app/layo
 2. **Separação científica estrita:** nenhum componente visual (`components/axis/*`) deve importar motores físicos/cinemáticos ou calcular equações; passe valores já formatados e séries pré-calculadas via `props`.
 3. **Alvo WCAG 2.2 AA:** foco visível mantido via `:focus-visible`, rótulos associados por `htmlFor`/`aria-labelledby`, estados inválidos por `aria-invalid`/`aria-describedby`, suporte integral a teclado e respeito a `prefers-reduced-motion: reduce`. A declaração de conformidade completa depende da homologação das telas finais nos incrementos seguintes.
 4. **Catálogo QA (`/design-system`):** ferramenta interna não vinculada à navegação principal do produto em `/`.
+5. **Complemento de engenharia DE-01:** o botão destrutivo conserva o texto opaco e mistura somente seu fundo com `--axis-text-primary` em hover (88% da cor destrutiva) e active (76%). Os percentuais não são tokens oficiais do Figma; estão em `AXIS_INTERACTION_CONSTANTS` e no CSS. A paleta semântica oficial permanece intacta. A matriz de QA cobre 40 pares por tema (80 avaliações), com estados interativos testados à parte sobre as três superfícies.
