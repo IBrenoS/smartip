@@ -6,7 +6,7 @@ const tolerance = 0.001;
 function near(actual: number, expected: number) { expect(Math.abs(actual - expected)).toBeLessThanOrEqual(tolerance); }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/?diagnostics=1");
+  await page.goto("/simulation?diagnostics=1");
   await expect(page.locator(".topstatus")).toContainText("PRONTO", { timeout: 30_000 });
 });
 

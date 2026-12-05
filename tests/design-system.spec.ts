@@ -232,7 +232,7 @@ test("troca de tema do Axis não remonta viewport 3D nem reinicializa simulaçã
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/simulation");
 
   await expect(page.locator(".topstatus")).toContainText("ASSET PRONTO");
   await page.getByLabel("Velocidade km/h").fill("54");

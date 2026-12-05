@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 test.use({ video: "on" });
 test("Physics Lab compartilha cenário, cena 3D, equações e gráfico", async ({ page }) => {
   mkdirSync("docs/validation/evidence", { recursive: true });
-  await page.goto("/?diagnostics=1");
+  await page.goto("/simulation?diagnostics=1");
   await expect(page.locator(".topstatus")).toContainText("ASSET PRONTO");
   const physics = page.locator(".inspector");
   await expect(physics).toContainText("186,15 N");
@@ -60,7 +60,7 @@ test("Physics Lab compartilha cenário, cena 3D, equações e gráfico", async (
 });
 
 test("desempenho com efeitos ativados e desativados", async ({ page }) => {
-  await page.goto("/?diagnostics=1");
+  await page.goto("/simulation?diagnostics=1");
   await expect(page.locator(".topstatus")).toContainText("ASSET PRONTO");
   const measure = () => page.evaluate(() => new Promise<{ intervals: number[]; calls: number; triangles: number }>((resolve) => {
     const intervals: number[] = []; const begin = performance.now(); let last = 0;

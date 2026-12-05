@@ -5,7 +5,7 @@ const near = (actual: number, expected: number, tolerance = 0.001) =>
   expect(Math.abs(actual - expected)).toBeLessThanOrEqual(tolerance);
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/?diagnostics=1");
+  await page.goto("/simulation?diagnostics=1");
   await expect(page.locator(".topstatus")).toContainText("ASSET PRONTO", {
     timeout: 30_000,
   });
@@ -50,7 +50,7 @@ test("URL alternativa não habilita cinemática mesmo com o mesmo GLB", async ({
 });
 
 test("instrumentação global exige ativação explícita", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/simulation");
   await expect(page.locator(".topstatus")).toContainText("ASSET PRONTO");
   expect(await page.evaluate(() => window.__smarttrip)).toBeUndefined();
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled();

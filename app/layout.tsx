@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./style.css";
 import "../components/axis/styles/axis.css";
 import { AxisThemeProvider } from "@/components/axis/theme-provider";
+import { SharedScenarioProvider } from "@/components/scenario-provider";
 import {
   AXIS_DEFAULT_PREFERENCE,
   AXIS_DEFAULT_RESOLVED_THEME,
@@ -16,8 +17,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "SmartTrip — Simulation Lab",
-  description: "Laboratório de simulação cinemática do veículo SmartTrip",
+  title: "SmartTrip — Engineering Studio",
+  description: "Laboratório virtual de engenharia automotiva e Cálculo de Uma Variável",
 };
 
 export default function RootLayout({
@@ -41,7 +42,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <AxisThemeProvider>{children}</AxisThemeProvider>
+        <AxisThemeProvider><SharedScenarioProvider>{children}</SharedScenarioProvider></AxisThemeProvider>
       </body>
     </html>
   );

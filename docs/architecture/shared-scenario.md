@@ -1,0 +1,11 @@
+# DE-02 — Cenário científico compartilhado
+
+`SharedScenarioProvider` fica no root layout e usa `useSimulation` como única fonte do relógio cinemático. O contrato ativo contém um `id` estável durante a edição, o perfil experimental identificado por `label`, `SimulationConfig` (`speedKmh`, `totalDistanceM`, `timeScale`, `radiusM`) e `PhysicsParameters` existentes. `radiusM` vem do contrato do asset. `validateConfig` e `validatePhysicalScenario` verificam os parâmetros; os motores e suas equações não foram alterados.
+
+Preferência de tema e recolhimento pertencem à interface e ficam fora do cenário. `SimulationState` contém o estado transitório de execução; `calculatePhysics` e `sample` produzem resultados derivados na renderização, sem cópia persistida. O cenário vive em memória nesta etapa: recarregar cria um novo experimento pronto e jamais retoma execução automaticamente. Não há nova dependência de estado global nem esquema de persistência ainda. Campos de energia, preço e otimização serão adicionados somente após existir contrato científico validado.
+
+Ao sair de `/simulation`, o `Studio` desmonta o Canvas e chama `pauseSimulation` via hook. O provider retém tempo e distância intermediários; não há `tick` sem o `SimulationDriver` da viewport. Na volta, o Canvas é recriado e o usuário precisa acionar **Retomar**. Trocar o tema apenas altera variáveis CSS e não remonta a viewport na mesma rota.
+
+O provider também retém, na sessão da página, a URL carregada e a URL em edição do GLB, a roda selecionada e os ângulos manuais. Esses são dados de inspeção do veículo, não resultados científicos; a cena Three.js e o renderer não ficam montados fora da rota. As demais opções puramente visuais do `Studio` continuam locais e voltam ao padrão ao recriar a viewport.
+
+Os cartões da Overview são exemplos, independentes do experimento ativo. O experimental aplica explicitamente 100 m e 72 km/h, com confirmação antes de substituir parâmetros ou resultados, cria novo `id` e abre `/simulation`. O didático de 100 km e 72 km/h apenas explica o estudo futuro e leva ao estado preparatório de matemática; não aciona motores de consumo, custo ou otimização. O perfil físico permanece hipotético, sem calibração comercial.

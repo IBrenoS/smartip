@@ -23,9 +23,10 @@ export function useSimulation() {
   const [display, setDisplay] = useState<SimulationState>(simulation.current);
   const publish = useCallback(() => setDisplay(simulation.current), []);
   useEffect(() => {
+    if (display.status !== "running") return;
     const interval = window.setInterval(publish, 100);
     return () => window.clearInterval(interval);
-  }, [publish]);
+  }, [publish, display.status]);
   const configure = useCallback(
     (config: SimulationConfig) => {
       if (simulation.current.status !== "ready") return;

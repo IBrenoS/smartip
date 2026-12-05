@@ -15,7 +15,7 @@ import type { AssetMetrics, WheelName } from "@/lib/asset";
 import { sample } from "@/lib/kinematics";
 import { calculatePhysics, EXPERIMENTAL_PHYSICS } from "@/lib/physics";
 import type { PhysicsParameters } from "@/lib/physics";
-import { useSimulation } from "@/lib/use-simulation";
+import { useSharedScenario, ZERO_WHEEL_ANGLES } from "@/components/scenario-provider";
 import { viewLabels } from "@/lib/studio-types";
 import type { AssetState, FrameStats, ViewName } from "@/lib/studio-types";
 import { CameraRig } from "./camera-rig";
@@ -29,12 +29,6 @@ import { SimulationDriver } from "./simulation-driver";
 import { Vehicle } from "./vehicle";
 import { PhysicsEffects } from "./physics-effects";
 
-const zeroAngles: Record<WheelName, number> = {
-  Wheel_FL: 0,
-  Wheel_FR: 0,
-  Wheel_RL: 0,
-  Wheel_RR: 0,
-};
 const diagnosticsEnabled = () => new URLSearchParams(window.location.search).has("diagnostics");
 const emptyAsset: AssetState = {
   metrics: null,
@@ -45,19 +39,13 @@ const emptyAsset: AssetState = {
 };
 
 export default function Studio() {
-  const motion = useSimulation();
-  const [parameters, setParameters] = useState<PhysicsParameters>({ ...EXPERIMENTAL_PHYSICS });
+  const { motion, parameters, setParameters, configure, draftUrl, setDraftUrl, loadedUrl, setLoadedUrl, manualAngles, setManualAngles, selectedWheel: selected, setSelectedWheel: setSelected } = useSharedScenario();
   const [effects, setEffects] = useState({ aerodynamic: true, rolling: true, traction: true, airflow: false, frontalArea: false });
   const [asset, setAsset] = useState<AssetState>(emptyAsset);
-  const [draftUrl, setDraftUrl] = useState("/smarttrip-vehicle.glb");
-  const [loadedUrl, setLoadedUrl] = useState("/smarttrip-vehicle.glb");
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState<ViewName>("threeQuarter");
   const [viewAligned, setViewAligned] = useState(true);
   const [cameraReset, setCameraReset] = useState(0);
-  const [manualAngles, setManualAngles] =
-    useState<Record<WheelName, number>>(zeroAngles);
-  const [selected, setSelected] = useState<WheelName | null>("Wheel_FL");
   const [wireframe, setWireframe] = useState(false);
   const [grid, setGrid] = useState(false);
   const [axes, setAxes] = useState(false);
@@ -128,13 +116,14 @@ export default function Studio() {
   useEffect(
     () => () => {
       window.__smarttrip = undefined;
+      motion.pause();
     },
     [],
   );
 
   function loadAsset() {
     motion.reset();
-    setManualAngles(zeroAngles);
+    setManualAngles(ZERO_WHEEL_ANGLES);
     setAsset(emptyAsset);
     window.__smarttrip = undefined;
     setLoadedUrl(draftUrl.trim());
@@ -142,13 +131,13 @@ export default function Studio() {
   }
   function resetScenario() {
     motion.reset();
-    setManualAngles(zeroAngles);
+    setManualAngles(ZERO_WHEEL_ANGLES);
   }
   const physical = sample(motion.display);
   const physics = calculatePhysics({ ...parameters, speedKmh: motion.display.config.speedKmh, totalDistanceM: motion.display.config.totalDistanceM });
 
   return (
-    <main className="studio">
+    <div className="studio">
       <header className="topbar">
         <div>
           <span className="eyebrow">SMARTTRIP / SIMULATION LAB</span>
@@ -172,7 +161,7 @@ export default function Studio() {
           status={motion.display.status}
           assetReady={asset.status === "ready" && asset.compatible}
           config={motion.display.config}
-          onConfigure={motion.configure}
+          onConfigure={configure}
           onStart={motion.start}
           onPause={motion.pause}
           onResume={motion.resume}
@@ -285,6 +274,6 @@ export default function Studio() {
           physics={physics}
         />
       </div>
-    </main>
+    </div>
   );
 }
