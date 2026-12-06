@@ -1,6 +1,6 @@
 # SmartTrip — fundamentação matemática
 
-**Estado M01:** `q(v)=a+bv²+c/v`, consumo total e custo estão implementados para `v>0` em [lib/energy.ts](../lib/energy.ts). Valores dos perfis são estimados e ainda não calibrados; ver [contrato energético](architecture/energy-model.md). Derivadas, mínimos e objetivo com valor do tempo abaixo estão planejados para M02 e M03.
+**Estado M02, em validação:** `q(v)=a+bv²+c/v`, consumo total e custo são calculados em [lib/energy.ts](../lib/energy.ts). [O motor de otimização](../lib/optimization.ts) fornece derivadas, críticos e extremos para consumo com distância fixa. A interface de resolução permanece planejada para M03; o objetivo com valor do tempo `J` abaixo é apenas uma extensão teórica, não implementada. Valores dos perfis são estimados e ainda não calibrados; ver [contrato energético](architecture/energy-model.md).
 
 ## Estado, domínio e unidades
 
@@ -54,6 +54,14 @@ v_c = ∛[(pc+w)/(2pb)]                 quando pc+w > 0
 Com `D > 0`, `p > 0`, `b > 0`, `c ≥ 0` e `w ≥ 0`, `J''(v) > 0` em `v > 0`; logo `J` é estritamente convexa. Se `pc+w > 0`, existe um único crítico positivo e o sinal de `J'` muda de negativo para positivo. Se `c = w = 0`, não há crítico positivo e `J` cresce no domínio.
 
 Para restrição `0 < v_min ≤ v_max`, o mínimo absoluto está em `v_min` quando `v_c < v_min`, em `v_c` quando admissível, ou em `v_max` quando `v_c > v_max`. No caso `c = w = 0`, está em `v_min`. A regra decorre da convexidade **desta** família e não deve ser aplicada sem análise a funções não convexas. A faixa deve ser definida para o cenário e para a validade científica dos parâmetros; limites de tráfego não são inferidos automaticamente.
+
+## Contrato analítico implementado em M02
+
+`optimizeEnergy(input)` recebe `EnergyInput` e `{minKmh,maxKmh}` explícito, finito, fechado e positivo. A velocidade de referência do cenário deve estar no intervalo. Os coeficientes e as validações físicas vêm de `calculateEnergy`; não há nova origem de consumo. O domínio matemático é `v>0`; `evaluateMathematicalModel` avalia esse domínio, e `evaluateOptimization` restringe a avaliação ao intervalo admissível. Cada ponto retorna `q`, `Q`, `T`, custo e derivadas primeira e segunda. `Q=Dq`, `T=D/v`; para combustíveis `K=pQ`, e para elétricos o preço `p` é de rede e `K=pQ/η_recarga`. Assim o motor distingue kWh de bateria de kWh faturado na rede. Derivadas do custo multiplicam as derivadas de `Q` pelo mesmo preço efetivo.
+
+`q'=2bv−c/v²`, `q''=2b+2c/v³`; `Q'=Dq'`, `Q''=Dq''`, `T'=−D/v²`, `T''=2D/v³`. Se `b,c>0`, o único crítico matemático de `q` é `∛(c/2b)`, com `q''>0` e sinal de `q'` mudando de negativo para positivo. Se `b=0,c>0`, `q` decresce; se `b>0,c=0`, cresce; se ambos são zero, é constante. A monotonia retornada descreve `Q`, a concavidade descreve `q` e a solução ótima minimiza `Q`. Para `D=0`, `Q=0` em todo o intervalo mesmo quando `q` possui crítico isolado. O motor avalia fronteiras e crítico interior, mas escolhe o mínimo pelo sinal analítico da derivada, evitando uma escolha errada por arredondamento de consumos quase iguais. O máximo compara as fronteiras pela identidade `q(v_max)−q(v_min)=(v_max−v_min)[b(v_max+v_min)−c/(v_min v_max)]`; um empate exige a igualdade algébrica correspondente, não apenas consumos arredondados iguais.
+
+A economia energética é `Q_ref−Q_min`; a financeira é `K_ref−K_min`, ambas com valores absolutos e percentuais no resultado. Percentual é `null` se o denominador da respectiva referência é zero. Uma diferença negativa é normalizada para zero somente se sua magnitude não exceder `16·Number.EPSILON·max(|referência|,|ótimo|)`, margem relativa para arredondamento na avaliação e subtração; diferenças negativas maiores geram erro. Para `D=0`, toda velocidade admissível minimiza `Q=0`. Preço zero não altera o objetivo energético e torna o percentual financeiro indisponível. O máximo absoluto restrito pode estar em ambas as fronteiras e não é chamado de máximo local interior. A avaliação do domínio positivo continua sujeita à faixa finita calculável.
 
 ## Laboratório de resolução analítica planejado
 

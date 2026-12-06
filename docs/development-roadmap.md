@@ -1,11 +1,11 @@
 # SmartTrip — roadmap do novo ciclo
 
-**Fonte de verdade do planejamento.** M01 permanece **Em validação** até homologação do usuário. Os demais milestones são planos, não autorização para implementá-los. Status permitidos: Pendente, Em andamento, Em validação, Homologado, Bloqueado.
+**Fonte de verdade do planejamento.** M01 foi homologado pelo usuário. M02 está **Em validação** após a implementação; os demais milestones são planos, não autorização para implementá-los. Status permitidos: Pendente, Em andamento, Em validação, Homologado, Bloqueado.
 
 | ID | Milestone | Dependências | Status |
 | --- | --- | --- | --- |
-| M01 | Limpeza e reposicionamento | Nenhuma | Em validação |
-| M02 | Motor matemático e otimização | M01 | Pendente |
+| M01 | Limpeza e reposicionamento | Nenhuma | Homologado |
+| M02 | Motor matemático e otimização | M01 | Em validação |
 | M03 | Laboratório matemático interativo | M02 | Pendente |
 | M04 | Catálogo e representação veicular | M01 | Pendente |
 | M05 | Navegação e modelagem de trajetos | M01, M02 | Pendente |
@@ -19,7 +19,7 @@
 
 ## M02 — Motor matemático e otimização
 
-**Objetivo:** resolver o mínimo de consumo/custo com Cálculo de Uma Variável. **Tarefas:** M02.01 definir domínio e função objetivo; M02.02 implementar derivadas e candidatos; M02.03 avaliar extremos e fronteiras; M02.04 testar unidades, precisão e casos degenerados. **Aceitação:** resultados analíticos e numéricos coerentes, com hipóteses e limites explícitos. **Dependência:** M01. **Status:** Pendente.
+**Objetivo:** resolver o mínimo de consumo com Cálculo de Uma Variável para distância fixa e condições constantes. **Tarefas:** M02.01–M02.09: auditoria, domínio, funções, derivadas, críticos, extremos, otimização e validação. **Aceitação:** resultados analíticos e numéricos coerentes, com hipóteses e limites explícitos. **Dependência:** M01. **Status:** Em validação; [relatório M02](validation/milestone-M02.md).
 
 ## M03 — Laboratório matemático interativo
 

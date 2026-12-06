@@ -1,6 +1,6 @@
 # M01 — limpeza, consolidação e reposicionamento
 
-**Status: Em validação.** Executado em 06/12/2026. Homologação do usuário pendente. Nenhum trabalho de M02 a M08 foi iniciado. Alterações permanecem no diretório de trabalho, sem staging, commit ou push.
+**Status: Homologado pelo usuário em 06/12/2026.** O texto abaixo preserva o registro histórico da execução e das verificações de M01; M02 foi iniciado posteriormente. Alterações permanecem no diretório de trabalho, sem staging, commit ou push.
 
 ## Auditoria e decisão aplicada
 
@@ -75,4 +75,4 @@ O M01 permanece **Em validação**, aguardando homologação do usuário. Nenhum
 - [x] M01.07 Documentos e assets auditados; fontes e modelos preservados.
 - [x] M01.08 Roadmap e requisitos acadêmicos registrados.
 - [x] M01.09 Testes, build, GLB e inspeção visual executados.
-- [ ] Homologação do usuário — mantém M01 **Em validação**.
+- [x] Homologação do usuário em 06/12/2026.

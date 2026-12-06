@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:math": "node --experimental-strip-types --test tests/kinematics.test.ts tests/physics.test.ts tests/energy.test.ts",
+    "test:math": "node --experimental-strip-types --test tests/kinematics.test.ts tests/physics.test.ts tests/energy.test.ts tests/optimization.test.ts",
     "test:axis": "node --experimental-strip-types --test tests/axis.test.ts",
     "test:browser": "playwright test"
   },
