@@ -26,7 +26,9 @@ test("Overview inicial, rotas diretas, histórico, navegação e estados prepara
   await expect(page).toHaveURL(/\/mathematics$/);
   await page.goto("/vehicles");
   await expect(page.getByRole("heading", { name: "Vehicle Studio" })).toBeVisible();
-  for (const route of ["physics", "comparison", "presentation"]) {
+  await page.goto("/physics");
+  await expect(page.getByRole("heading", { name: "Fenômenos físicos" })).toBeVisible();
+  for (const route of ["comparison", "presentation"]) {
     await page.goto(`/${route}`);
     await expect(page.getByText("Em preparação")).toBeVisible();
   }

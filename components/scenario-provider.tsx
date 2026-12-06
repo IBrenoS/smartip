@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { EXPERIMENTAL_PHYSICS, validatePhysicalScenario } from "@/lib/physics";
+import { EXPERIMENTAL_PHYSICS, validateCalculatedScenario } from "@/lib/physics";
 import type { PhysicsParameters } from "@/lib/physics";
 import { validateConfig } from "@/lib/kinematics";
 import type { SimulationConfig } from "@/lib/kinematics";
@@ -30,18 +30,29 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
 
   const configure = useCallback((config: SimulationConfig) => {
     validateConfig(config);
-    validatePhysicalScenario({ ...parameters, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM });
+    validateCalculatedScenario({ ...parameters, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM });
     motion.configure(config);
     setSourceExample(null);
   }, [motion, parameters]);
 
   const setParameters = useCallback((next: PhysicsParameters) => {
-    validatePhysicalScenario({ ...next, speedKmh: motion.display.config.speedKmh, totalDistanceM: motion.display.config.totalDistanceM });
+    validateCalculatedScenario({ ...next, speedKmh: motion.display.config.speedKmh, totalDistanceM: motion.display.config.totalDistanceM });
     setParametersState(next);
     setSourceExample(null);
   }, [motion.display.config]);
 
+  const updateScenario = useCallback((config: SimulationConfig, next: PhysicsParameters) => {
+    validateConfig(config);
+    validateCalculatedScenario({ ...next, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM });
+    if (motion.display.status !== "ready") return;
+    motion.configure(config);
+    setParametersState(next);
+    setSourceExample(null);
+  }, [motion]);
+
   const selectExperimentalExample = useCallback(() => {
+    validateConfig(EXPERIMENTAL_EXAMPLE);
+    validateCalculatedScenario({ ...EXPERIMENTAL_PHYSICS, speedKmh: EXPERIMENTAL_EXAMPLE.speedKmh, totalDistanceM: EXPERIMENTAL_EXAMPLE.totalDistanceM });
     if (motion.display.status !== "ready" || motion.display.config.speedKmh !== EXPERIMENTAL_EXAMPLE.speedKmh || motion.display.config.totalDistanceM !== EXPERIMENTAL_EXAMPLE.totalDistanceM || sourceExample !== "experimental") {
       if (!window.confirm("Substituir o experimento atual pelo exemplo de 100 m e 72 km/h? Os resultados intermediários atuais serão descartados.")) return false;
     }
@@ -58,6 +69,8 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
 
   const selectVehicle = useCallback((vehicle: VehicleRecord) => {
     if (vehicle.availability !== "available" || !vehicle.asset || !vehicle.scientificProfile) return false;
+    validateConfig(vehicle.scientificProfile.config);
+    validateCalculatedScenario({ ...vehicle.scientificProfile.parameters, speedKmh: vehicle.scientificProfile.config.speedKmh, totalDistanceM: vehicle.scientificProfile.config.totalDistanceM });
     const changesScenario = vehicleId !== vehicle.id || loadedUrl !== vehicle.asset.url;
     if (!changesScenario) return true;
     if (!window.confirm("Criar um novo cenário para este veículo? A execução e os resultados intermediários atuais serão descartados.")) return false;
@@ -75,8 +88,8 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     return true;
   }, [loadedUrl, motion, vehicleId]);
 
-  const value = useMemo(() => ({ id, label, vehicleId, sourceExample, motion, parameters, setParameters, configure, selectExperimentalExample, selectVehicle, draftUrl, setDraftUrl, loadedUrl, setLoadedUrl, manualAngles, setManualAngles, selectedWheel, setSelectedWheel }),
-    [id, label, vehicleId, sourceExample, motion, parameters, setParameters, configure, selectExperimentalExample, selectVehicle, draftUrl, loadedUrl, manualAngles, selectedWheel]);
+  const value = useMemo(() => ({ id, label, vehicleId, sourceExample, motion, parameters, setParameters, configure, updateScenario, selectExperimentalExample, selectVehicle, draftUrl, setDraftUrl, loadedUrl, setLoadedUrl, manualAngles, setManualAngles, selectedWheel, setSelectedWheel }),
+    [id, label, vehicleId, sourceExample, motion, parameters, setParameters, configure, updateScenario, selectExperimentalExample, selectVehicle, draftUrl, loadedUrl, manualAngles, selectedWheel]);
   return <SharedScenarioContext.Provider value={value}>{children}</SharedScenarioContext.Provider>;
 }
 
@@ -89,6 +102,7 @@ type SharedScenarioContextValue = {
   parameters: PhysicsParameters;
   setParameters: (next: PhysicsParameters) => void;
   configure: (config: SimulationConfig) => void;
+  updateScenario: (config: SimulationConfig, next: PhysicsParameters) => void;
   selectExperimentalExample: () => boolean;
   selectVehicle: (vehicle: VehicleRecord) => boolean;
   draftUrl: string;

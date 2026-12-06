@@ -1,0 +1,48 @@
+.physics-lab{max-width:1200px;margin:0 auto;color:var(--axis-text-primary)}
+.physics-lab h1,.physics-lab h2,.physics-lab h3,.physics-lab p{margin:0}
+.physics-lab__eyebrow{color:var(--axis-accent)}
+.physics-lab__muted{color:var(--axis-text-secondary)}
+.physics-lab__heading{display:flex;justify-content:space-between;align-items:center;gap:var(--axis-space-16);margin-bottom:var(--axis-space-16)}
+.physics-lab__heading h1{margin:var(--axis-space-4) 0}
+.physics-lab>.axis-tabs{margin-bottom:var(--axis-space-12)}
+.physics-lab .axis-tab[aria-pressed="true"]{color:var(--axis-accent)}
+.physics-lab .axis-tab[aria-pressed="true"] .axis-tab__bar{background:var(--axis-accent)}
+.physics-lab__layout{display:grid;grid-template-columns:minmax(0,800fr) minmax(268px,320fr);gap:var(--axis-space-16);align-items:start}
+.physics-lab__main{min-width:0;display:grid;gap:var(--axis-space-12)}
+.physics-lab__viewport .axis-viewport-pattern__slot{position:relative;height:360px;min-height:0;padding:0;overflow:hidden;background:var(--axis-surface-elevated)}
+.physics-lab__scene{position:relative;width:100%;height:100%;background:var(--axis-surface-elevated)}
+.physics-lab__scene canvas{display:block}
+.physics-lab__load{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--axis-space-12);padding:var(--axis-space-16);background:color-mix(in srgb,var(--axis-surface-elevated) 86%,transparent);text-align:center}
+.physics-lab__power-overlay{position:absolute;top:var(--axis-space-16);left:var(--axis-space-16);padding:var(--axis-space-8) var(--axis-space-12);border-radius:var(--axis-radius-sm);background:color-mix(in srgb,var(--axis-background) 80%,transparent);display:grid;gap:var(--axis-space-4);pointer-events:none}
+.physics-lab__power-overlay span{font-size:10px;color:var(--axis-text-secondary)}
+.physics-lab__power-overlay strong{font-size:24px;font-variant-numeric:tabular-nums}
+.physics-lab__force-overlay{position:absolute;left:var(--axis-space-12);bottom:var(--axis-space-12);display:flex;flex-wrap:wrap;gap:var(--axis-space-8);pointer-events:none}
+.physics-lab__force-overlay span{padding:var(--axis-space-4) var(--axis-space-8);border-radius:var(--axis-radius-xs);background:color-mix(in srgb,var(--axis-background) 88%,transparent);font-size:11px;font-variant-numeric:tabular-nums}
+.physics-lab__drag{color:var(--axis-scientific-drag)}.physics-lab__roll{color:var(--axis-scientific-roll)}.physics-lab__traction{color:var(--axis-scientific-traction)}
+.physics-lab__toolbar{display:flex;justify-content:space-between;align-items:center;gap:var(--axis-space-8);flex-wrap:wrap}
+.physics-lab__toolbar>span{color:var(--axis-text-secondary)}
+.physics-lab__metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--axis-space-12)}
+.physics-lab__metrics>.axis-scientific-metric{min-width:0}
+.physics-lab__demonstration{display:flex;align-items:center;justify-content:space-between;gap:var(--axis-space-12)}
+.physics-lab__demonstration>div{min-width:0;display:grid;gap:var(--axis-space-4)}
+.physics-lab__demonstration .axis-button{flex:none}
+.physics-lab__parameters{display:grid;gap:var(--axis-space-8)}
+.physics-lab__parameter-fields{border-top:1px solid var(--axis-divider);padding-top:var(--axis-space-12);display:grid;gap:var(--axis-space-4)}
+.physics-lab__parameter-fields .axis-slider-card{padding:0 0 var(--axis-space-8)}
+.physics-lab__parameter-fields .axis-field{min-width:0}
+.physics-lab__parameter-fields .axis-field:not(.axis-field--compact){display:grid;grid-template-columns:minmax(0,1fr) 124px;align-items:center;gap:var(--axis-space-4) var(--axis-space-12)}
+.physics-lab__parameter-fields .axis-field:not(.axis-field--compact) .axis-field__control{min-height:var(--axis-size-small);padding:0 var(--axis-space-8)}
+.physics-lab__parameter-fields .axis-field__hint{grid-column:1/-1;color:var(--axis-error)}
+.physics-lab__layers{border-top:1px solid var(--axis-divider);padding-top:var(--axis-space-8);display:grid;gap:var(--axis-space-8)}
+.physics-lab__layers .axis-switch-wrap{display:flex;flex-direction:row-reverse;justify-content:space-between}
+.physics-lab__parameters>.axis-button{justify-self:start}
+.physics-lab__analysis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--axis-space-16);align-items:start}
+.physics-lab__analysis-steps{display:grid;gap:var(--axis-space-8);min-width:0;align-content:start}
+.physics-lab__analysis-charts{display:contents}
+.physics-lab__analysis-charts>*{min-width:0}
+.physics-lab__analysis-steps>.axis-surface,.physics-lab__analysis-charts>.axis-surface{display:grid;gap:var(--axis-space-4)}
+.physics-lab__analysis .axis-text-heading-3{overflow-wrap:anywhere}
+.physics-lab__analysis-note{margin-top:var(--axis-space-24)!important;color:var(--axis-text-secondary)}
+@media(max-width:900px){.physics-lab__layout{grid-template-columns:minmax(0,1fr) 280px}.physics-lab__metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.physics-lab__layout,.physics-lab__analysis{grid-template-columns:1fr}.physics-lab__main{display:contents}.physics-lab__viewport{grid-row:1}.physics-lab__metrics{grid-row:2}.physics-lab__parameters{grid-row:3}.physics-lab__demonstration{grid-row:4}.physics-lab__viewport .axis-viewport-pattern__slot{height:300px}}
+@media(max-width:480px){.physics-lab__heading{align-items:flex-start;flex-direction:column}.physics-lab__viewport .axis-viewport-pattern__slot{height:240px}.physics-lab__metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.physics-lab__demonstration{align-items:flex-start;flex-direction:column}.physics-lab__toolbar .axis-camera-toolbar{width:100%;justify-content:center}}

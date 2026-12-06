@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calculatePhysics, EXPERIMENTAL_PHYSICS, physicsCurve, validatePhysicalScenario, workForDistance } from "../lib/physics.ts";
+import { calculatePhysics, EXPERIMENTAL_PHYSICS, physicsCurve, validateCalculatedScenario, validatePhysicalScenario, workForDistance } from "../lib/physics.ts";
 import { createSimulation, pauseSimulation, resumeSimulation, sample, startSimulation, tickSimulation } from "../lib/kinematics.ts";
 
 const scenario = { ...EXPERIMENTAL_PHYSICS, speedKmh: 72, totalDistanceM: 100 };
@@ -24,6 +24,26 @@ test("casos de referência A, B e C", () => {
     near(r.tractionN, total); near(r.netN, 0);
   }
   near(moving(72).predictedWorkJ, 30315);
+});
+
+test("caso sintético independente DE-04: 72 km/h, Cd 0,30 e área 2,20 m²", () => {
+  const reference = { speedKmh: 72, totalDistanceM: 100, massKg: 1500, gravityMs2: 9.81, rollingCoefficient: 0.01, airDensityKgM3: 1.2, dragCoefficient: 0.3, frontalAreaM2: 2.2 };
+  const result = calculatePhysics(reference);
+  assert.equal(result.domain, "moving");
+  if (result.domain !== "moving") return;
+  near(result.speedMs, 20);
+  near(result.rollingN, 147.15);
+  near(result.aerodynamicN, 158.4);
+  near(result.totalN, 305.55);
+  near(result.tractionN, 305.55);
+  near(result.netN, 0);
+  near(result.powerW, 6111);
+  near(result.predictedWorkJ, 30555);
+  const longer = calculatePhysics({ ...reference, totalDistanceM: 200 });
+  assert.equal(longer.domain, "moving");
+  if (longer.domain !== "moving") return;
+  near(longer.powerW, result.powerW);
+  near(longer.predictedWorkJ, 2 * result.predictedWorkJ);
 });
 
 test("propriedades das forças, potência e trabalho", () => {
@@ -71,4 +91,30 @@ test("domínio matemático e entradas inválidas", () => {
   assert.equal(workForDistance(stationary, 100), null);
   assert.throws(() => workForDistance(moving(72), -1), RangeError);
   assert.throws(() => physicsCurve(scenario, 1), RangeError);
+  assert.throws(() => calculatePhysics({ ...scenario, massKg: 1e308 }), RangeError);
+  assert.throws(() => calculatePhysics({ ...scenario, totalDistanceM: 1e308 }), RangeError);
+});
+
+test("0,5 km/h permanece no domínio móvel e no gráfico", () => {
+  const selected = { ...scenario, speedKmh: 0.5 };
+  const result = calculatePhysics(selected);
+  assert.equal(result.domain, "moving");
+  const curve = physicsCurve(selected);
+  assert.equal(curve[0].speedKmh, 0.5);
+  assert.equal(curve[0].result.domain, "moving");
+  assert.equal(curve.at(-1)?.speedKmh, 180);
+});
+
+test("decimais precisos usam os operandos originais e rejeitam derivados não finitos", () => {
+  const precise = { ...scenario, speedKmh: 0.56789, massKg: 1500.12345, rollingCoefficient: 0.01234567, dragCoefficient: 0.3256789, frontalAreaM2: 2.1234567, airDensityKgM3: 1.2345678, gravityMs2: 9.8123456 };
+  const result = calculatePhysics(validateCalculatedScenario(precise));
+  assert.equal(result.domain, "moving");
+  if (result.domain !== "moving") return;
+  const speedMs = precise.speedKmh / 3.6;
+  near(result.rollingN, precise.rollingCoefficient * precise.massKg * precise.gravityMs2);
+  near(result.aerodynamicN, precise.airDensityKgM3 * precise.dragCoefficient * precise.frontalAreaM2 * speedMs ** 2 / 2);
+  assert.throws(() => validateCalculatedScenario({ ...scenario, massKg: 1e308 }), RangeError);
+  assert.throws(() => validateCalculatedScenario({ ...scenario, speedKmh: 0, dragCoefficient: 1e308 }), RangeError);
+  assert.throws(() => validateCalculatedScenario({ ...scenario, totalDistanceM: 1e10 }), /limite operacional/);
+  assert.throws(() => workForDistance(result, 1e308), RangeError);
 });

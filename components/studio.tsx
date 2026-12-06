@@ -39,7 +39,7 @@ const emptyAsset: AssetState = {
 };
 
 export default function Studio() {
-  const { motion, parameters, setParameters, configure, draftUrl, setDraftUrl, loadedUrl, setLoadedUrl, manualAngles, setManualAngles, selectedWheel: selected, setSelectedWheel: setSelected } = useSharedScenario();
+  const { motion, parameters, setParameters, configure, updateScenario, draftUrl, setDraftUrl, loadedUrl, setLoadedUrl, manualAngles, setManualAngles, selectedWheel: selected, setSelectedWheel: setSelected } = useSharedScenario();
   const [effects, setEffects] = useState({ aerodynamic: true, rolling: true, traction: true, airflow: false, frontalArea: false });
   const [asset, setAsset] = useState<AssetState>(emptyAsset);
   const [attempt, setAttempt] = useState(0);
@@ -161,7 +161,7 @@ export default function Studio() {
           status={motion.display.status}
           assetReady={asset.status === "ready" && asset.compatible}
           config={motion.display.config}
-          onConfigure={configure}
+          onScenario={updateScenario}
           onStart={motion.start}
           onPause={motion.pause}
           onResume={motion.resume}

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { wheelNames } from "@/lib/asset";
 import type { WheelName } from "@/lib/asset";
 import { validateConfig } from "@/lib/kinematics";
-import { EXPERIMENTAL_PHYSICS, validatePhysicalScenario } from "@/lib/physics";
+import { EXPERIMENTAL_PHYSICS, validateCalculatedScenario } from "@/lib/physics";
 import type { PhysicsParameters } from "@/lib/physics";
 import type { SimulationConfig, SimulationStatus } from "@/lib/kinematics";
 import { viewLabels } from "@/lib/studio-types";
@@ -13,7 +13,7 @@ type Props = {
   status: SimulationStatus;
   assetReady: boolean;
   config: SimulationConfig;
-  onConfigure: (config: SimulationConfig) => void;
+  onScenario: (config: SimulationConfig, parameters: PhysicsParameters) => void;
   onStart: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -87,9 +87,8 @@ export function ControlPanel(props: Props) {
         dragCoefficient: Number(physicsDraft.dragCoefficient), frontalAreaM2: Number(physicsDraft.frontalAreaM2),
         airDensityKgM3: Number(physicsDraft.airDensityKgM3), gravityMs2: Number(physicsDraft.gravityMs2),
       };
-      validatePhysicalScenario({ ...parameters, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM });
-      props.onConfigure(config);
-      props.onPhysicsParameters(parameters);
+      validateCalculatedScenario({ ...parameters, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM });
+      props.onScenario(config, parameters);
       setError(null);
       return true;
     } catch (cause) {

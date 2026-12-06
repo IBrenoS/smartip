@@ -17,3 +17,7 @@ Em desktop, a topbar de 56 px e a sidebar de 224/64 px seguem os componentes Axi
 Referências Figma consultadas diretamente: Overview Dark `33:5374`, Light `33:5496`, mobile `44:10`, tablet `44:210`, Workspace Patterns `2:432` (filhos `6:132`, `6:140`), Design QA `2:435` (filhos responsivos) e handoff `46:549`. As páginas `2:432` e `2:435` não retornaram contexto de design diretamente porque são canvases sem seleção; seus metadados e os frames filhos foram usados. Os estudos responsivos não representam todos os estados de produto. A topbar móvel preserva tema e apresentação, controles funcionais adicionais aos estudos visuais. O simulador conserva deliberadamente seu visual legado até o incremento próprio.
 
 O asset do hero é a imagem original `f118e43331ea2ea3bf412bb452be6655012e39d3` exportada pelo Figma do nó `33:5420` e armazenada em `public/images/overview-automotive-concept.png`. `next/image` otimiza a entrega por largura. O rótulo visível informa que a imagem é conceitual e não representa o GLB ativo.
+
+## Evolução posterior das rotas
+
+O estado preparatório de `/vehicles` foi substituído pelo Vehicle Studio no DE-03. O DE-04 substituiu o estado preparatório de `/physics` pelo Physics Lab com três modos e análise complementar, preservando o mesmo `WorkspaceShell`, `SharedScenarioProvider` e sistema de tema. O quadro acima descreve o estado histórico do DE-02; a implementação e a validação atuais de `/physics` estão em [de04-report.md](../validation/de04-report.md).
