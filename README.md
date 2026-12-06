@@ -1,50 +1,30 @@
 # SmartTrip
 
-Única aplicação ativa do SmartTrip, localizada na raiz do repositório. Usa o veículo GLB homologado para inspeção tridimensional e simulação cinemática de velocidade constante. O veículo permanece próximo à origem enquanto a pista modular se desloca em −X. Consumo, otimização e comparação estão planejados, conforme os documentos oficiais.
+Laboratório interativo de otimização de deslocamentos, projeto de Cálculo de Uma Variável. A aplicação da raiz apresenta hoje um protótipo GLB experimental, simulação de movimento uniforme e estimativas de consumo e custo por perfil energético. Otimização, trajetos urbanos e trânsito dinâmico estão planejados, conforme [roadmap](docs/development-roadmap.md).
 
-## Documentação oficial
+## Executar
 
-- [Visão do produto](docs/product-vision.md): propósito, escopo, ambientes e estado das funcionalidades.
-- [Fundamentação física](docs/physical-foundation.md): hipóteses, cinemática e forças do Incremento 01.
-- [Fundamentação matemática](docs/mathematical-foundation.md): modelo proposto, unidades, derivadas e validação.
-- [Padrão de veículos 3D](docs/vehicle-standard.md): qualidade, contrato de asset e catálogo planejado.
-- [Planejamento incremental](docs/development-roadmap.md): frentes de trabalho, sequência proposta e homologação.
-
-Relatórios e capturas de etapas anteriores permanecem em `docs/technical-research/` e `docs/validation/` como evidência histórica; caminhos antigos nesses registros indicam a localização à época.
-
-## Executar e validar
-
-Requer Node.js 24. As versões das dependências permanecem fixadas em `package-lock.json`.
+Requer Node.js 24. Com dependências instaladas por `npm ci`:
 
 ```powershell
-cd D:\smartip
-npm ci
 npm run dev
 ```
 
-Abra `http://localhost:3000`. Para validar:
+Acesse `http://localhost:3000`. Ambientes: Visão geral, Veículos, Simulação, Matemática, Comparação e Apresentação. Os três últimos são preparatórios. O [guia de requisitos acadêmicos](docs/academic-requirements.md) distingue o que ainda precisa ser comprovado.
+
+## Validar
 
 ```powershell
 npm run typecheck
 npm run build
 npm run test:math
+npm run test:axis
 npm run test:browser
 node scripts/validate-glb.mjs
 ```
 
-Playwright usa Chrome e `next start` na porta 3215. O teste de evidências escreve novas capturas em `evidence/` e o relatório `performance-report.json`. Evidências das investigações anteriores estão em `docs/technical-research/`.
+Playwright usa Chrome e `next start` na porta 3215. Relatórios gerados ficam em `test-results/`; evidências atuais do M01 ficam em `docs/validation/evidence/m01/` e são ignoradas pelo Git. `?diagnostics=1` expõe `window.__smarttrip` somente em desenvolvimento para inspeção automatizada; a interface e o motor não dependem dela.
 
-## Arquitetura e contrato
+## Contratos
 
-- `lib/kinematics.ts`: equações e transições puras do relógio, sem React ou Three.
-- `lib/use-simulation.ts` e `components/simulation-driver.tsx`: estado físico único, atualizado por `performance.now()`.
-- `components/vehicle.tsx`: GLB, rig e rotação das rodas. `components/environment.tsx`: pista modular relativa.
-- `components/camera-rig.tsx`: vistas e controles orbitais. `components/studio.tsx`: composição e ciclo de carregamento.
-- `components/control-panel.tsx`, `components/inspector-panel.tsx`, `components/diagnostics.tsx` e `components/performance-monitor.tsx`: interface, telemetria e inspeção.
-- `assets/asset-contract.json`: referência das dimensões e do raio físico. `public/smarttrip-vehicle.glb`: única cópia ativa para o navegador.
-
-O modelo editável atual é `assets/smarttrip-spk03.blend`. A entrada `assets/smarttrip-spk02.blend` permite reproduzir o exportador histórico `assets/smarttrip_spk03.py`. Execute o script Blender com `--output-dir` apontando para um diretório isolado; ele não deve substituir o GLB ativo. O raio do motor vem do contrato. Somente o asset local homologado, com geometria correspondente ao contrato, habilita a simulação; URLs diferentes continuam disponíveis para inspeção.
-
-`window.__smarttrip` é exposto apenas em `?diagnostics=1` para testes e diagnóstico. A interface e a simulação não dependem dessa variável global.
-
-Modelo atual: pista plana, velocidade constante positiva, rolamento e arrasto aproximados sem vento, sem aceleração, frenagem, esterçamento, colisões, CFD ou consumo. O perfil físico genérico é hipotético e não calibrado. Velocidade zero mantém o cenário cinemático parado até o reinício e fica fora do domínio do equilíbrio físico em movimento. O estado conserva a posição angular acumulada; somente a rotação visual usa o ângulo módulo 2π. A interface arredonda valores apenas na apresentação. Consulte o [contrato físico](docs/validation/physics-parameters.md), o [relatório de validação](docs/validation/physics-lab-report.md) e o [relatório de desempenho](docs/validation/physics-performance.md).
+`lib/kinematics.ts`, `lib/physics.ts` e `lib/energy.ts` contêm motores puros. `components/scenario-provider.tsx` mantém o cenário da sessão; `components/vehicle.tsx` representa a rotação de rodas; `components/studio.tsx` compõe a simulação. [Contrato do asset](assets/asset-contract.json), [GLB ativo](public/smarttrip-vehicle.glb) e [modelo editável](assets/smarttrip-spk03.blend) são fontes distintas. `assets/smarttrip_spk03.py` usa `assets/smarttrip-spk02.blend` e exige `--output-dir` isolado para reproduzir a exportação histórica; não substitua o GLB ativo sem nova validação. [Dados científicos e de mercado](lib/scientific-market-data.ts) são um snapshot local com proveniência; preços não são atualizados automaticamente. Veja [modelo energético](docs/architecture/energy-model.md) e [padrão veicular](docs/vehicle-standard.md).

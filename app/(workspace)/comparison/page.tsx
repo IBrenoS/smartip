@@ -1,2 +1,2 @@
 import { PreparatoryWorkspace } from "@/components/preparatory-workspace";
-export default function Comparison() { return <PreparatoryWorkspace title="Comparative Lab" description="Comparação entre cenários, consumo, custo e tempo ainda não está disponível." />; }
+export default function Comparison() { return <PreparatoryWorkspace title="Comparação" description="A análise entre cenários será desenvolvida em M07, após os motores matemático, veicular e de trajetos." />; }

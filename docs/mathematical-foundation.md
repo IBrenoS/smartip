@@ -1,8 +1,10 @@
 # SmartTrip — fundamentação matemática
 
+**Estado M01:** `q(v)=a+bv²+c/v`, consumo total e custo estão implementados para `v>0` em [lib/energy.ts](../lib/energy.ts). Valores dos perfis são estimados e ainda não calibrados; ver [contrato energético](architecture/energy-model.md). Derivadas, mínimos e objetivo com valor do tempo abaixo estão planejados para M02 e M03.
+
 ## Estado, domínio e unidades
 
-**Proposta de modelagem simplificada, ainda não implementada nem calibrada:** para velocidade `v` em km/h e `v > 0`, o consumo específico por distância é `q(v) = a + bv² + c/v`. Assumem-se inicialmente `a > 0`, `b > 0`, `c ≥ 0`. Os parâmetros são constantes durante uma resolução. `a` representa parcela por distância, `bv²` a parcela associada ao arrasto e `c/v` uma parcela por tempo convertida em parcela por distância. Esta família é uma **hipótese científica**; correção algébrica não prova representatividade de veículos reais.
+**Modelo de consumo implementado, ainda não calibrado:** para velocidade `v` em km/h e `v > 0`, o consumo específico por distância é `q(v) = a + bv² + c/v`. Assumem-se inicialmente `a > 0`, `b > 0`, `c ≥ 0`. Os parâmetros são constantes durante uma resolução. `a` representa parcela por distância, `bv²` a parcela associada ao arrasto e `c/v` uma parcela por tempo convertida em parcela por distância. Esta família é uma **hipótese científica**; correção algébrica não prova representatividade de veículos reais.
 
 ## Relação com o modelo físico
 
@@ -24,7 +26,7 @@ b = ρ C_d A / (2 × 3,6² × 3600 η_f H_f)
 c = q_base
 ```
 
-`q_base` tem L/h e representa taxa equivalente de consumo dependente do tempo. Exige calibração e não equivale automaticamente a consumo em marcha lenta. Não duplicar perdas já incluídas em `η_f`. Os valores de `η`, `η_f`, `H_f` e `q_base` e seus regimes de validade continuam pendentes.
+`q_base` tem L/h e representa taxa equivalente de consumo dependente do tempo. Exige calibração e não equivale automaticamente a consumo em marcha lenta. Não duplicar perdas já incluídas em `η_f`. Os valores de `η`, `η_f`, `H_f` e `q_base` e seus regimes de validade são estimativas documentadas no snapshot e sua calibração permanece pendente.
 
 ## Grandezas de viagem e objetivos
 

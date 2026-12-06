@@ -1,43 +1,46 @@
-# SmartTrip — planejamento incremental
+# SmartTrip — roadmap do novo ciclo
 
-## Ponto de partida e regra de evolução
+**Fonte de verdade do planejamento.** M01 permanece **Em validação** até homologação do usuário. Os demais milestones são planos, não autorização para implementá-los. Status permitidos: Pendente, Em andamento, Em validação, Homologado, Bloqueado.
 
-A investigação tecnológica inicial estabeleceu integração com Blender, produção de asset próprio, exportação GLB, renderização web com Three.js/React Three Fiber, cinemática controlada matematicamente e aplicação consolidada na raiz. A [visão do produto](product-vision.md) define o escopo; a [fundamentação física](physical-foundation.md), a [fundamentação matemática](mathematical-foundation.md) e o [padrão 3D](vehicle-standard.md) orientam os incrementos. Os relatórios em `docs/technical-research/` e `docs/validation/` são evidências históricas, preservadas sem reescrever seus caminhos de origem.
+| ID | Milestone | Dependências | Status |
+| --- | --- | --- | --- |
+| M01 | Limpeza e reposicionamento | Nenhuma | Em validação |
+| M02 | Motor matemático e otimização | M01 | Pendente |
+| M03 | Laboratório matemático interativo | M02 | Pendente |
+| M04 | Catálogo e representação veicular | M01 | Pendente |
+| M05 | Navegação e modelagem de trajetos | M01, M02 | Pendente |
+| M06 | Simulação 3D integrada | M02, M04, M05 | Pendente |
+| M07 | Comparação e análise de cenários | M02 a M06 | Pendente |
+| M08 | Homologação e apresentação acadêmica | M01 a M07 | Pendente |
 
-**Decisão aprovada:** evoluir a aplicação existente de modo incremental, preservando funções homologadas. Nenhum módulo ou arquitetura de catálogo é implementado pela consolidação documental. Sequência e marcos abaixo são planejamento, sujeitos à validação por incremento, não comprovação de funcionalidades existentes.
+## M01 — Limpeza e reposicionamento
 
-## Três frentes de desenvolvimento
+**Objetivo:** tornar a experiência atual um laboratório de deslocamentos, preservando a simulação cinemática, os motores, o GLB experimental e Axis. **Tarefas:** M01.01 auditar dependências; M01.02 remover Physics Lab; M01.03 simplificar simulação e veículos; M01.04 internalizar parâmetros; M01.05 alinhar seis ambientes; M01.06 remover código morto; M01.07 consolidar documentação e assets; M01.08 publicar este planejamento e requisitos acadêmicos; M01.09 validar e registrar evidências. **Aceitação:** rotas, controles, consumo/custo, temas, asset e rodas testados; ausência de referências quebradas e erros de console; [relatório M01](validation/milestone-M01.md) revisado. Homologação depende do usuário.
 
-| Frente | Trabalhos planejados | Dependências relevantes |
-| --- | --- | --- |
-| Engenharia física e matemática | Representar fenômenos e forças; modelar e validar consumo; implementar motor de otimização; demonstrar resolução analítica; fazer análise comparativa | Parâmetros com unidades e origem; domínio e limites; motor único de resultados |
-| Engenharia tridimensional | Definir catálogo; refinar veículo existente; padronizar contratos; produzir modelos; refinar ambientes; otimizar gráficos | Contrato por asset; verificação de geometria e pivôs; orçamento de desempenho |
-| Engenharia de produto e design | Pesquisar referências; definir arquitetura da informação e fluxos; criar wireframes, identidade visual e Design System; prototipar no Figma; implementar e executar Design QA | Começar antes de completar todos os módulos; validar clareza do raciocínio matemático |
+## M02 — Motor matemático e otimização
 
-A experiência deve transmitir engenharia, precisão, sofisticação e clareza. Evitar excesso de cartões, contornos, informação simultânea e efeitos sem função. Os cinco ambientes da visão são módulos conceituais; telas e navegação permanecem decisão de UX/UI.
+**Objetivo:** resolver o mínimo de consumo/custo com Cálculo de Uma Variável. **Tarefas:** M02.01 definir domínio e função objetivo; M02.02 implementar derivadas e candidatos; M02.03 avaliar extremos e fronteiras; M02.04 testar unidades, precisão e casos degenerados. **Aceitação:** resultados analíticos e numéricos coerentes, com hipóteses e limites explícitos. **Dependência:** M01. **Status:** Pendente.
 
-## Sequência proposta para próximos incrementos
+## M03 — Laboratório matemático interativo
 
-1. Definir contratos de parâmetros físicos e unidades, critérios de calibração e cenários sintéticos isolados; confirmar fontes e limites antes de associar dados a modelos comerciais. **Incremento 01:** contrato e perfil sintético implementados; calibração comercial pendente.
-2. Implementar e testar as forças e o consumo sobre o motor existente, preservando uma fonte única de resultados e distinguindo a cinemática já homologada. **Incremento 01:** forças, potência mecânica e trabalho implementados; consumo permanece planejado.
-3. Implementar o objetivo, as derivadas e a otimização restrita; validar casos internos, limites do domínio e precisão numérica.
-4. Construir a demonstração analítica e os gráficos a partir dos resultados do mesmo motor, com UX/UI definida em paralelo.
-5. Expandir catálogo e comparação após homologar contratos, assets, parâmetros e desempenho.
+**Objetivo:** permitir construir e interpretar a solução matemática. **Tarefas:** M03.01 apresentar função e parâmetros; M03.02 demonstrar derivadas e extremos; M03.03 gerar gráficos do motor M02; M03.04 validar acessibilidade e interpretação. **Aceitação:** passos, gráficos e resultados concordam com o mesmo cálculo para casos e fronteiras verificados. **Dependência:** M02. **Status:** Pendente.
 
-Esta sequência é uma **recomendação de dependências**, não autorização para iniciar o próximo incremento automaticamente.
+## M04 — Catálogo e representação veicular
 
-## Homologação integrada por incremento
+**Objetivo:** unificar perfis e representações sem atribuir identidade comercial ao GLB experimental. **Tarefas:** M04.01 definir contrato único; M04.02 auditar dados e proveniência; M04.03 produzir ou associar modelos próprios; M04.04 validar cada asset. **Aceitação:** associação explícita entre perfil, dados e asset, com indisponibilidade identificada e contratos GLB verificáveis. **Dependência:** M01. **Status:** Pendente.
 
-| Dimensão | Critério de aceitação |
-| --- | --- |
-| Matemática | Equações, derivadas, domínio, extremos, unidades e resultados numéricos coerentes, inclusive casos de fronteira |
-| Científica | Origem, condições de aplicação, incertezas e limites dos parâmetros; aderência avaliada separadamente da correção algébrica |
-| Funcional | Fluxos, estados vazios e de erro, regressões e consistência entre controles e resultados |
-| Tridimensional | Dimensões, hierarquia, pivôs, materiais, GLB e relação correta com o motor físico |
-| Visual | Clareza, acessibilidade, responsividade e inspeção do resultado renderizado |
-| Desempenho | Métricas reproduzíveis no navegador e limites definidos por cenário, inclusive comparação simultânea |
-| Acadêmica | Cobertura dos conteúdos obrigatórios e demonstração rastreável da solução |
+## M05 — Navegação e modelagem de trajetos
 
-## Decisões e evidências pendentes
+**Objetivo:** representar trajetos entre pontos e condições de circulação. **Tarefas:** M05.01 definir dados de rota e origem; M05.02 modelar segmentos, velocidades e trânsito; M05.03 integrar objetivo matemático; M05.04 testar cenários e ausência de dados. **Aceitação:** distâncias, tempos e hipóteses rastreáveis por trecho, sem simular trânsito real inexistente. **Dependências:** M01, M02. **Status:** Pendente.
 
-Selecionar veículos e versões; calibrar parâmetros e faixa de validade; decidir tratamento da eficiência de recarga e custos; obter as sete aulas; definir fluxos e sistema visual; estabelecer orçamento de desempenho e critérios para dois cenários simultâneos. Dados PBE Veicular podem apoiar confronto contextual, mas não devem ser tratados como medições a velocidade constante. As fontes externas e suas limitações estão registradas nas fundamentações.
+## M06 — Simulação 3D integrada
+
+**Objetivo:** relacionar movimento 3D, veículos e trajetos ao cenário matemático. **Tarefas:** M06.01 compor cena; M06.02 sincronizar relógio e resultados; M06.03 validar movimento, câmera e desempenho; M06.04 tratar falhas de asset. **Aceitação:** posição, rodas, tempo e resultados consistentes com o mesmo cenário, com desempenho medido. **Dependências:** M02, M04, M05. **Status:** Pendente.
+
+## M07 — Comparação e análise de cenários
+
+**Objetivo:** comparar alternativas de deslocamento. **Tarefas:** M07.01 definir bases comparáveis; M07.02 apresentar consumo, custo e tempo; M07.03 explicar diferenças e limites; M07.04 validar casos equivalentes e distintos. **Aceitação:** comparação reproduzível, sem equiparar litros e kWh diretamente e sem resultados inventados. **Dependências:** M02 a M06. **Status:** Pendente.
+
+## M08 — Homologação e apresentação acadêmica
+
+**Objetivo:** comprovar o produto e os seis conteúdos da disciplina. **Tarefas:** M08.01 consolidar evidências; M08.02 executar validação funcional, matemática, científica, visual e de acessibilidade; M08.03 preparar apresentação; M08.04 registrar homologação. **Aceitação:** matriz de [requisitos acadêmicos](academic-requirements.md) comprovada e limitações documentadas. **Dependências:** M01 a M07. **Status:** Pendente.

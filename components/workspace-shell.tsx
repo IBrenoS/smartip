@@ -10,10 +10,10 @@ import "./workspace.css";
 const NAV_ITEMS = [
   { id: "overview", label: "Visão geral", icon: <WorkspaceIcon name="overview" />, href: "/" },
   { id: "vehicles", label: "Veículos", icon: <WorkspaceIcon name="vehicles" />, href: "/vehicles" },
-  { id: "physics", label: "Física", icon: <WorkspaceIcon name="physics" />, href: "/physics" },
   { id: "simulation", label: "Simulação", icon: <WorkspaceIcon name="simulation" />, href: "/simulation" },
   { id: "mathematics", label: "Matemática", icon: <WorkspaceIcon name="mathematics" />, href: "/mathematics" },
   { id: "comparison", label: "Comparação", icon: <WorkspaceIcon name="comparison" />, href: "/comparison" },
+  { id: "presentation", label: "Apresentação", icon: <WorkspaceIcon name="presentation" />, href: "/presentation" },
 ] as const;
 
 const SIDEBAR_KEY = "smarttrip-sidebar-collapsed";
@@ -41,6 +41,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="smarttrip-shell">
       <AxisWorkspaceTopbar
+        brandSubtitle="OTIMIZAÇÃO NO COTIDIANO"
         scenarioSummary={`Cenário ativo · ${label}`}
         actions={<>
           <AxisButton variant="secondary" onClick={() => router.push("/presentation")}>Apresentar</AxisButton>
@@ -53,7 +54,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       />
       <div className="smarttrip-shell__body">
         <div className="smarttrip-shell__nav">
-          <AxisWorkspaceSidebar items={NAV_ITEMS} activeId={activeId} collapsed={collapsed} footerLabel="Preferências" />
+          <AxisWorkspaceSidebar items={NAV_ITEMS} activeId={activeId} collapsed={collapsed} sectionLabel="AMBIENTES" footerLabel="Preferências" />
           <AxisButton variant="ghost" className="smarttrip-sidebar-toggle" aria-label={collapsed ? "Expandir navegação" : "Recolher navegação"} aria-expanded={!collapsed} onClick={toggleSidebar}>
             <WorkspaceIcon name={collapsed ? "expand" : "collapse"} />{collapsed ? "" : "Recolher"}
           </AxisButton>

@@ -4,7 +4,7 @@
 
 **Decisão aprovada:** produzir modelos próprios no Blender, usando automóveis reais como referências visuais, refinar progressivamente o veículo existente e desenvolver modelos distintos. A seleção definitiva de automóveis está pendente. Referência visual não equivale a calibração física de uma versão comercial; não atribuir especificações de fabricante sem fonte verificável.
 
-**Existente:** [modelo editável](../assets/smarttrip-spk03.blend), [GLB ativo](../public/smarttrip-vehicle.glb), [contrato geométrico](../assets/asset-contract.json), carregamento e inspeção em Three.js/React Three Fiber e rotação independente das quatro rodas. As validações históricas estão em `docs/technical-research/03-asset-export/`, `04-web-integration/` e `05-motion-simulation/`; o relatório de consolidação está em [docs/validation/consolidation-report.md](validation/consolidation-report.md). Esses registros descrevem as respectivas etapas e não substituem nova homologação após alterar o asset.
+**Existente:** [modelo editável](../assets/smarttrip-spk03.blend), [GLB ativo](../public/smarttrip-vehicle.glb), [contrato geométrico](../assets/asset-contract.json), carregamento e visualização em Three.js/React Three Fiber e rotação independente das quatro rodas. A auditoria de origem do asset permanece em `docs/technical-research/01-blender-integration/` a `03-asset-export/`. As evidências web históricas removidas do diretório de trabalho continuam recuperáveis pelo Git. Nova alteração do asset exige validação independente.
 
 ## Critérios de qualidade planejados
 

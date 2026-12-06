@@ -1,6 +1,6 @@
 # Axis Design System — Arquitetura e Mapeamento (DE-01)
 
-Este documento descreve a implementação da fundação do **Axis Design System (identidade Graphite & Energy)** no incremento **DE-01** na raiz da aplicação SmartTrip (`app/`, `components/axis/`, `lib/axis/`).
+Este documento é o registro histórico da fundação Axis em DE-01; o estado atual dos ambientes está em [app-shell](../architecture/app-shell.md) e no [roadmap](../development-roadmap.md). A paleta, os tokens e os mecanismos de tema permanecem ativos. Ele descreve a implementação da fundação do **Axis Design System (identidade Graphite & Energy)** no incremento **DE-01** na raiz da aplicação SmartTrip (`app/`, `components/axis/`, `lib/axis/`).
 
 ## 1. Referências e Fronteira de Escopo
 

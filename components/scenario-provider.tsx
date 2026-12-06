@@ -6,13 +6,11 @@ import type { PhysicsParameters } from "@/lib/physics";
 import { validateConfig } from "@/lib/kinematics";
 import type { SimulationConfig } from "@/lib/kinematics";
 import { useSimulation } from "@/lib/use-simulation";
-import type { WheelName } from "@/lib/asset";
 import { EXPERIMENTAL_VEHICLE } from "@/lib/vehicle-catalog";
 import type { VehicleRecord } from "@/lib/vehicle-catalog";
-
-export const ZERO_WHEEL_ANGLES: Record<WheelName, number> = {
-  Wheel_FL: 0, Wheel_FR: 0, Wheel_RL: 0, Wheel_RR: 0,
-};
+import { COMMERCIAL_PROFILES, MARKET_PRICES } from "@/lib/scientific-market-data";
+import type { EnergySource } from "@/lib/scientific-market-data";
+import { calculateEnergy } from "@/lib/energy";
 
 export const EXPERIMENTAL_EXAMPLE: SimulationConfig = EXPERIMENTAL_VEHICLE.scientificProfile.config;
 
@@ -23,32 +21,46 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
   const [label, setLabel] = useState("Hatchback experimental");
   const [vehicleId, setVehicleId] = useState(EXPERIMENTAL_VEHICLE.id);
   const [sourceExample, setSourceExample] = useState<"experimental" | null>(null);
-  const [draftUrl, setDraftUrl] = useState("/smarttrip-vehicle.glb");
-  const [loadedUrl, setLoadedUrl] = useState("/smarttrip-vehicle.glb");
-  const [manualAngles, setManualAngles] = useState<Record<WheelName, number>>(ZERO_WHEEL_ANGLES);
-  const [selectedWheel, setSelectedWheel] = useState<WheelName | null>("Wheel_FL");
+  const loadedUrl = "/smarttrip-vehicle.glb";
+  const [energyProfileId, setEnergyProfileId] = useState<string | null>(null);
+  const [energySource, setEnergySource] = useState<EnergySource>("gasoline-c");
+  const [customPrices, setCustomPrices] = useState<Partial<Record<EnergySource, number>>>({});
+  const energyProfile = COMMERCIAL_PROFILES.find((profile) => profile.id === energyProfileId) ?? null;
+  const price = customPrices[energySource] ?? MARKET_PRICES[energySource].value;
+  const energyResult = energyProfile ? calculateEnergy({ profile: energyProfile, source: energySource,
+    scenario: { ...parameters, ...motion.display.config }, price }) : null;
 
+  const selectEnergyProfile = useCallback((profileId: string | null) => {
+    if (motion.display.status !== "ready") return false;
+    if (profileId === null) {
+      validateCalculatedScenario({ ...EXPERIMENTAL_PHYSICS, ...motion.display.config }, motion.display.config.radiusM);
+      setParametersState({ ...EXPERIMENTAL_PHYSICS });
+      setEnergyProfileId(null); setLabel("Hatchback experimental"); return true;
+    }
+    const profile = COMMERCIAL_PROFILES.find((entry) => entry.id === profileId);
+    if (!profile) return false;
+    validateCalculatedScenario({ ...profile.physics, ...motion.display.config }, motion.display.config.radiusM);
+    setParametersState({ ...profile.physics });
+    setEnergyProfileId(profileId);
+    setEnergySource(profile.sources[0]);
+    setLabel(`${profile.name} · GLB experimental`);
+    return true;
+  }, [motion.display]);
+  const selectEnergySource = useCallback((source: EnergySource) => {
+    if (motion.display.status !== "ready" || !energyProfile?.sources.includes(source)) return false;
+    setEnergySource(source); return true;
+  }, [energyProfile, motion.display.status]);
+  const setEnergyPrice = useCallback((value: number) => {
+    if (motion.display.status !== "ready" || !Number.isFinite(value) || value < 0) return false;
+    setCustomPrices((previous) => ({ ...previous, [energySource]: value })); return true;
+  }, [energySource, motion.display.status]);
   const configure = useCallback((config: SimulationConfig) => {
     validateConfig(config);
-    validateCalculatedScenario({ ...parameters, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM });
+    validateCalculatedScenario({ ...parameters, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM }, config.radiusM);
+    if (energyProfile) calculateEnergy({ profile: energyProfile, source: energySource, scenario: { ...parameters, ...config }, price });
     motion.configure(config);
     setSourceExample(null);
-  }, [motion, parameters]);
-
-  const setParameters = useCallback((next: PhysicsParameters) => {
-    validateCalculatedScenario({ ...next, speedKmh: motion.display.config.speedKmh, totalDistanceM: motion.display.config.totalDistanceM });
-    setParametersState(next);
-    setSourceExample(null);
-  }, [motion.display.config]);
-
-  const updateScenario = useCallback((config: SimulationConfig, next: PhysicsParameters) => {
-    validateConfig(config);
-    validateCalculatedScenario({ ...next, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM });
-    if (motion.display.status !== "ready") return;
-    motion.configure(config);
-    setParametersState(next);
-    setSourceExample(null);
-  }, [motion]);
+  }, [motion, parameters, energyProfile, energySource, price]);
 
   const selectExperimentalExample = useCallback(() => {
     validateConfig(EXPERIMENTAL_EXAMPLE);
@@ -59,10 +71,10 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     motion.reset();
     motion.configure(EXPERIMENTAL_EXAMPLE);
     setParametersState({ ...EXPERIMENTAL_PHYSICS });
-    setManualAngles(ZERO_WHEEL_ANGLES);
     setId(window.crypto.randomUUID());
     setLabel("Hatchback experimental");
     setVehicleId(EXPERIMENTAL_VEHICLE.id);
+    setEnergyProfileId(null);
     setSourceExample("experimental");
     return true;
   }, [motion, sourceExample]);
@@ -77,19 +89,16 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     motion.reset();
     setParametersState({ ...vehicle.scientificProfile.parameters });
     motion.configure(vehicle.scientificProfile.config);
-    setManualAngles(ZERO_WHEEL_ANGLES);
-    setSelectedWheel("Wheel_FL");
-    setDraftUrl(vehicle.asset.url);
-    setLoadedUrl(vehicle.asset.url);
     setVehicleId(vehicle.id);
+    setEnergyProfileId(null);
     setLabel(vehicle.title);
     setId(window.crypto.randomUUID());
     setSourceExample(vehicle.id === EXPERIMENTAL_VEHICLE.id ? "experimental" : null);
     return true;
   }, [loadedUrl, motion, vehicleId]);
 
-  const value = useMemo(() => ({ id, label, vehicleId, sourceExample, motion, parameters, setParameters, configure, updateScenario, selectExperimentalExample, selectVehicle, draftUrl, setDraftUrl, loadedUrl, setLoadedUrl, manualAngles, setManualAngles, selectedWheel, setSelectedWheel }),
-    [id, label, vehicleId, sourceExample, motion, parameters, setParameters, configure, updateScenario, selectExperimentalExample, selectVehicle, draftUrl, loadedUrl, manualAngles, selectedWheel]);
+  const value = useMemo(() => ({ id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, loadedUrl, energyProfile, energySource, price, energyResult, selectEnergyProfile, selectEnergySource, setEnergyPrice }),
+    [id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, energyProfile, energySource, price, energyResult, selectEnergyProfile, selectEnergySource, setEnergyPrice]);
   return <SharedScenarioContext.Provider value={value}>{children}</SharedScenarioContext.Provider>;
 }
 
@@ -100,19 +109,17 @@ type SharedScenarioContextValue = {
   sourceExample: "experimental" | null;
   motion: ReturnType<typeof useSimulation>;
   parameters: PhysicsParameters;
-  setParameters: (next: PhysicsParameters) => void;
   configure: (config: SimulationConfig) => void;
-  updateScenario: (config: SimulationConfig, next: PhysicsParameters) => void;
   selectExperimentalExample: () => boolean;
   selectVehicle: (vehicle: VehicleRecord) => boolean;
-  draftUrl: string;
-  setDraftUrl: (value: string) => void;
   loadedUrl: string;
-  setLoadedUrl: (value: string) => void;
-  manualAngles: Record<WheelName, number>;
-  setManualAngles: React.Dispatch<React.SetStateAction<Record<WheelName, number>>>;
-  selectedWheel: WheelName | null;
-  setSelectedWheel: (value: WheelName | null) => void;
+  energyProfile: (typeof COMMERCIAL_PROFILES)[number] | null;
+  energySource: EnergySource;
+  price: number;
+  energyResult: ReturnType<typeof calculateEnergy>;
+  selectEnergyProfile: (profileId: string | null) => boolean;
+  selectEnergySource: (source: EnergySource) => boolean;
+  setEnergyPrice: (value: number) => boolean;
 };
 
 const SharedScenarioContext = createContext<SharedScenarioContextValue | null>(null);

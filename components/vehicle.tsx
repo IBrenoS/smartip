@@ -4,8 +4,6 @@ import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import type { RefObject } from "react";
 import {
-  BoxHelper,
-  MathUtils,
   Material,
   Mesh,
   Object3D,
@@ -22,16 +20,10 @@ const scratch = new Quaternion();
 
 export function Vehicle({
   url,
-  manualAngles,
-  selected,
-  wireframe,
   simulation,
   onReady,
 }: {
   url: string;
-  manualAngles: Record<WheelName, number>;
-  selected: WheelName | null;
-  wireframe: boolean;
   simulation: RefObject<SimulationState>;
   onReady: (scene: Object3D, metrics: AssetMetrics) => void;
 }) {
@@ -75,60 +67,19 @@ export function Vehicle({
     };
   }, [instance, gltf.parser, onReady]);
 
-  useEffect(() => {
-    instance.scene.traverse((node) => {
-      if (node instanceof Mesh)
-        for (const material of Array.isArray(node.material)
-          ? node.material
-          : [node.material])
-          material.wireframe = wireframe;
-    });
-  }, [instance, wireframe]);
-
   useFrame(() => {
     const state = simulation.current;
-    const angle =
-      state.status === "ready" ? null : wrappedAngle(sample(state).thetaZRad);
+    const angle = wrappedAngle(sample(state).thetaZRad);
     for (const name of wheelNames) {
       const { pivot, original } = instance.pivots[name];
       pivot.quaternion
         .copy(original)
         .multiply(
-          scratch.setFromAxisAngle(
-            zAxis,
-            angle ?? -MathUtils.degToRad(manualAngles[name]),
-          ),
+          scratch.setFromAxisAngle(zAxis, angle),
         );
     }
     instance.scene.updateMatrixWorld(true);
   });
 
-  return (
-    <>
-      <primitive object={instance.scene} />
-      {selected && <SelectedWheel scene={instance.scene} name={selected} />}
-    </>
-  );
-}
-
-function SelectedWheel({ scene, name }: { scene: Object3D; name: WheelName }) {
-  const target = scene.getObjectByName(name);
-  const helper = useMemo(
-    () => (target ? new BoxHelper(target, 0xe87731) : null),
-    [target],
-  );
-  useFrame(() => helper?.update());
-  useEffect(
-    () => () => {
-      helper?.geometry.dispose();
-      if (helper?.material) {
-        const materials = Array.isArray(helper.material)
-          ? helper.material
-          : [helper.material];
-        materials.forEach((material) => material.dispose());
-      }
-    },
-    [helper],
-  );
-  return helper ? <primitive object={helper} /> : null;
+  return <primitive object={instance.scene} />;
 }

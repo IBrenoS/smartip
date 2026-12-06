@@ -18,12 +18,6 @@ export const viewLabels: Record<ViewName, string> = {
   front: "Frontal",
   top: "Superior",
 };
-export type FrameStats = {
-  fps: number;
-  frameMs: number;
-  drawCalls: number;
-  renderedTriangles: number;
-};
 export type AssetState = {
   metrics: AssetMetrics | null;
   scene: Object3D | null;

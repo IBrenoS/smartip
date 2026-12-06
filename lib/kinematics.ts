@@ -74,6 +74,14 @@ export function validateConfig(config: SimulationConfig): SimulationConfig {
   if (!Number.isFinite(config.timeScale) || config.timeScale <= 0)
     throw new RangeError("Escala temporal deve ser finita e positiva");
   angularSpeed(config.speedKmh, config.radiusM);
+  const angle = angularPosition(config.totalDistanceM, config.radiusM);
+  revolutions(angle);
+  if (![angularSpeed(config.speedKmh, config.radiusM), rpm(config.speedKmh, config.radiusM),
+    angularSpeed(config.speedKmh, config.radiusM) * config.timeScale,
+    rpm(config.speedKmh, config.radiusM) * config.timeScale].every(Number.isFinite))
+    throw new RangeError("Grandezas cinemáticas derivadas devem ser finitas");
+  if (config.speedKmh > 0 && !Number.isFinite(config.totalDistanceM / linearSpeed(config.speedKmh)))
+    throw new RangeError("Duração do percurso deve ser finita");
   return config;
 }
 

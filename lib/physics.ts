@@ -1,4 +1,4 @@
-import { linearSpeed } from "./kinematics.ts";
+import { angularPosition, linearSpeed, revolutions } from "./kinematics.ts";
 
 /** Perfil sintético de demonstração; não representa nem calibra o GLB atual. */
 export const EXPERIMENTAL_PHYSICS = Object.freeze({
@@ -102,8 +102,14 @@ export function physicsCurve(scenario: PhysicalScenario, steps = 60) {
 }
 
 /** Validação única para todas as entradas do cenário compartilhado e dos gráficos. */
-export function validateCalculatedScenario(scenario: PhysicalScenario): PhysicalScenario {
+export function validateCalculatedScenario(scenario: PhysicalScenario, radiusM?: number): PhysicalScenario {
   validatePhysicalScenario(scenario);
+  // A finitude das entradas não garante a finitude das grandezas derivadas.
+  // O raio padrão pertence somente ao contrato geométrico do asset atual.
+  const angle = angularPosition(scenario.totalDistanceM, radiusM);
+  revolutions(angle);
+  if (scenario.speedKmh > 0 && !Number.isFinite(scenario.totalDistanceM / linearSpeed(scenario.speedKmh)))
+    throw new RangeError("Duração do percurso excede a faixa numérica finita");
   const selected = calculatePhysics(scenario);
   const curve = physicsCurve(scenario);
   // Limites de leitura dos eixos SVG da interface; não restringem o modelo matemático.

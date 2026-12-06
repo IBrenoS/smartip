@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
-const SCREENSHOT_DIR = path.join(process.cwd(), "docs", "validation", "evidence", "axis");
+const SCREENSHOT_DIR = path.join(process.cwd(), "test-results", "axis");
 
 test.beforeAll(() => {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -234,9 +234,9 @@ test("troca de tema do Axis não remonta viewport 3D nem reinicializa simulaçã
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/simulation");
 
-  await expect(page.locator(".topstatus")).toContainText("ASSET PRONTO");
+  await expect(page.locator(".viewport canvas")).toBeVisible();
   await page.getByLabel("Velocidade km/h").fill("54");
-  await page.getByRole("button", { name: "Aplicar cenário" }).click();
+  await page.getByRole("button", { name: "Iniciar", exact: true }).click();
 
   // Guarda referência exata do nó canvas WebGL antes da mudança de tema
   await page.evaluate(() => {

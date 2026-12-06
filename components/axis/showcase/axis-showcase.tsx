@@ -637,7 +637,7 @@ export function AxisShowcase() {
                 <h3 className="axis-text-heading-3">Axis / ContextTab (setas esquerda/direita)</h3>
                 <AxisContextTabs
                   mode="tabs"
-                  ariaLabel="Contextos do Physics Lab"
+                  ariaLabel="Exemplo de abas contextuais"
                   value={activeTab}
                   onChange={setActiveTab}
                   items={[
@@ -841,7 +841,7 @@ export function AxisShowcase() {
               kind="unavailable"
               label="Eficiência energética"
               value="—"
-              caption="Modelo energético fora do escopo DE-01"
+              caption="Exemplo de estado indisponível"
               bordered
             />
           </div>
@@ -991,7 +991,7 @@ export function AxisShowcase() {
                     items={[
                       { id: "visao-geral", label: "Visão geral", shortLabel: "VG" },
                       { id: "veiculos", label: "Veículos", shortLabel: "VE" },
-                      { id: "fisica", label: "Física", shortLabel: "FI" },
+                      { id: "apresentacao", label: "Apresentação", shortLabel: "AP" },
                       { id: "simulacao", label: "Simulação", shortLabel: "SI" },
                       { id: "matematica", label: "Matemática", shortLabel: "MA" },
                       { id: "comparacao", label: "Comparação", shortLabel: "CO" },
@@ -999,11 +999,11 @@ export function AxisShowcase() {
                   />
                   <div style={{ padding: "var(--axis-space-20)", display: "flex", flexDirection: "column", gap: "var(--axis-space-8)" }}>
                     <span className="axis-text-caption" style={{ color: "var(--axis-accent)" }}>
-                      PREVIEW ISOLADO DO APP SHELL FUTURO
+                      AMOSTRA DE NAVEGAÇÃO AXIS
                     </span>
                     <div className="axis-text-heading-3">Ativo na amostra: {activeNav}</div>
                     <p className="axis-text-body-small" style={{ color: "var(--axis-text-secondary)", margin: 0 }}>
-                      Conforme o escopo DE-01, o App Shell não foi acoplado à rota principal (/). Este bloco valida
+                      Este bloco demonstra os padrões visuais e o recolhimento da barra lateral. Valida
                       os padrões visuais e o recolhimento de largura (224 px → 64 px).
                     </p>
                   </div>

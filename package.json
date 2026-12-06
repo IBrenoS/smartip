@@ -1,24 +1,17 @@
 {
-  "name": "simulation-lab",
+  "name": "smarttrip",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "lib": "lib",
-    "test": "tests"
-  },
+  "description": "Laboratório interativo de otimização de deslocamentos",
   "scripts": {
     "test": "npm run test:math && npm run test:axis && npm run test:browser",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:math": "node --experimental-strip-types --test tests/kinematics.test.ts tests/physics.test.ts",
+    "test:math": "node --experimental-strip-types --test tests/kinematics.test.ts tests/physics.test.ts tests/energy.test.ts",
     "test:axis": "node --experimental-strip-types --test tests/axis.test.ts",
     "test:browser": "playwright test"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {

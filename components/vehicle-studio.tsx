@@ -48,7 +48,7 @@ function Catalog({ activeId, onSelect }: { activeId: string; onSelect: (vehicle:
 }
 
 export function VehicleStudio() {
-  const { vehicleId, selectVehicle, loadedUrl, motion, parameters, manualAngles } = useSharedScenario();
+  const { vehicleId, selectVehicle, loadedUrl, motion } = useSharedScenario();
   const { resolvedTheme } = useAxisTheme();
   const vehicle = VEHICLES.find((entry) => entry.id === vehicleId) ?? EXPERIMENTAL_VEHICLE;
   const [load, setLoad] = useState<LoadState>(emptyLoad);
@@ -82,17 +82,16 @@ export function VehicleStudio() {
     camera.invalidate();
   }
   const dimensions = load.status === "ready" ? load.metrics?.dimensions : null;
-  const physical = vehicle.scientificProfile ? parameters : null;
   return <div className="vehicle-studio">
-    <header className="vehicle-studio__heading"><div><p className="axis-text-caption vehicle-studio__eyebrow">VEHICLE ENGINEERING</p><h1 className="axis-text-heading-1">Vehicle Studio</h1><p className="axis-text-body-small">Explore o veículo e as propriedades do cenário.</p></div><Link href="/simulation" className="axis-button axis-button--secondary axis-button--medium">Configurar cenário</Link></header>
+    <header className="vehicle-studio__heading"><div><p className="axis-text-caption vehicle-studio__eyebrow">SMARTTRIP / VEÍCULOS</p><h1 className="axis-text-heading-1">Veículos</h1><p className="axis-text-body-small">Visualize o protótipo 3D e sua origem.</p></div><Link href="/simulation" className="axis-button axis-button--secondary axis-button--medium">Configurar cenário</Link></header>
     <div className="vehicle-studio__layout">
       <div className="vehicle-studio__main">
-        <AxisScientificViewport className="vehicle-studio__viewport" title="Estúdio automotivo" subtitle={viewLabels[view]} toolbar={<div className="vehicle-studio__toolbar"><AxisCameraToolbar items={cameraItems} activeId={view} onSelect={(id) => setView(id as ViewName)} resetLabel="Restaurar" onReset={() => { setView("threeQuarter"); setReset((value) => value + 1); }} /><div className="vehicle-studio__zoom"><AxisButton size="small" variant="secondary" aria-label="Aproximar câmera" onClick={() => zoom(0.8)} disabled={!camera?.controls || load.status !== "ready"}>+</AxisButton><AxisButton size="small" variant="secondary" aria-label="Afastar câmera" onClick={() => zoom(1.25)} disabled={!camera?.controls || load.status !== "ready"}>−</AxisButton></div></div>} footerLeft="Escala métrica · +X frente · +Y cima" footerRight="Modelo GLB experimental · inspeção real">
-          <div className="vehicle-studio__scene" role="img" aria-label={`Modelo tridimensional do ${vehicle.title}; arraste para orbitar e use a rolagem para ampliar`}>
+        <AxisScientificViewport className="vehicle-studio__viewport" title="Modelo experimental" subtitle={viewLabels[view]} toolbar={<div className="vehicle-studio__toolbar"><AxisCameraToolbar items={cameraItems} activeId={view} onSelect={(id) => setView(id as ViewName)} resetLabel="Restaurar" onReset={() => { setView("threeQuarter"); setReset((value) => value + 1); }} /><div className="vehicle-studio__zoom"><AxisButton size="small" variant="secondary" aria-label="Aproximar câmera" onClick={() => zoom(0.8)} disabled={!camera?.controls || load.status !== "ready"}>+</AxisButton><AxisButton size="small" variant="secondary" aria-label="Afastar câmera" onClick={() => zoom(1.25)} disabled={!camera?.controls || load.status !== "ready"}>−</AxisButton></div></div>} footerLeft="Escala métrica · +X frente · +Y cima" footerRight="Modelo GLB experimental">
+          <div className="vehicle-studio__scene" role="img" aria-label="Hatchback experimental em 3D; arraste para orbitar e use a rolagem para ampliar">
             {load.status !== "ready" && <div className="vehicle-studio__load" role="status">{load.status === "loading" ? "Carregando modelo 3D…" : load.status === "incompatible" ? "Asset incompatível com o contrato veicular." : `Falha ao carregar o modelo: ${load.error ?? "erro desconhecido"}`}{load.status === "error" && <AxisButton size="small" variant="secondary" onClick={() => { setScene(null); setLoad(emptyLoad); setAttempt((value) => value + 1); }}>Tentar novamente</AxisButton>}</div>}
             <Canvas key={vehicle.id} frameloop="demand" dpr={[1, 2]} gl={{ antialias: true, powerPreference: "high-performance" }}>
               <StudioEnvironment background={resolvedTheme === "dark" ? "#252b30" : "#d8dfe3"} />
-              <ModelErrorBoundary key={`${loadedUrl}-${attempt}`} onError={onError}><Suspense fallback={null}><Vehicle url={loadedUrl} manualAngles={manualAngles} selected={null} wireframe={false} simulation={motion.simulation} onReady={onReady} /></Suspense></ModelErrorBoundary>
+              <ModelErrorBoundary key={`${loadedUrl}-${attempt}`} onError={onError}><Suspense fallback={null}><Vehicle url={loadedUrl} simulation={motion.simulation} onReady={onReady} /></Suspense></ModelErrorBoundary>
               <CameraRig view={view} reset={reset} model={scene} onCamera={onCamera} framingScale={0.7} />
             </Canvas>
           </div>
@@ -101,21 +100,13 @@ export function VehicleStudio() {
       </div>
       <AxisSurface as="aside" radius="lg" padding="md" className="vehicle-studio__details">
         <p className="axis-text-caption vehicle-studio__eyebrow">VEÍCULO SELECIONADO</p><h2 className="axis-text-heading-3">{vehicle.title}</h2><p className="axis-text-caption">{vehicle.scientificOrigin === "hypothetical" ? "Perfil experimental · não calibrado" : `Perfil ${vehicle.scientificOrigin}`}</p>
-        <div className="vehicle-studio__section"><h3 className="axis-text-heading-3">Propriedades físicas</h3><p className="axis-text-caption">{vehicle.scientificProfile?.source ?? "Dados científicos indisponíveis."}</p><dl>
-          <SpecificationRow label="Massa" value={physical ? formatMetric(physical.massKg, 0, "kg") : "Indisponível"} />
-          <SpecificationRow label="Coeficiente de arrasto" value={physical ? formatMetric(physical.dragCoefficient, 3) : "Indisponível"} />
-          <SpecificationRow label="Área frontal" value={physical ? formatMetric(physical.frontalAreaM2, 2, "m²") : "Indisponível"} />
-          <SpecificationRow label="Rolamento (Crr)" value={physical ? formatMetric(physical.rollingCoefficient, 3) : "Indisponível"} />
-          <SpecificationRow label="Raio da roda" value={formatMetric(motion.display.config.radiusM, 2, "m")} />
-        </dl></div>
         <div className="vehicle-studio__section"><h3 className="axis-text-heading-3">Geometria do protótipo</h3><p className="axis-text-caption">Dimensões medidas no GLB carregado.</p><dl>
           <SpecificationRow label="Comprimento" value={dimensions ? formatMetric(dimensions[0], 2, "m") : "Indisponível"} />
           <SpecificationRow label="Largura total" value={dimensions ? formatMetric(dimensions[2], 2, "m") : "Indisponível"} />
           <SpecificationRow label="Altura" value={dimensions ? formatMetric(dimensions[1], 2, "m") : "Indisponível"} />
         </dl></div>
         <div className="vehicle-studio__section"><h3 className="axis-text-label">Origem dos dados</h3><p className="axis-text-caption">Geometria: contrato {vehicle.asset?.contractId ?? "indisponível"}, versão {vehicle.asset?.version ?? "—"}. Física: {vehicle.scientificProfile?.source ?? "indisponível"}</p></div>
-        <Link href="/physics" className="axis-button axis-button--primary axis-button--medium vehicle-studio__action">Explorar física</Link>
-        <Link href="/simulation" className="axis-button axis-button--secondary axis-button--medium vehicle-studio__action">Inspeção avançada</Link>
+        <Link href="/simulation" className="axis-button axis-button--primary axis-button--medium vehicle-studio__action">Abrir simulação</Link>
       </AxisSurface>
     </div>
   </div>;

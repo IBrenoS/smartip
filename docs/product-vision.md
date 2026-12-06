@@ -1,35 +1,22 @@
 # SmartTrip — visão do produto
 
-## Estado e propósito
+**SmartTrip — Laboratório interativo de otimização de deslocamentos.** Projeto de Cálculo de Uma Variável, tema Otimização no Cotidiano. O problema central é escolher como ir de um ponto a outro com o menor consumo de combustível ou energia, considerando trajetos, velocidades e condições de trânsito. Engenharia física e 3D apoiam a resolução matemática.
 
-**Decisão aprovada:** a raiz do repositório contém a única aplicação ativa. O SmartTrip é um laboratório virtual de engenharia automotiva e otimização matemática para a disciplina de Cálculo de Uma Variável, no tema Otimização no Cotidiano. Deve simular, analisar e otimizar deslocamentos veiculares por meio de modelos físicos, cálculo diferencial e representação 3D. Seu diferencial acadêmico é mostrar dinamicamente, com parâmetros e passos rastreáveis, como se obtém e se comprova uma solução ótima.
+## Estado verificado no M01
 
-**Existente, verificado no código:** inspeção de um GLB, vistas e controles 3D, simulação cinemática a velocidade constante, relógio físico com escala de reprodução, distância, rotação de rodas, telemetria e apresentação das equações cinemáticas. O [README](../README.md) descreve a execução; as evidências históricas permanecem em `docs/technical-research/` e `docs/validation/`.
+A aplicação ativa é a da raiz. Existem: visualização do hatchback GLB experimental; simulação cinemática de velocidade constante em pista plana, com reprodução, pausa, reinício, escala temporal, pista e rodas sincronizadas; seleção de perfis energéticos comerciais **estimados**, fonte compatível e preço; cálculo de consumo e custo com o mesmo cenário. O GLB não representa nenhum dos veículos comerciais. Axis fornece identidade e temas claro/escuro. Não existem navegação urbana, condições dinâmicas de trânsito, otimização executável, comparação de cenários nem apresentação acadêmica funcional.
 
-**Implementado no Incremento 01:** resistência ao rolamento e aerodinâmica, tração de equilíbrio, força líquida, potência mecânica nas rodas, trabalho, gráficos de velocidade e vetores 3D com perfil experimental não calibrado. **Planejado:** consumo, custo, derivadas, otimização, catálogo e comparação.
+## Ambientes
 
-## Compromisso acadêmico
-
-O produto deve abordar funções, construção de modelos matemáticos, derivadas, máximos e mínimos, problemas de otimização e interpretação gráfica. A velocidade é a variável independente; os demais parâmetros ficam constantes em cada resolução. A demonstração analítica deve usar os mesmos resultados numéricos da simulação e dos gráficos. A [fundamentação matemática](mathematical-foundation.md) fixa o modelo inicial, seu domínio e as condições de validade; a [fundamentação física](physical-foundation.md) explicita suas hipóteses.
-
-As sete aulas da disciplina são a referência acadêmica para os métodos de Cálculo. **Pendência:** os materiais das aulas não foram encontrados no repositório nesta inspeção; não há citação de aula, página ou bibliografia a atribuir.
-
-## Ambientes funcionais planejados
-
-| Módulo conceitual | Responsabilidade | Estado |
+| Ambiente | Estado em M01 | Próximo responsável |
 | --- | --- | --- |
-| Vehicle Studio | Selecionar, configurar e inspecionar veículos 3D | Inspeção de um veículo existente; seleção e catálogo planejados |
-| Physics Lab | Experimentar massa, forças resistivas, aerodinâmica e potência | Implementado com perfil hipotético não calibrado; sem CFD |
-| Simulation Lab | Simular deslocamento, distância, tempo, consumo e custo | Cinemática existente; consumo e custo planejados |
-| Mathematics Lab | Construir funções, derivar, localizar críticos, analisar gráficos e comprovar o ótimo | Equações cinemáticas existentes; resolução analítica planejada |
-| Comparative Lab | Comparar veículos, velocidades, condições e resultados econômicos e energéticos | Planejado |
+| Visão geral | Disponível | M01 |
+| Veículos | GLB experimental e informações essenciais | M04 para catálogo definitivo |
+| Simulação | Cinemática e estimativa energética em percurso uniforme | M06 para integração com trajetos |
+| Matemática | Estado preparatório | M02 e M03 |
+| Comparação | Estado preparatório | M07 |
+| Apresentação | Estado preparatório | M08 |
 
-São módulos de **uma aplicação**, sem decisão ainda sobre telas ou navegação. A organização será definida na engenharia de UX/UI.
+## Regras científicas
 
-## Escopo e princípios
-
-**Planejado:** motorizações a gasolina, etanol, diesel e elétrica. Veículos híbridos ficam fora do escopo inicial. A comparação deverá respeitar as unidades: litros e kWh não são grandezas equivalentes; custo monetário ou energia convertida por uma hipótese explícita podem servir de base comum.
-
-**Princípios aprovados:** rigor matemático, fundamentação científica, transparência dos cálculos, interatividade, precisão numérica, consistência entre simulação, gráficos e demonstrações, qualidade visual profissional e rastreabilidade das decisões matemáticas. Modelos físicos e matemáticos devem ficar separados da interface e do 3D, com uma única fonte de resultados.
-
-**Decisões pendentes:** seleção de automóveis, parâmetros científicos calibrados, limites de velocidade aplicáveis por cenário, organização de UX/UI e critérios quantitativos de desempenho para comparação simultânea.
+Parâmetros internos devem manter origem, unidade, método e limites. Dados oficiais de ciclo PBEV são referências contextuais, não calibração do modelo de velocidade constante. Massa, coeficientes, área frontal, eficiência e consumo basal dos perfis são estimativas; geometria do GLB não mede essas grandezas. Litros e kWh exigem base comum explícita para comparação. Os cálculos devem alimentar simulação, gráficos e demonstração de uma fonte única, conforme [fundamentações física](physical-foundation.md) e [matemática](mathematical-foundation.md). A cobertura dos seis conteúdos está em [requisitos acadêmicos](academic-requirements.md); o sequenciamento está no [roadmap](development-roadmap.md).
