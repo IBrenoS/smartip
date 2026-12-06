@@ -14,6 +14,20 @@ import { calculateEnergy } from "@/lib/energy";
 
 export const EXPERIMENTAL_EXAMPLE: SimulationConfig = EXPERIMENTAL_VEHICLE.scientificProfile.config;
 
+function validateCandidate(parameters: PhysicsParameters, config: SimulationConfig,
+  profile: (typeof COMMERCIAL_PROFILES)[number] | null, source: EnergySource, price: number) {
+  if (!Number.isFinite(price) || price < 0) throw new RangeError("Preço deve ser finito e não negativo");
+  validateConfig(config);
+  validateCalculatedScenario({ ...parameters, ...config }, config.radiusM);
+  return profile ? calculateEnergy({ profile, source, scenario: { ...parameters, ...config }, price }) : null;
+}
+
+function validationMessage(cause: unknown) {
+  if (cause instanceof RangeError && cause.message === "Resultados energéticos excedem a faixa numérica finita")
+    return "Este preço gera um custo fora da faixa numérica calculável. O cenário anterior foi mantido.";
+  return cause instanceof Error ? cause.message : "Não foi possível validar o cenário. O cenário anterior foi mantido.";
+}
+
 function SharedScenarioProviderInner({ children }: { children: React.ReactNode }) {
   const motion = useSimulation();
   const [parameters, setParametersState] = useState<PhysicsParameters>({ ...EXPERIMENTAL_PHYSICS });
@@ -25,46 +39,59 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
   const [energyProfileId, setEnergyProfileId] = useState<string | null>(null);
   const [energySource, setEnergySource] = useState<EnergySource>("gasoline-c");
   const [customPrices, setCustomPrices] = useState<Partial<Record<EnergySource, number>>>({});
+  const [energyError, setEnergyError] = useState<string | null>(null);
   const energyProfile = COMMERCIAL_PROFILES.find((profile) => profile.id === energyProfileId) ?? null;
   const price = customPrices[energySource] ?? MARKET_PRICES[energySource].value;
-  const energyResult = energyProfile ? calculateEnergy({ profile: energyProfile, source: energySource,
-    scenario: { ...parameters, ...motion.display.config }, price }) : null;
+  const evaluatedEnergy = useMemo(() => {
+    try { return { result: validateCandidate(parameters, motion.display.config, energyProfile, energySource, price), error: null }; }
+    catch (cause) { return { result: null, error: validationMessage(cause) }; }
+  }, [parameters, motion.display.config, energyProfile, energySource, price]);
+  const energyResult = evaluatedEnergy.result;
+  const reject = useCallback((cause: unknown) => { setEnergyError(validationMessage(cause)); return false; }, []);
 
   const selectEnergyProfile = useCallback((profileId: string | null) => {
     if (motion.display.status !== "ready") return false;
     if (profileId === null) {
-      validateCalculatedScenario({ ...EXPERIMENTAL_PHYSICS, ...motion.display.config }, motion.display.config.radiusM);
+      try { validateCandidate(EXPERIMENTAL_PHYSICS, motion.display.config, null, energySource, price); }
+      catch (cause) { return reject(cause); }
       setParametersState({ ...EXPERIMENTAL_PHYSICS });
-      setEnergyProfileId(null); setLabel("Hatchback experimental"); return true;
+      setEnergyProfileId(null); setLabel("Hatchback experimental"); setEnergyError(null); return true;
     }
     const profile = COMMERCIAL_PROFILES.find((entry) => entry.id === profileId);
     if (!profile) return false;
-    validateCalculatedScenario({ ...profile.physics, ...motion.display.config }, motion.display.config.radiusM);
+    const nextSource = profile.sources[0];
+    try { validateCandidate(profile.physics, motion.display.config, profile, nextSource, customPrices[nextSource] ?? MARKET_PRICES[nextSource].value); }
+    catch (cause) { return reject(cause); }
     setParametersState({ ...profile.physics });
     setEnergyProfileId(profileId);
-    setEnergySource(profile.sources[0]);
+    setEnergySource(nextSource);
     setLabel(`${profile.name} · GLB experimental`);
+    setEnergyError(null);
     return true;
-  }, [motion.display]);
+  }, [motion.display, energySource, price, customPrices, reject]);
   const selectEnergySource = useCallback((source: EnergySource) => {
     if (motion.display.status !== "ready" || !energyProfile?.sources.includes(source)) return false;
-    setEnergySource(source); return true;
-  }, [energyProfile, motion.display.status]);
+    try { validateCandidate(parameters, motion.display.config, energyProfile, source, customPrices[source] ?? MARKET_PRICES[source].value); }
+    catch (cause) { return reject(cause); }
+    setEnergySource(source); setEnergyError(null); return true;
+  }, [energyProfile, motion.display, parameters, customPrices, reject]);
   const setEnergyPrice = useCallback((value: number) => {
-    if (motion.display.status !== "ready" || !Number.isFinite(value) || value < 0) return false;
-    setCustomPrices((previous) => ({ ...previous, [energySource]: value })); return true;
-  }, [energySource, motion.display.status]);
+    if (motion.display.status !== "ready") return false;
+    try { validateCandidate(parameters, motion.display.config, energyProfile, energySource, value); }
+    catch (cause) { return reject(cause); }
+    setCustomPrices((previous) => ({ ...previous, [energySource]: value })); setEnergyError(null); return true;
+  }, [energySource, energyProfile, motion.display, parameters, reject]);
   const configure = useCallback((config: SimulationConfig) => {
-    validateConfig(config);
-    validateCalculatedScenario({ ...parameters, speedKmh: config.speedKmh, totalDistanceM: config.totalDistanceM }, config.radiusM);
-    if (energyProfile) calculateEnergy({ profile: energyProfile, source: energySource, scenario: { ...parameters, ...config }, price });
+    try { validateCandidate(parameters, config, energyProfile, energySource, price); }
+    catch (cause) { setEnergyError(validationMessage(cause)); throw cause; }
     motion.configure(config);
     setSourceExample(null);
+    setEnergyError(null);
   }, [motion, parameters, energyProfile, energySource, price]);
 
   const selectExperimentalExample = useCallback(() => {
-    validateConfig(EXPERIMENTAL_EXAMPLE);
-    validateCalculatedScenario({ ...EXPERIMENTAL_PHYSICS, speedKmh: EXPERIMENTAL_EXAMPLE.speedKmh, totalDistanceM: EXPERIMENTAL_EXAMPLE.totalDistanceM });
+    try { validateCandidate(EXPERIMENTAL_PHYSICS, EXPERIMENTAL_EXAMPLE, null, energySource, price); }
+    catch (cause) { return reject(cause); }
     if (motion.display.status !== "ready" || motion.display.config.speedKmh !== EXPERIMENTAL_EXAMPLE.speedKmh || motion.display.config.totalDistanceM !== EXPERIMENTAL_EXAMPLE.totalDistanceM || sourceExample !== "experimental") {
       if (!window.confirm("Substituir o experimento atual pelo exemplo de 100 m e 72 km/h? Os resultados intermediários atuais serão descartados.")) return false;
     }
@@ -75,14 +102,15 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     setLabel("Hatchback experimental");
     setVehicleId(EXPERIMENTAL_VEHICLE.id);
     setEnergyProfileId(null);
+    setEnergyError(null);
     setSourceExample("experimental");
     return true;
-  }, [motion, sourceExample]);
+  }, [motion, sourceExample, energySource, price, reject]);
 
   const selectVehicle = useCallback((vehicle: VehicleRecord) => {
     if (vehicle.availability !== "available" || !vehicle.asset || !vehicle.scientificProfile) return false;
-    validateConfig(vehicle.scientificProfile.config);
-    validateCalculatedScenario({ ...vehicle.scientificProfile.parameters, speedKmh: vehicle.scientificProfile.config.speedKmh, totalDistanceM: vehicle.scientificProfile.config.totalDistanceM });
+    try { validateCandidate(vehicle.scientificProfile.parameters, vehicle.scientificProfile.config, null, energySource, price); }
+    catch (cause) { return reject(cause); }
     const changesScenario = vehicleId !== vehicle.id || loadedUrl !== vehicle.asset.url;
     if (!changesScenario) return true;
     if (!window.confirm("Criar um novo cenário para este veículo? A execução e os resultados intermediários atuais serão descartados.")) return false;
@@ -91,14 +119,15 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     motion.configure(vehicle.scientificProfile.config);
     setVehicleId(vehicle.id);
     setEnergyProfileId(null);
+    setEnergyError(null);
     setLabel(vehicle.title);
     setId(window.crypto.randomUUID());
     setSourceExample(vehicle.id === EXPERIMENTAL_VEHICLE.id ? "experimental" : null);
     return true;
-  }, [loadedUrl, motion, vehicleId]);
+  }, [loadedUrl, motion, vehicleId, energySource, price, reject]);
 
-  const value = useMemo(() => ({ id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, loadedUrl, energyProfile, energySource, price, energyResult, selectEnergyProfile, selectEnergySource, setEnergyPrice }),
-    [id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, energyProfile, energySource, price, energyResult, selectEnergyProfile, selectEnergySource, setEnergyPrice]);
+  const value = useMemo(() => ({ id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, loadedUrl, energyProfile, energySource, price, energyResult, energyError: energyError ?? evaluatedEnergy.error, selectEnergyProfile, selectEnergySource, setEnergyPrice }),
+    [id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, energyProfile, energySource, price, energyResult, energyError, evaluatedEnergy.error, selectEnergyProfile, selectEnergySource, setEnergyPrice]);
   return <SharedScenarioContext.Provider value={value}>{children}</SharedScenarioContext.Provider>;
 }
 
@@ -117,6 +146,7 @@ type SharedScenarioContextValue = {
   energySource: EnergySource;
   price: number;
   energyResult: ReturnType<typeof calculateEnergy>;
+  energyError: string | null;
   selectEnergyProfile: (profileId: string | null) => boolean;
   selectEnergySource: (source: EnergySource) => boolean;
   setEnergyPrice: (value: number) => boolean;

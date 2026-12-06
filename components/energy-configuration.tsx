@@ -4,15 +4,16 @@ import { useSharedScenario } from "./scenario-provider";
 import { COMMERCIAL_PROFILES, FUEL_BLEND, FUEL_ENERGY_KWH_L, MARKET_PRICES } from "@/lib/scientific-market-data";
 
 export function EnergyConfiguration() {
-  const { motion, energyProfile, energySource, price, selectEnergyProfile, selectEnergySource, setEnergyPrice } = useSharedScenario();
+  const { motion, energyProfile, energySource, price, energyError, selectEnergyProfile, selectEnergySource, setEnergyPrice } = useSharedScenario();
   const [draftPrice, setDraftPrice] = useState(String(price));
   const [error, setError] = useState<string | null>(null);
   const editable = motion.display.status === "ready";
   useEffect(() => setDraftPrice(String(price)), [price]);
   function applyPrice() {
     const value = Number(draftPrice);
-    if (!draftPrice.trim() || !setEnergyPrice(value)) setError("Informe um preço finito e não negativo");
-    else setError(null);
+    if (!draftPrice.trim()) { setError("Informe um preço finito e não negativo"); return; }
+    setError(null);
+    setEnergyPrice(value);
   }
   return <section className="energy-config" aria-label="Perfil e fonte energética">
     <div className="sectionhead"><span>02 / ENERGIA</span><h2>Veículo e fonte</h2></div>
@@ -21,10 +22,10 @@ export function EnergyConfiguration() {
       <option value="">Hatchback experimental · energia indisponível</option>
       {COMMERCIAL_PROFILES.map((profile) => <option key={profile.id} value={profile.id}>{profile.name} MY2025</option>)}
     </select></label>
+    {(error || energyError) && <p className="error" role="alert">{error || energyError}</p>}
     {energyProfile && <>
       <label className="fullfield">Fonte energética<select aria-label="Fonte energética" value={energySource} disabled={!editable} onChange={(event) => { selectEnergySource(event.target.value as typeof energySource); setError(null); }}>{energyProfile.sources.map((source) => <option key={source} value={source}>{MARKET_PRICES[source].label}</option>)}</select></label>
       <label className="fullfield">Preço ({MARKET_PRICES[energySource].unit})<input aria-label="Preço energético" type="number" min="0" step="any" value={draftPrice} disabled={!editable} onChange={(event) => setDraftPrice(event.target.value)} onBlur={applyPrice} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} /></label>
-      {error && <p className="error" role="alert">{error}</p>}
       <p className="hint">Preço de referência: {MARKET_PRICES[energySource].location}, {MARKET_PRICES[energySource].period}. <a href={MARKET_PRICES[energySource].citation} target="_blank" rel="noreferrer">Fonte</a>. {MARKET_PRICES[energySource].excludes}</p>
       <p className="hint">Parâmetros físicos e energéticos internos são estimativas de demonstração, sem calibração comercial. PBEV descreve ciclos de ensaio.</p>
       {energySource !== "electricity" && energySource !== "ethanol" && <p className="hint">Mistura {FUEL_BLEND[energySource].label}: {FUEL_BLEND[energySource].renewableVolumeFraction * 100}% renovável em volume. <a href={FUEL_BLEND[energySource].citation} target="_blank" rel="noreferrer">Composição ANP</a>.</p>}

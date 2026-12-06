@@ -44,6 +44,8 @@ test("domínio inválido, zero e resultados extremos", () => {
   assert.throws(() => calculateEnergy({ profile, source: "gasoline-c", scenario, price: 6, efficiency: 0 }), RangeError);
   assert.throws(() => calculateEnergy({ profile, source: "gasoline-c", scenario, price: 6, fuelKwhL: Infinity }), RangeError);
   assert.throws(() => calculateEnergy({ profile, source: "gasoline-c", scenario: { ...scenario, totalDistanceM: 1e308 }, price: 6 }), RangeError);
+  assert.throws(() => calculateEnergy({ profile, source: "gasoline-c", scenario: { ...scenario, speedKmh: 36 }, price: 1e308 }), /Resultados energéticos excedem a faixa numérica finita/);
+  assert.equal(calculateEnergy({ profile, source: "gasoline-c", scenario: { ...scenario, speedKmh: 36 }, price: 0 })?.totalCost, 0);
 });
 
 test("QA-08 rejeita ângulo derivado infinito antes de alterar o cenário", () => {

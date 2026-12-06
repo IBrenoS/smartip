@@ -39,6 +39,23 @@ O inventário com `rg --files -g '!node_modules'` passou de **345 arquivos antes
 
 **Evidência visual atualizada:** [Overview escura 1440 px](evidence/m01/overview-dark-1440.png), [Simulação clara 390 px](evidence/m01/simulation-light-390.png), [Simulação escura 1440 px](evidence/m01/simulation-dark-1440.png), [Veículos escuro 390 px](evidence/m01/vehicles-dark-390.png). A suíte também gerou Simulação clara 1440 px e escura 390 px. A inspeção confirmou GLB visível, disclosure da imagem conceitual, seis destinos legíveis e ausência de overflow horizontal nos tamanhos testados. O teste Axis cobre 390, 834, 1440 e 1920 px em claro/escuro para o showcase; a simulação M01 foi inspecionada visualmente em 390 e 1440 px.
 
+## Ajuste final de homologação — validação energética (06/12/2026)
+
+`components/scenario-provider.tsx` agora valida cada cenário candidato com `validateConfig`, `validateCalculatedScenario` e, quando há perfil comercial, `calculateEnergy` antes de alterar perfil, fonte, preço ou configuração de percurso. A checagem inclui preço finito e não negativo; preço zero continua aceito. Uma rejeição mantém os parâmetros e resultados anteriores. `components/energy-configuration.tsx` apresenta a causa em um alerta; o cálculo feito durante a renderização também é protegido contra exceções, exibindo erro em vez de derrubar a página. As equações em `lib/physics.ts` e `lib/energy.ts` não foram alteradas.
+
+Regressões em `tests/energy.test.ts` reproduzem o Polo a 36 km/h, 100.000 m e preço `1e308`, além do preço zero. `tests/m01.spec.ts` verifica no navegador a rejeição do preço extremo e negativo, a preservação do resultado válido, a aceitação de zero, a troca de fonte e a ausência de erro de página.
+
+| Validação desta correção | Resultado |
+| --- | --- |
+| `npm run typecheck` | PASS, após a alteração de código; repetido após restaurar `next-env.d.ts` gerado pelo build. |
+| `npm run build` | PASS, incluindo TypeScript e geração das dez páginas estáticas. |
+| `npm run test:math` | PASS 18/18. |
+| `npm run test:axis` | PASS 5/5. |
+| `npm run test:browser` | PASS 9/9 na execução final. Duas tentativas anteriores falharam apenas por expectativas incorretas no teste novo: seletor `role=alert` ambíguo com o anunciador do Next.js e formatação real `R$ 0`; as expectativas foram corrigidas sem alterar a aplicação. |
+| `npx playwright test tests/m01.spec.ts -g "rejeita preço extremo"` | PASS 1/1 antes da execução final da suíte. |
+
+O M01 permanece **Em validação**, aguardando homologação do usuário. Nenhum staging, commit ou push foi executado.
+
 ## Pendências e limitações
 
 - A homologação do M01 cabe ao usuário. Nenhum dos milestones posteriores foi iniciado.
