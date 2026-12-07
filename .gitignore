@@ -3,3 +3,6 @@ node_modules/
 test-results/
 playwright-report/
 *.tsbuildinfo
+*.blend1
+__pycache__/
+*.pyc

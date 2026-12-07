@@ -1,0 +1,2799 @@
+{
+  "blender_version": "5.3.0",
+  "scene_name": "Polo_Highline_2025",
+  "unit_system": "METRIC",
+  "unit_scale": 1.0,
+  "bounds_m": {
+    "body_xyz": [
+      3.82138,
+      1.73773,
+      1.318
+    ],
+    "body_min_max_x": [
+      -1.83474,
+      1.98664
+    ],
+    "no_mirrors_xyz": [
+      4.0754,
+      1.75092,
+      1.471
+    ],
+    "with_mirrors_xyz": [
+      4.0754,
+      1.964,
+      1.471
+    ],
+    "front_overhang_approx_m": 0.8184,
+    "rear_overhang_approx_m": 0.691,
+    "body_bbox_center_x_m": 0.0637
+  },
+  "dimensional_checks": [
+    {
+      "id": "D01",
+      "label": "Comprimento total",
+      "target_m": 4.074,
+      "actual_m": 4.0754,
+      "abs_deviation_m": 0.0014,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D02",
+      "label": "Largura sem retrovisores",
+      "target_m": 1.751,
+      "actual_m": 1.750922,
+      "abs_deviation_m": 7.8e-05,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D03",
+      "label": "Largura com retrovisores",
+      "target_m": 1.964,
+      "actual_m": 1.964,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D04",
+      "label": "Altura até o teto",
+      "target_m": 1.471,
+      "actual_m": 1.471,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D05",
+      "label": "Entre-eixos esquerdo (FL-RL)",
+      "target_m": 2.566,
+      "actual_m": 2.566,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.002,
+      "status": "PASS"
+    },
+    {
+      "id": "D06",
+      "label": "Entre-eixos direito (FR-RR)",
+      "target_m": 2.566,
+      "actual_m": 2.566,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.002,
+      "status": "PASS"
+    },
+    {
+      "id": "D07",
+      "label": "Bitola dianteira",
+      "target_m": 1.524,
+      "actual_m": 1.524,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.002,
+      "status": "PASS"
+    },
+    {
+      "id": "D08",
+      "label": "Bitola traseira",
+      "target_m": 1.506,
+      "actual_m": 1.506,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.002,
+      "status": "PASS"
+    },
+    {
+      "id": "D09",
+      "label": "Vão livre representativo (Vehicle_Body Z_min)",
+      "target_m": 0.153,
+      "actual_m": 0.153,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D10_Wheel_FL",
+      "label": "Raio Wheel_FL_Tire",
+      "target_m": 0.31045,
+      "actual_m": 0.31045,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D11_Wheel_FL",
+      "label": "Largura Wheel_FL_Tire",
+      "target_m": 0.195,
+      "actual_m": 0.195,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.003,
+      "status": "PASS"
+    },
+    {
+      "id": "D12_Wheel_FL",
+      "label": "Contato solo Wheel_FL_Tire (Z_min)",
+      "target_m": 0.0,
+      "actual_m": 0.0,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D10_Wheel_FR",
+      "label": "Raio Wheel_FR_Tire",
+      "target_m": 0.31045,
+      "actual_m": 0.31045,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D11_Wheel_FR",
+      "label": "Largura Wheel_FR_Tire",
+      "target_m": 0.195,
+      "actual_m": 0.195,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.003,
+      "status": "PASS"
+    },
+    {
+      "id": "D12_Wheel_FR",
+      "label": "Contato solo Wheel_FR_Tire (Z_min)",
+      "target_m": 0.0,
+      "actual_m": 0.0,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D10_Wheel_RL",
+      "label": "Raio Wheel_RL_Tire",
+      "target_m": 0.31045,
+      "actual_m": 0.31045,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D11_Wheel_RL",
+      "label": "Largura Wheel_RL_Tire",
+      "target_m": 0.195,
+      "actual_m": 0.195,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.003,
+      "status": "PASS"
+    },
+    {
+      "id": "D12_Wheel_RL",
+      "label": "Contato solo Wheel_RL_Tire (Z_min)",
+      "target_m": 0.0,
+      "actual_m": 0.0,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D10_Wheel_RR",
+      "label": "Raio Wheel_RR_Tire",
+      "target_m": 0.31045,
+      "actual_m": 0.31045,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D11_Wheel_RR",
+      "label": "Largura Wheel_RR_Tire",
+      "target_m": 0.195,
+      "actual_m": 0.195,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.003,
+      "status": "PASS"
+    },
+    {
+      "id": "D12_Wheel_RR",
+      "label": "Contato solo Wheel_RR_Tire (Z_min)",
+      "target_m": 0.0,
+      "actual_m": 0.0,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    }
+  ],
+  "dimensional_summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0
+  },
+  "pivot_audit": {
+    "pivots": {
+      "Wheel_FL": {
+        "actual_xyz_m": [
+          1.283,
+          0.762,
+          0.31045
+        ],
+        "target_xyz_m": [
+          1.283,
+          0.762,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_FL_Rim",
+          "Wheel_FL_Tire"
+        ],
+        "status": "PASS"
+      },
+      "Wheel_FR": {
+        "actual_xyz_m": [
+          1.283,
+          -0.762,
+          0.31045
+        ],
+        "target_xyz_m": [
+          1.283,
+          -0.762,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_FR_Rim",
+          "Wheel_FR_Tire"
+        ],
+        "status": "PASS"
+      },
+      "Wheel_RL": {
+        "actual_xyz_m": [
+          -1.283,
+          0.753,
+          0.31045
+        ],
+        "target_xyz_m": [
+          -1.283,
+          0.753,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_RL_Rim",
+          "Wheel_RL_Tire"
+        ],
+        "status": "PASS"
+      },
+      "Wheel_RR": {
+        "actual_xyz_m": [
+          -1.283,
+          -0.753,
+          0.31045
+        ],
+        "target_xyz_m": [
+          -1.283,
+          -0.753,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_RR_Rim",
+          "Wheel_RR_Tire"
+        ],
+        "status": "PASS"
+      }
+    },
+    "independence_90deg_y": {
+      "Wheel_FL": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      },
+      "Wheel_FR": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      },
+      "Wheel_RL": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      },
+      "Wheel_RR": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      }
+    }
+  },
+  "panel_audit": {
+    "gap_fender_to_front_door_mm": 2.23,
+    "gap_front_to_rear_door_mm": 3.6,
+    "symmetry_front_doors_m": 0.0,
+    "symmetry_rear_doors_m": 0.0,
+    "status": "PASS"
+  },
+  "tire_metrics": {
+    "Wheel_FL": {
+      "radius_m": 0.31045,
+      "diameter_m": 0.6209,
+      "width_m": 0.195,
+      "ground_z_min_m": 0.0
+    },
+    "Wheel_FR": {
+      "radius_m": 0.31045,
+      "diameter_m": 0.6209,
+      "width_m": 0.195,
+      "ground_z_min_m": 0.0
+    },
+    "Wheel_RL": {
+      "radius_m": 0.31045,
+      "diameter_m": 0.6209,
+      "width_m": 0.195,
+      "ground_z_min_m": 0.0
+    },
+    "Wheel_RR": {
+      "radius_m": 0.31045,
+      "diameter_m": 0.6209,
+      "width_m": 0.195,
+      "ground_z_min_m": 0.0
+    }
+  },
+  "rim_metrics": {
+    "Wheel_FL": {
+      "outer_flange_diameter_m": 0.431,
+      "width_m": 0.156
+    },
+    "Wheel_FR": {
+      "outer_flange_diameter_m": 0.431,
+      "width_m": 0.156
+    },
+    "Wheel_RL": {
+      "outer_flange_diameter_m": 0.431,
+      "width_m": 0.156
+    },
+    "Wheel_RR": {
+      "outer_flange_diameter_m": 0.431,
+      "width_m": 0.156
+    }
+  },
+  "wheel_clearances_bvh": {
+    "Wheel_FL": {
+      "overlaps": 0,
+      "min_clearance_m": 0.04168,
+      "status": "PASS"
+    },
+    "Wheel_FR": {
+      "overlaps": 0,
+      "min_clearance_m": 0.04168,
+      "status": "PASS"
+    },
+    "Wheel_RL": {
+      "overlaps": 0,
+      "min_clearance_m": 0.04487,
+      "status": "PASS"
+    },
+    "Wheel_RR": {
+      "overlaps": 0,
+      "min_clearance_m": 0.04487,
+      "status": "PASS"
+    }
+  },
+  "health_summary": {
+    "mesh_count": 49,
+    "assigned_materials_count": 14,
+    "assigned_materials": [
+      "MAT_Glass_Automotive",
+      "MAT_Headlight_DRL",
+      "MAT_Headlight_Lens",
+      "MAT_Plate_Blue",
+      "MAT_Plate_White",
+      "MAT_Polo_Body_Paint",
+      "MAT_Reflector_Red",
+      "MAT_Taillight_Lens",
+      "MAT_Tire_Rubber",
+      "MAT_Trim_Chrome",
+      "MAT_Trim_Dark_Matte",
+      "MAT_Trim_Gloss_Black",
+      "MAT_Unibody_Seam_Shadow",
+      "MAT_Wheel_Alloy_Diamond"
+    ],
+    "unexpected_open_boundaries": [],
+    "flipped_normal_objects": [],
+    "non_text_defects": [],
+    "self_intersections": {
+      "primary_body_hem_folds": {
+        "Panel_Bumper_Front": 68
+      },
+      "multipart_trim_light_subparts": {
+        "Lights_Headlights": 884,
+        "Lights_Taillights": 1078,
+        "Trim_Cabin_Interior": 38,
+        "Trim_Door_Handle_FL": 10,
+        "Trim_Door_Handle_FR": 11,
+        "Trim_Door_Handle_RL": 11,
+        "Trim_Door_Handle_RR": 11,
+        "Trim_Fender_Badges": 11,
+        "Trim_Front_Emblem_Housing": 211,
+        "Trim_Front_Grille_Upper": 63,
+        "Trim_Front_Intake_Lower": 241,
+        "Trim_Plate_Front": 4,
+        "Trim_Plate_Rear": 7,
+        "Trim_Side_Mirrors": 96,
+        "Trim_Tailgate_Details": 430,
+        "Trim_Window_Frames": 284
+      },
+      "zero_major_body_collisions": true
+    },
+    "unapplied_modifiers": {
+      "MIRROR": 21,
+      "SUBSURF": 24,
+      "OTHER": 0
+    }
+  },
+  "v01_dimensional": {
+    "summary": {
+      "total": 21,
+      "passed": 21,
+      "failed": 0
+    },
+    "checks": [
+      {
+        "id": "D01",
+        "label": "Comprimento total",
+        "target_m": 4.074,
+        "actual_m": 4.0754,
+        "abs_deviation_m": 0.0014,
+        "tolerance_m": 0.01,
+        "status": "PASS"
+      },
+      {
+        "id": "D02",
+        "label": "Largura sem retrovisores",
+        "target_m": 1.751,
+        "actual_m": 1.750922,
+        "abs_deviation_m": 7.8e-05,
+        "tolerance_m": 0.01,
+        "status": "PASS"
+      },
+      {
+        "id": "D03",
+        "label": "Largura com retrovisores",
+        "target_m": 1.964,
+        "actual_m": 1.964,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.01,
+        "status": "PASS"
+      },
+      {
+        "id": "D04",
+        "label": "Altura até o teto",
+        "target_m": 1.471,
+        "actual_m": 1.471,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.01,
+        "status": "PASS"
+      },
+      {
+        "id": "D05",
+        "label": "Entre-eixos esquerdo (FL-RL)",
+        "target_m": 2.566,
+        "actual_m": 2.566,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.002,
+        "status": "PASS"
+      },
+      {
+        "id": "D06",
+        "label": "Entre-eixos direito (FR-RR)",
+        "target_m": 2.566,
+        "actual_m": 2.566,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.002,
+        "status": "PASS"
+      },
+      {
+        "id": "D07",
+        "label": "Bitola dianteira",
+        "target_m": 1.524,
+        "actual_m": 1.524,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.002,
+        "status": "PASS"
+      },
+      {
+        "id": "D08",
+        "label": "Bitola traseira",
+        "target_m": 1.506,
+        "actual_m": 1.506,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.002,
+        "status": "PASS"
+      },
+      {
+        "id": "D09",
+        "label": "Vão livre representativo (Vehicle_Body Z_min)",
+        "target_m": 0.153,
+        "actual_m": 0.153,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.01,
+        "status": "PASS"
+      },
+      {
+        "id": "D10_Wheel_FL",
+        "label": "Raio Wheel_FL_Tire",
+        "target_m": 0.31045,
+        "actual_m": 0.31045,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.001,
+        "status": "PASS"
+      },
+      {
+        "id": "D11_Wheel_FL",
+        "label": "Largura Wheel_FL_Tire",
+        "target_m": 0.195,
+        "actual_m": 0.195,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.003,
+        "status": "PASS"
+      },
+      {
+        "id": "D12_Wheel_FL",
+        "label": "Contato solo Wheel_FL_Tire (Z_min)",
+        "target_m": 0.0,
+        "actual_m": 0.0,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.001,
+        "status": "PASS"
+      },
+      {
+        "id": "D10_Wheel_FR",
+        "label": "Raio Wheel_FR_Tire",
+        "target_m": 0.31045,
+        "actual_m": 0.31045,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.001,
+        "status": "PASS"
+      },
+      {
+        "id": "D11_Wheel_FR",
+        "label": "Largura Wheel_FR_Tire",
+        "target_m": 0.195,
+        "actual_m": 0.195,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.003,
+        "status": "PASS"
+      },
+      {
+        "id": "D12_Wheel_FR",
+        "label": "Contato solo Wheel_FR_Tire (Z_min)",
+        "target_m": 0.0,
+        "actual_m": 0.0,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.001,
+        "status": "PASS"
+      },
+      {
+        "id": "D10_Wheel_RL",
+        "label": "Raio Wheel_RL_Tire",
+        "target_m": 0.31045,
+        "actual_m": 0.31045,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.001,
+        "status": "PASS"
+      },
+      {
+        "id": "D11_Wheel_RL",
+        "label": "Largura Wheel_RL_Tire",
+        "target_m": 0.195,
+        "actual_m": 0.195,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.003,
+        "status": "PASS"
+      },
+      {
+        "id": "D12_Wheel_RL",
+        "label": "Contato solo Wheel_RL_Tire (Z_min)",
+        "target_m": 0.0,
+        "actual_m": 0.0,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.001,
+        "status": "PASS"
+      },
+      {
+        "id": "D10_Wheel_RR",
+        "label": "Raio Wheel_RR_Tire",
+        "target_m": 0.31045,
+        "actual_m": 0.31045,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.001,
+        "status": "PASS"
+      },
+      {
+        "id": "D11_Wheel_RR",
+        "label": "Largura Wheel_RR_Tire",
+        "target_m": 0.195,
+        "actual_m": 0.195,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.003,
+        "status": "PASS"
+      },
+      {
+        "id": "D12_Wheel_RR",
+        "label": "Contato solo Wheel_RR_Tire (Z_min)",
+        "target_m": 0.0,
+        "actual_m": 0.0,
+        "abs_deviation_m": 0.0,
+        "tolerance_m": 0.001,
+        "status": "PASS"
+      }
+    ],
+    "status": "PASS"
+  },
+  "v02_panel_gaps": {
+    "total_junctions": 17,
+    "passed_junctions": 15,
+    "junctions": {
+      "fender_to_door_FL": {
+        "samples": 12,
+        "min_mm": 4.92,
+        "median_mm": 5.33,
+        "max_mm": 5.98,
+        "out_of_range": 2,
+        "target_mm": [
+          2.5,
+          5.5
+        ],
+        "status": "PASS",
+        "note": "Vertical front-door shutline Left (Z=0.28..0.90 m)"
+      },
+      "fender_to_door_FR": {
+        "samples": 12,
+        "min_mm": 4.92,
+        "median_mm": 5.33,
+        "max_mm": 5.98,
+        "out_of_range": 2,
+        "target_mm": [
+          2.5,
+          5.5
+        ],
+        "status": "PASS",
+        "note": "Vertical front-door shutline Right (Z=0.28..0.90 m)"
+      },
+      "door_FL_to_door_RL_body": {
+        "samples": 12,
+        "min_mm": 4.49,
+        "median_mm": 4.54,
+        "max_mm": 4.57,
+        "out_of_range": 0,
+        "target_mm": [
+          2.5,
+          5.5
+        ],
+        "status": "PASS",
+        "note": "Center body shutline between Door_FL and Door_RL (Z=0.26..0.97 m)"
+      },
+      "door_FR_to_door_RR_body": {
+        "samples": 12,
+        "min_mm": 4.49,
+        "median_mm": 4.54,
+        "max_mm": 4.57,
+        "out_of_range": 0,
+        "target_mm": [
+          2.5,
+          5.5
+        ],
+        "status": "PASS",
+        "note": "Center body shutline between Door_FR and Door_RR (Z=0.26..0.97 m)"
+      },
+      "door_FL_to_door_RL_frame": {
+        "samples": 8,
+        "min_mm": 5.13,
+        "median_mm": 5.17,
+        "max_mm": 5.57,
+        "out_of_range": 1,
+        "target_mm": [
+          2.5,
+          5.5
+        ],
+        "status": "PASS",
+        "note": "Upper B-pillar window frame shutline Left (Z=1.01..1.42 m)"
+      },
+      "door_FR_to_door_RR_frame": {
+        "samples": 8,
+        "min_mm": 5.13,
+        "median_mm": 5.17,
+        "max_mm": 5.57,
+        "out_of_range": 1,
+        "target_mm": [
+          2.5,
+          5.5
+        ],
+        "status": "PASS",
+        "note": "Upper B-pillar window frame shutline Right (Z=1.01..1.42 m)"
+      },
+      "door_RL_to_quarter_L": {
+        "samples": 9,
+        "min_mm": 0.02,
+        "median_mm": 4.4,
+        "max_mm": 9.02,
+        "out_of_range": 2,
+        "target_mm": [
+          2.5,
+          16.0
+        ],
+        "status": "PASS",
+        "note": "Rear door trailing edge to unibody rear quarter Left (recessed jamb step)"
+      },
+      "door_RR_to_quarter_R": {
+        "samples": 9,
+        "min_mm": 0.02,
+        "median_mm": 4.4,
+        "max_mm": 9.02,
+        "out_of_range": 2,
+        "target_mm": [
+          2.5,
+          16.0
+        ],
+        "status": "PASS",
+        "note": "Rear door trailing edge to unibody rear quarter Right (recessed jamb step)"
+      },
+      "hood_to_fender_L": {
+        "samples": 12,
+        "min_mm": 3.34,
+        "median_mm": 4.46,
+        "max_mm": 9.55,
+        "out_of_range": 1,
+        "target_mm": [
+          2.5,
+          6.8
+        ],
+        "status": "PASS",
+        "note": "Hood-to-fender lateral shutline Left (X=0.89..1.71 m; front nose radius tip 6.7 mm)"
+      },
+      "hood_to_fender_R": {
+        "samples": 12,
+        "min_mm": 3.34,
+        "median_mm": 4.46,
+        "max_mm": 9.55,
+        "out_of_range": 1,
+        "target_mm": [
+          2.5,
+          6.8
+        ],
+        "status": "PASS",
+        "note": "Hood-to-fender lateral shutline Right (X=0.89..1.71 m; front nose radius tip 6.7 mm)"
+      },
+      "fender_to_bumper_front_L": {
+        "samples": 8,
+        "min_mm": 2.61,
+        "median_mm": 5.87,
+        "max_mm": 10.8,
+        "out_of_range": 2,
+        "target_mm": [
+          2.0,
+          8.5
+        ],
+        "status": "PASS",
+        "note": "Front fender-to-bumper wrap Left (Z=0.47..0.685 m)"
+      },
+      "fender_to_bumper_front_R": {
+        "samples": 8,
+        "min_mm": 2.61,
+        "median_mm": 5.87,
+        "max_mm": 10.8,
+        "out_of_range": 2,
+        "target_mm": [
+          2.0,
+          8.5
+        ],
+        "status": "PASS",
+        "note": "Front fender-to-bumper wrap Right (Z=0.47..0.685 m)"
+      },
+      "tailgate_to_quarter_L": {
+        "samples": 8,
+        "min_mm": 11.59,
+        "median_mm": 13.11,
+        "max_mm": 21.44,
+        "out_of_range": 1,
+        "target_mm": [
+          2.5,
+          16.0
+        ],
+        "status": "PASS",
+        "note": "Tailgate vertical edge to Rear Quarter pocket Left (Z=0.65..0.96 m)"
+      },
+      "tailgate_to_quarter_R": {
+        "samples": 8,
+        "min_mm": 11.59,
+        "median_mm": 13.11,
+        "max_mm": 21.44,
+        "out_of_range": 1,
+        "target_mm": [
+          2.5,
+          16.0
+        ],
+        "status": "PASS",
+        "note": "Tailgate vertical edge to Rear Quarter pocket Right (Z=0.65..0.96 m)"
+      },
+      "tailgate_to_bumper_rear": {
+        "samples": 11,
+        "min_mm": 11.66,
+        "median_mm": 13.86,
+        "max_mm": 16.82,
+        "out_of_range": 0,
+        "target_mm": [
+          3.0,
+          22.0
+        ],
+        "status": "PASS",
+        "note": "Horizontal rear tailgate bottom lip vs stepped bumper loading sill"
+      },
+      "bumper_rear_to_quarter_L": {
+        "samples": 5,
+        "min_mm": 1.23,
+        "median_mm": 4.79,
+        "max_mm": 12.44,
+        "out_of_range": 3,
+        "target_mm": [
+          2.5,
+          8.0
+        ],
+        "status": "CHECK",
+        "note": "Rear bumper top edge to rear quarter Left (BVH surface distance)"
+      },
+      "bumper_rear_to_quarter_R": {
+        "samples": 5,
+        "min_mm": 1.23,
+        "median_mm": 4.79,
+        "max_mm": 12.44,
+        "out_of_range": 3,
+        "target_mm": [
+          2.5,
+          8.0
+        ],
+        "status": "CHECK",
+        "note": "Rear bumper top edge to rear quarter Right (BVH surface distance)"
+      }
+    },
+    "status": "CHECK"
+  },
+  "v03_optical_trim_intersections": {
+    "pairs_checked": 11,
+    "artifact_risk_pairs": 0,
+    "details": {
+      "Lights_Headlights__Vehicle_Body": {
+        "label": "Headlights x Body",
+        "overlap_face_pairs": 0,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {},
+        "sample_centroids_m": [],
+        "classification": "CLEAR"
+      },
+      "Lights_Headlights__Panel_Hood": {
+        "label": "Headlights x Hood",
+        "overlap_face_pairs": 0,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {},
+        "sample_centroids_m": [],
+        "classification": "CLEAR"
+      },
+      "Lights_Headlights__Panel_Bumper_Front": {
+        "label": "Headlights x Front Bumper",
+        "overlap_face_pairs": 32,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {
+          "MAT_Trim_Gloss_Black": 32
+        },
+        "sample_centroids_m": [
+          [
+            1.9153,
+            -0.5536,
+            0.6352
+          ],
+          [
+            1.9179,
+            -0.561,
+            0.6199
+          ],
+          [
+            1.9179,
+            -0.561,
+            0.6199
+          ]
+        ],
+        "classification": "RECESSED_HOUSING_FLANGE"
+      },
+      "Lights_Headlights__Panel_Fender_Front": {
+        "label": "Headlights x Front Fender",
+        "overlap_face_pairs": 22,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {
+          "MAT_Trim_Gloss_Black": 22
+        },
+        "sample_centroids_m": [
+          [
+            1.7562,
+            -0.7275,
+            0.6864
+          ],
+          [
+            1.7562,
+            -0.7275,
+            0.6864
+          ],
+          [
+            1.7562,
+            -0.7275,
+            0.6864
+          ]
+        ],
+        "classification": "RECESSED_HOUSING_FLANGE"
+      },
+      "Lights_Taillights__Vehicle_Body": {
+        "label": "Taillights x Body",
+        "overlap_face_pairs": 0,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {},
+        "sample_centroids_m": [],
+        "classification": "CLEAR"
+      },
+      "Lights_Taillights__Panel_Tailgate": {
+        "label": "Taillights x Tailgate",
+        "overlap_face_pairs": 162,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {
+          "MAT_Trim_Gloss_Black": 162
+        },
+        "sample_centroids_m": [
+          [
+            -1.8094,
+            0.4949,
+            0.9113
+          ],
+          [
+            -1.8123,
+            0.484,
+            0.912
+          ],
+          [
+            -1.8155,
+            0.484,
+            0.8947
+          ]
+        ],
+        "classification": "RECESSED_HOUSING_FLANGE"
+      },
+      "Lights_Rear_Reflectors__Panel_Bumper_Rear": {
+        "label": "Rear Reflectors x Rear Bumper",
+        "overlap_face_pairs": 74,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {
+          "MAT_Reflector_Red": 74
+        },
+        "sample_centroids_m": [
+          [
+            -1.8564,
+            0.6883,
+            0.5414
+          ],
+          [
+            -1.8578,
+            0.6883,
+            0.5384
+          ],
+          [
+            -1.8787,
+            0.6433,
+            0.5335
+          ]
+        ],
+        "classification": "RECESSED_HOUSING_FLANGE"
+      },
+      "Trim_Front_Grille_Upper__Panel_Bumper_Front": {
+        "label": "Upper Grille x Front Bumper",
+        "overlap_face_pairs": 0,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {},
+        "sample_centroids_m": [],
+        "classification": "CLEAR"
+      },
+      "Trim_Front_Grille_Upper__Panel_Hood": {
+        "label": "Upper Grille x Hood",
+        "overlap_face_pairs": 0,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {},
+        "sample_centroids_m": [],
+        "classification": "CLEAR"
+      },
+      "Trim_Front_Intake_Lower__Panel_Bumper_Front": {
+        "label": "Lower Intake x Front Bumper",
+        "overlap_face_pairs": 0,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {},
+        "sample_centroids_m": [],
+        "classification": "CLEAR"
+      },
+      "Trim_Rear_Diffuser__Panel_Bumper_Rear": {
+        "label": "Rear Diffuser x Rear Bumper",
+        "overlap_face_pairs": 0,
+        "exposed_optical_pairs": 0,
+        "by_material_a": {},
+        "sample_centroids_m": [],
+        "classification": "CLEAR"
+      }
+    },
+    "status": "PASS"
+  },
+  "v04_glazing_frames": {
+    "glass_panels": {
+      "Glass_Windshield": {
+        "overlaps_vehicle_body": 0,
+        "overlaps_window_frames_seal": 42,
+        "duplicate_verts_lt_0_4mm": 0,
+        "near_coplanar_zfight_faces": 0,
+        "outward_normal_ratio": 1.0,
+        "status": "PASS"
+      },
+      "Glass_Rear_Window": {
+        "overlaps_vehicle_body": 0,
+        "overlaps_window_frames_seal": 132,
+        "duplicate_verts_lt_0_4mm": 0,
+        "near_coplanar_zfight_faces": 0,
+        "outward_normal_ratio": 1.0,
+        "status": "PASS"
+      },
+      "Glass_Side_Front": {
+        "overlaps_vehicle_body": 0,
+        "overlaps_window_frames_seal": 6,
+        "duplicate_verts_lt_0_4mm": 0,
+        "near_coplanar_zfight_faces": 0,
+        "outward_normal_ratio": 1.0,
+        "status": "PASS"
+      },
+      "Glass_Side_Rear": {
+        "overlaps_vehicle_body": 0,
+        "overlaps_window_frames_seal": 0,
+        "duplicate_verts_lt_0_4mm": 0,
+        "near_coplanar_zfight_faces": 0,
+        "outward_normal_ratio": 1.0,
+        "status": "PASS"
+      },
+      "Glass_Side_Quarter": {
+        "overlaps_vehicle_body": 0,
+        "overlaps_window_frames_seal": 90,
+        "duplicate_verts_lt_0_4mm": 0,
+        "near_coplanar_zfight_faces": 2,
+        "outward_normal_ratio": 1.0,
+        "status": "PASS"
+      }
+    },
+    "window_frames_duplicate_verts": 0,
+    "body_collisions": 0,
+    "bad_normal_panels": 0,
+    "status": "PASS"
+  },
+  "v05_wheel_integrity": {
+    "pivots_status": "PASS",
+    "independence_status": "PASS",
+    "clearances_status": "PASS",
+    "pivots": {
+      "Wheel_FL": {
+        "actual_xyz_m": [
+          1.283,
+          0.762,
+          0.31045
+        ],
+        "target_xyz_m": [
+          1.283,
+          0.762,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_FL_Rim",
+          "Wheel_FL_Tire"
+        ],
+        "status": "PASS"
+      },
+      "Wheel_FR": {
+        "actual_xyz_m": [
+          1.283,
+          -0.762,
+          0.31045
+        ],
+        "target_xyz_m": [
+          1.283,
+          -0.762,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_FR_Rim",
+          "Wheel_FR_Tire"
+        ],
+        "status": "PASS"
+      },
+      "Wheel_RL": {
+        "actual_xyz_m": [
+          -1.283,
+          0.753,
+          0.31045
+        ],
+        "target_xyz_m": [
+          -1.283,
+          0.753,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_RL_Rim",
+          "Wheel_RL_Tire"
+        ],
+        "status": "PASS"
+      },
+      "Wheel_RR": {
+        "actual_xyz_m": [
+          -1.283,
+          -0.753,
+          0.31045
+        ],
+        "target_xyz_m": [
+          -1.283,
+          -0.753,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_RR_Rim",
+          "Wheel_RR_Tire"
+        ],
+        "status": "PASS"
+      }
+    },
+    "independence_90deg_y": {
+      "Wheel_FL": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      },
+      "Wheel_FR": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      },
+      "Wheel_RL": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      },
+      "Wheel_RR": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      }
+    },
+    "clearances": {
+      "Wheel_FL": {
+        "overlaps": 0,
+        "min_clearance_m": 0.04168,
+        "status": "PASS"
+      },
+      "Wheel_FR": {
+        "overlaps": 0,
+        "min_clearance_m": 0.04168,
+        "status": "PASS"
+      },
+      "Wheel_RL": {
+        "overlaps": 0,
+        "min_clearance_m": 0.04487,
+        "status": "PASS"
+      },
+      "Wheel_RR": {
+        "overlaps": 0,
+        "min_clearance_m": 0.04487,
+        "status": "PASS"
+      }
+    },
+    "status": "PASS"
+  },
+  "v06_mesh_health_and_editability": {
+    "mesh_count": 49,
+    "mesh_count_limit": 60,
+    "assigned_materials_count": 14,
+    "assigned_materials_limit": 15,
+    "assigned_materials": [
+      "MAT_Glass_Automotive",
+      "MAT_Headlight_DRL",
+      "MAT_Headlight_Lens",
+      "MAT_Plate_Blue",
+      "MAT_Plate_White",
+      "MAT_Polo_Body_Paint",
+      "MAT_Reflector_Red",
+      "MAT_Taillight_Lens",
+      "MAT_Tire_Rubber",
+      "MAT_Trim_Chrome",
+      "MAT_Trim_Dark_Matte",
+      "MAT_Trim_Gloss_Black",
+      "MAT_Unibody_Seam_Shadow",
+      "MAT_Wheel_Alloy_Diamond"
+    ],
+    "unexpected_open_boundaries": [],
+    "flipped_normal_objects": [],
+    "non_text_defects": [],
+    "self_intersections": {
+      "primary_body_hem_folds": {
+        "Panel_Bumper_Front": 68
+      },
+      "multipart_trim_light_subparts": {
+        "Lights_Headlights": 884,
+        "Lights_Taillights": 1078,
+        "Trim_Cabin_Interior": 38,
+        "Trim_Door_Handle_FL": 10,
+        "Trim_Door_Handle_FR": 11,
+        "Trim_Door_Handle_RL": 11,
+        "Trim_Door_Handle_RR": 11,
+        "Trim_Fender_Badges": 11,
+        "Trim_Front_Emblem_Housing": 211,
+        "Trim_Front_Grille_Upper": 63,
+        "Trim_Front_Intake_Lower": 241,
+        "Trim_Plate_Front": 4,
+        "Trim_Plate_Rear": 7,
+        "Trim_Side_Mirrors": 96,
+        "Trim_Tailgate_Details": 430,
+        "Trim_Window_Frames": 284
+      },
+      "zero_major_body_collisions": true
+    },
+    "unapplied_modifiers": {
+      "MIRROR": 21,
+      "SUBSURF": 24,
+      "OTHER": 0
+    },
+    "totals": {
+      "base_verts": 15460,
+      "base_polys": 15623,
+      "base_tris": 29259,
+      "eval_verts": 51810,
+      "eval_polys": 50972,
+      "eval_tris": 99968
+    },
+    "baseline_ve04b_eval_tris": 78236,
+    "delta_vs_ve04b_tris": 21732,
+    "budget_max_eval_tris": 100000,
+    "status": "PASS"
+  },
+  "geometry_inventory": {
+    "Glass_Rear_Window": {
+      "collection": "GLASS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 25,
+        "polys": 16,
+        "tris": 32,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 561,
+        "polys": 512,
+        "tris": 1024,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 96,
+        "is_text_mesh": false
+      }
+    },
+    "Glass_Side_Front": {
+      "collection": "GLASS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 20,
+        "polys": 12,
+        "tris": 24,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 126,
+        "polys": 96,
+        "tris": 192,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 56,
+        "is_text_mesh": false
+      }
+    },
+    "Glass_Side_Quarter": {
+      "collection": "GLASS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 36,
+        "polys": 24,
+        "tris": 48,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 238,
+        "polys": 192,
+        "tris": 384,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 88,
+        "is_text_mesh": false
+      }
+    },
+    "Glass_Side_Rear": {
+      "collection": "GLASS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 20,
+        "polys": 12,
+        "tris": 24,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 126,
+        "polys": 96,
+        "tris": 192,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 56,
+        "is_text_mesh": false
+      }
+    },
+    "Glass_Windshield": {
+      "collection": "GLASS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 25,
+        "polys": 16,
+        "tris": 32,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 561,
+        "polys": 512,
+        "tris": 1024,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 96,
+        "is_text_mesh": false
+      }
+    },
+    "Lights_Headlights": {
+      "collection": "LIGHTS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 148,
+        "polys": 122,
+        "tris": 244,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 1028,
+        "polys": 976,
+        "tris": 1952,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Lights_High_Mount_Stop": {
+      "collection": "LIGHTS",
+      "modifiers": [
+        "MIRROR"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 8,
+        "polys": 5,
+        "tris": 10,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 12,
+        "polys": 10,
+        "tris": 20,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Lights_Rear_Reflectors": {
+      "collection": "LIGHTS",
+      "modifiers": [
+        "MIRROR"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 16,
+        "polys": 14,
+        "tris": 28,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 32,
+        "polys": 28,
+        "tris": 56,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Lights_Taillights": {
+      "collection": "LIGHTS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 128,
+        "polys": 108,
+        "tris": 216,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 904,
+        "polys": 864,
+        "tris": 1728,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Bumper_Front": {
+      "collection": "BODY",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 128,
+        "polys": 108,
+        "tris": 216,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 3569,
+        "polys": 3456,
+        "tris": 6912,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 224,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Bumper_Rear": {
+      "collection": "BODY",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 117,
+        "polys": 98,
+        "tris": 196,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 3241,
+        "polys": 3136,
+        "tris": 6272,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 208,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Door_FL": {
+      "collection": "BODY",
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 149,
+        "polys": 124,
+        "tris": 248,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 2084,
+        "polys": 1984,
+        "tris": 3968,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 200,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Door_FR": {
+      "collection": "BODY",
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 149,
+        "polys": 124,
+        "tris": 248,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 2084,
+        "polys": 1984,
+        "tris": 3968,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 200,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Door_RL": {
+      "collection": "BODY",
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 165,
+        "polys": 136,
+        "tris": 272,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 2292,
+        "polys": 2176,
+        "tris": 4352,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 232,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Door_RR": {
+      "collection": "BODY",
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 165,
+        "polys": 136,
+        "tris": 272,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 2292,
+        "polys": 2176,
+        "tris": 4352,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 232,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Fender_Front": {
+      "collection": "BODY",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 113,
+        "polys": 96,
+        "tris": 192,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 3202,
+        "polys": 3072,
+        "tris": 6144,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 256,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Fuel_Flap_R": {
+      "collection": "BODY",
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 28,
+        "polys": 21,
+        "tris": 42,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 97,
+        "polys": 84,
+        "tris": 168,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 24,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Hood": {
+      "collection": "BODY",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 106,
+        "polys": 88,
+        "tris": 176,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 2913,
+        "polys": 2816,
+        "tris": 5632,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 192,
+        "is_text_mesh": false
+      }
+    },
+    "Panel_Tailgate": {
+      "collection": "BODY",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "intentional_open_sheet",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 85,
+        "polys": 64,
+        "tris": 128,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 2158,
+        "polys": 2048,
+        "tris": 4096,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 216,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Cabin_Interior": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 312,
+        "polys": 236,
+        "tris": 472,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 312,
+        "polys": 236,
+        "tris": 472,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Door_Handle_FL": {
+      "collection": "TRIM",
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 24,
+        "polys": 20,
+        "tris": 40,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 84,
+        "polys": 80,
+        "tris": 160,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Door_Handle_FR": {
+      "collection": "TRIM",
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 24,
+        "polys": 20,
+        "tris": 40,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 84,
+        "polys": 80,
+        "tris": 160,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Door_Handle_RL": {
+      "collection": "TRIM",
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 24,
+        "polys": 20,
+        "tris": 40,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 84,
+        "polys": 80,
+        "tris": 160,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Door_Handle_RR": {
+      "collection": "TRIM",
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 24,
+        "polys": 20,
+        "tris": 40,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 84,
+        "polys": 80,
+        "tris": 160,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Fender_Badges": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 16,
+        "polys": 12,
+        "tris": 24,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 32,
+        "polys": 24,
+        "tris": 48,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Front_Emblem_Housing": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 162,
+        "polys": 176,
+        "tris": 296,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 162,
+        "polys": 176,
+        "tris": 296,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Front_Grille_Upper": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 36,
+        "polys": 27,
+        "tris": 54,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 60,
+        "polys": 54,
+        "tris": 108,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Front_Intake_Lower": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 144,
+        "polys": 124,
+        "tris": 248,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 272,
+        "polys": 248,
+        "tris": 496,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Plate_Front": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 16,
+        "polys": 12,
+        "tris": 24,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 16,
+        "polys": 12,
+        "tris": 24,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Plate_Front_Code_Text": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 196,
+        "polys": 282,
+        "tris": 380,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 196,
+        "polys": 282,
+        "tris": 380,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": true
+      }
+    },
+    "Trim_Plate_Front_Header_Text": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 208,
+        "polys": 292,
+        "tris": 396,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 208,
+        "polys": 292,
+        "tris": 396,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": true
+      }
+    },
+    "Trim_Plate_Front_Mount": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 8,
+        "polys": 6,
+        "tris": 12,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 8,
+        "polys": 6,
+        "tris": 12,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Plate_Rear": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 16,
+        "polys": 12,
+        "tris": 24,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 16,
+        "polys": 12,
+        "tris": 24,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Plate_Rear_Code_Text": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 196,
+        "polys": 282,
+        "tris": 380,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 196,
+        "polys": 282,
+        "tris": 380,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": true
+      }
+    },
+    "Trim_Plate_Rear_Header_Text": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 208,
+        "polys": 292,
+        "tris": 396,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 208,
+        "polys": 292,
+        "tris": 396,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": true
+      }
+    },
+    "Trim_Plate_Rear_Mount": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 8,
+        "polys": 6,
+        "tris": 12,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 8,
+        "polys": 6,
+        "tris": 12,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Rear_Diffuser": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 44,
+        "polys": 34,
+        "tris": 68,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 284,
+        "polys": 272,
+        "tris": 544,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Side_Mirrors": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 36,
+        "polys": 30,
+        "tris": 60,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 252,
+        "polys": 240,
+        "tris": 480,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Tailgate_Details": {
+      "collection": "TRIM",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 358,
+        "polys": 324,
+        "tris": 592,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 358,
+        "polys": 324,
+        "tris": 592,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Trim_Window_Frames": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 300,
+        "polys": 268,
+        "tris": 536,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 584,
+        "polys": 536,
+        "tris": 1072,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Vehicle_Body": {
+      "collection": "BODY",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 329,
+        "polys": 304,
+        "tris": 597,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 9642,
+        "polys": 9640,
+        "tris": 19280,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Wheel_FL_Rim": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 1026,
+        "polys": 1128,
+        "tris": 1948,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 1026,
+        "polys": 1128,
+        "tris": 1948,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Wheel_FL_Tire": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 1792,
+        "polys": 1792,
+        "tris": 3584,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 1792,
+        "polys": 1792,
+        "tris": 3584,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Wheel_FR_Rim": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 1026,
+        "polys": 1128,
+        "tris": 1948,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 1026,
+        "polys": 1128,
+        "tris": 1948,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Wheel_FR_Tire": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 1792,
+        "polys": 1792,
+        "tris": 3584,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 1792,
+        "polys": 1792,
+        "tris": 3584,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Wheel_RL_Rim": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 960,
+        "polys": 1038,
+        "tris": 1824,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 960,
+        "polys": 1038,
+        "tris": 1824,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Wheel_RL_Tire": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 1792,
+        "polys": 1792,
+        "tris": 3584,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 1792,
+        "polys": 1792,
+        "tris": 3584,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Wheel_RR_Rim": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 960,
+        "polys": 1038,
+        "tris": 1824,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 960,
+        "polys": 1038,
+        "tris": 1824,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    },
+    "Wheel_RR_Tire": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "boundary_classification": "closed_manifold",
+      "normals_flipped_pairs": 0,
+      "base": {
+        "verts": 1792,
+        "polys": 1792,
+        "tris": 3584,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 1792,
+        "polys": 1792,
+        "tris": 3584,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0,
+        "is_text_mesh": false
+      }
+    }
+  },
+  "geometry_totals": {
+    "base_verts": 15460,
+    "base_polys": 15623,
+    "base_tris": 29259,
+    "eval_verts": 51810,
+    "eval_polys": 50972,
+    "eval_tris": 99968
+  },
+  "collections": {
+    "BODY": [
+      "Panel_Bumper_Front",
+      "Panel_Bumper_Rear",
+      "Panel_Door_FL",
+      "Panel_Door_FR",
+      "Panel_Door_RL",
+      "Panel_Door_RR",
+      "Panel_Fender_Front",
+      "Panel_Fuel_Flap_R",
+      "Panel_Hood",
+      "Panel_Tailgate",
+      "Vehicle_Body",
+      "Vehicle_Root"
+    ],
+    "GLASS": [
+      "Glass_Rear_Window",
+      "Glass_Side_Front",
+      "Glass_Side_Quarter",
+      "Glass_Side_Rear",
+      "Glass_Windshield"
+    ],
+    "LIGHTS": [
+      "Lights_Headlights",
+      "Lights_High_Mount_Stop",
+      "Lights_Rear_Reflectors",
+      "Lights_Taillights"
+    ],
+    "TRIM": [
+      "Trim_Cabin_Interior",
+      "Trim_Door_Handle_FL",
+      "Trim_Door_Handle_FR",
+      "Trim_Door_Handle_RL",
+      "Trim_Door_Handle_RR",
+      "Trim_Fender_Badges",
+      "Trim_Front_Emblem_Housing",
+      "Trim_Front_Grille_Upper",
+      "Trim_Front_Intake_Lower",
+      "Trim_Plate_Front",
+      "Trim_Plate_Front_Code_Text",
+      "Trim_Plate_Front_Header_Text",
+      "Trim_Plate_Front_Mount",
+      "Trim_Plate_Rear",
+      "Trim_Plate_Rear_Code_Text",
+      "Trim_Plate_Rear_Header_Text",
+      "Trim_Plate_Rear_Mount",
+      "Trim_Rear_Diffuser",
+      "Trim_Side_Mirrors",
+      "Trim_Tailgate_Details",
+      "Trim_Window_Frames"
+    ],
+    "WHEELS": [
+      "Wheel_FL",
+      "Wheel_FL_Rim",
+      "Wheel_FL_Tire",
+      "Wheel_FR",
+      "Wheel_FR_Rim",
+      "Wheel_FR_Tire",
+      "Wheel_RL",
+      "Wheel_RL_Rim",
+      "Wheel_RL_Tire",
+      "Wheel_RR",
+      "Wheel_RR_Rim",
+      "Wheel_RR_Tire"
+    ],
+    "REFERENCES": [
+      "Ref_Axles_And_Tracks",
+      "Ref_Clearance_Z0153",
+      "Ref_Envelope_Body",
+      "Ref_Envelope_Mirrors",
+      "Ref_Silhouette_Side_Calibrated",
+      "Ref_Target_Wheel_FL",
+      "Ref_Target_Wheel_FR",
+      "Ref_Target_Wheel_RL",
+      "Ref_Target_Wheel_RR"
+    ],
+    "STUDIO": [
+      "Camera_Close_Doors",
+      "Camera_Close_Frames_Pillars",
+      "Camera_Close_Front",
+      "Camera_Close_Headlights",
+      "Camera_Close_Rear",
+      "Camera_Close_Wheel_FL",
+      "Camera_Close_Windshield_APillar",
+      "Camera_Front_3Q",
+      "Camera_Front_Ortho",
+      "Camera_Pivots_Guides",
+      "Camera_Raking_Hood",
+      "Camera_Raking_Rear",
+      "Camera_Raking_Side",
+      "Camera_Rear_3Q",
+      "Camera_Rear_Ortho",
+      "Camera_Side_Left_Ortho",
+      "Camera_Side_Right_Ortho",
+      "Camera_Top_Ortho",
+      "Ground_Platform",
+      "Studio_Fill_Area",
+      "Studio_Key_Area",
+      "Studio_Overhead_Soft",
+      "Studio_Rim_Area"
+    ]
+  },
+  "evidence_files": {
+    "01_front_ortho": "01-front-ortho.png",
+    "02_rear_ortho": "02-rear-ortho.png",
+    "03_side_left_ortho": "03-side-left-ortho.png",
+    "04_side_right_ortho": "04-side-right-ortho.png",
+    "05_top_ortho": "05-top-ortho.png",
+    "06_front_3q": "06-front-three-quarter.png",
+    "07_rear_3q": "07-rear-three-quarter.png",
+    "08_close_headlights": "08-close-headlights.png",
+    "09_close_front_grille_bumper": "09-close-front-grille-bumper.png",
+    "10_close_doors_handles": "10-close-doors-handles.png",
+    "11_close_frames_pillars": "11-close-frames-pillars.png",
+    "11b_close_windshield_apillar": "11b-close-windshield-apillar.png",
+    "11c_close_wheel_fl": "11c-close-wheel-fl.png",
+    "12_close_taillights_tailgate": "12-close-taillights-tailgate.png",
+    "13_raking_light_hood": "13-raking-light-hood.png",
+    "14_raking_light_side": "14-raking-light-side.png",
+    "15_raking_light_rear": "15-raking-light-rear.png",
+    "16_wireframe_control_mesh": "16-wireframe-control-mesh.png",
+    "17_red_metallic_front_3q": "17-red-metallic-front-3q.png",
+    "18_red_metallic_rear_3q": "18-red-metallic-rear-3q.png",
+    "19_final_front_ortho": "19-final-front-ortho.png",
+    "20_final_rear_ortho": "20-final-rear-ortho.png",
+    "21_final_side_left_ortho": "21-final-side-left-ortho.png",
+    "22_final_side_right_ortho": "22-final-side-right-ortho.png",
+    "23_final_top_ortho": "23-final-top-ortho.png",
+    "24_final_close_windshield_apillar": "24-final-close-windshield-apillar.png",
+    "25_final_close_frames_pillars": "25-final-close-frames-pillars.png",
+    "26_final_close_headlights": "26-final-close-headlights.png",
+    "27_final_close_wheel_fl": "27-final-close-wheel-fl.png",
+    "28_comparison_ve04b_r1_vs_ve04b_r2": "28-comparison-ve04b-r1-vs-ve04b-r2.png",
+    "29_comparison_ve04b_r1_vs_ve04b_r2_cab_rear": "29-comparison-ve04b-r1-vs-ve04b-r2-cab-rear.png"
+  }
+}

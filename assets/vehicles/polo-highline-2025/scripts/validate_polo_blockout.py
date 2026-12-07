@@ -779,7 +779,7 @@ def _check_mesh_self_intersections(veh_meshes: list[bpy.types.Object], depsgraph
     }
 
 
-def run_validation() -> dict[str, Any]:
+def run_validation(checkpoint: str = "ve04b-r2") -> dict[str, Any]:
     scene = bpy.context.scene
     bpy.context.view_layer.update()
     depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -915,6 +915,8 @@ def run_validation() -> dict[str, Any]:
 
     overhang_front = float(fmax.x - fl.x)
     overhang_rear = float(rl.x - fmin.x)
+    assigned_materials = sorted({m.name for o in veh_meshes for m in o.data.materials if m})
+    budget_max_eval_tris = 100000 if checkpoint == "ve04b-r2" else 78236
     dim_summary = {
         "total": len(checks),
         "passed": sum(1 for c in checks if c["status"] == "PASS"),
@@ -947,6 +949,8 @@ def run_validation() -> dict[str, Any]:
         "wheel_clearances_bvh": clearances,
         "health_summary": {
             "mesh_count": len(veh_meshes),
+            "assigned_materials_count": len(assigned_materials),
+            "assigned_materials": assigned_materials,
             "unexpected_open_boundaries": unexpected_boundaries,
             "flipped_normal_objects": flipped_normal_objects,
             "non_text_defects": non_text_defects,
@@ -972,6 +976,10 @@ def run_validation() -> dict[str, Any]:
         },
         "v06_mesh_health_and_editability": {
             "mesh_count": len(veh_meshes),
+            "mesh_count_limit": 60,
+            "assigned_materials_count": len(assigned_materials),
+            "assigned_materials_limit": 15,
+            "assigned_materials": assigned_materials,
             "unexpected_open_boundaries": unexpected_boundaries,
             "flipped_normal_objects": flipped_normal_objects,
             "non_text_defects": non_text_defects,
@@ -980,7 +988,7 @@ def run_validation() -> dict[str, Any]:
             "totals": totals,
             "baseline_ve04b_eval_tris": 78236,
             "delta_vs_ve04b_tris": totals["eval_tris"] - 78236,
-            "budget_max_eval_tris": 100000,
+            "budget_max_eval_tris": budget_max_eval_tris,
             "status": (
                 "PASS"
                 if (
@@ -988,7 +996,9 @@ def run_validation() -> dict[str, Any]:
                     and not flipped_normal_objects
                     and not non_text_defects
                     and self_intersections.get("zero_major_body_collisions", False)
-                    and totals["eval_tris"] <= 78236
+                    and totals["eval_tris"] <= budget_max_eval_tris
+                    and len(veh_meshes) <= 60
+                    and len(assigned_materials) <= 15
                 )
                 else "CHECK"
             ),
@@ -1086,7 +1096,52 @@ def _render_raking_light(
 def _render_wireframe_control_mesh(out_path: Path) -> bool:
     wm = bpy.context.window_manager
     if bpy.app.background or not wm.windows:
-        return False
+        scene = bpy.context.scene
+        _set_finish_mode("clay")
+        ref_col = bpy.data.collections.get("REFERENCES")
+        prev_ref_rend = ref_col.hide_render if ref_col else True
+        if ref_col:
+            ref_col.hide_render = True
+
+        wire_mat = bpy.data.materials.new("MAT_Temp_Wireframe_Ink")
+        wire_mat.use_nodes = True
+        bsdf = next(n for n in wire_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        bsdf.inputs["Base Color"].default_value = (0.025, 0.028, 0.032, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.65
+
+        toggled_sub = []
+        added_wire = []
+        appended_meshes = []
+        try:
+            for o in _vehicle_mesh_objects():
+                if o.name.endswith("_Text"):
+                    continue
+                for m in o.modifiers:
+                    if m.type == "SUBSURF" and m.show_render:
+                        m.show_render = False
+                        toggled_sub.append(m)
+                if wire_mat.name not in o.data.materials:
+                    o.data.materials.append(wire_mat)
+                    appended_meshes.append(o.data)
+                slot_idx = list(o.data.materials).index(wire_mat)
+                wm_mod = o.modifiers.new("Temp_Control_Wire", "WIREFRAME")
+                wm_mod.thickness = 0.0022
+                wm_mod.use_replace = False
+                wm_mod.use_boundary = True
+                wm_mod.material_offset = slot_idx
+                added_wire.append((o, wm_mod))
+            _render_camera("Camera_Front_3Q", out_path, samples=32, show_refs=False)
+            return True
+        finally:
+            for o, wm_mod in added_wire:
+                o.modifiers.remove(wm_mod)
+            for mdata in appended_meshes:
+                mdata.materials.pop()
+            for m in toggled_sub:
+                m.show_render = True
+            if ref_col:
+                ref_col.hide_render = prev_ref_rend
+            bpy.data.materials.remove(wire_mat)
     win = wm.windows[0]
     v3d_area = next((a for a in win.screen.areas if a.type == "VIEW_3D"), None)
     if v3d_area is None:
@@ -1250,15 +1305,14 @@ def _compose_ve04a_vs_ve04b_sheet(ve04a_dir: Path, ve04b_dir: Path, out_path: Pa
     return out_path.name
 
 
-def _compose_ve04b_vs_r1_sheet(ve04b_dir: Path, r1_dir: Path, out_path: Path) -> str:
-    """Assemble 5x2 Before (VE-04B) vs After (VE-04B-R1) matched comparison board."""
-    pairs = [
-        ("01-front-ortho.png", "01-front-ortho.png"),
-        ("06-front-three-quarter.png", "06-front-three-quarter.png"),
-        ("09-close-front-fascia.png", "09-close-front-grille-bumper.png"),
-        ("11-close-rear-fascia.png", "12-close-taillights-tailgate.png"),
-        ("13-red-metallic-vermelho-sunset.png", "17-red-metallic-front-3q.png"),
-    ]
+def _compose_paired_comparison_sheet(
+    left_dir: Path,
+    right_dir: Path,
+    out_path: Path,
+    pairs: list[tuple[str, str]],
+    img_name: str,
+) -> str:
+    """Assemble matched Before (left) vs After (right) comparison contact board."""
     tw, th = 800, 450
     pad = 12
     canvas_w = tw * 2 + pad * 3
@@ -1267,7 +1321,7 @@ def _compose_ve04b_vs_r1_sheet(ve04b_dir: Path, r1_dir: Path, out_path: Path) ->
     canvas[:, :, 3] = 1.0
 
     for r_idx, (a_name, b_name) in enumerate(pairs):
-        for c_idx, src in enumerate([ve04b_dir / a_name, r1_dir / b_name]):
+        for c_idx, src in enumerate([left_dir / a_name, right_dir / b_name]):
             if not src.exists():
                 continue
             img = bpy.data.images.load(str(src), check_existing=False)
@@ -1280,7 +1334,7 @@ def _compose_ve04b_vs_r1_sheet(ve04b_dir: Path, r1_dir: Path, out_path: Path) ->
             finally:
                 bpy.data.images.remove(img)
 
-    out_img = bpy.data.images.new("VE04B_vs_R1_Sheet", width=canvas_w, height=canvas_h, alpha=True)
+    out_img = bpy.data.images.new(img_name, width=canvas_w, height=canvas_h, alpha=True)
     try:
         out_img.pixels.foreach_set(canvas.ravel())
         out_img.filepath_raw = str(out_path)
@@ -1289,6 +1343,116 @@ def _compose_ve04b_vs_r1_sheet(ve04b_dir: Path, r1_dir: Path, out_path: Path) ->
     finally:
         bpy.data.images.remove(out_img)
     return out_path.name
+
+
+def _compose_ve04b_vs_r1_sheet(ve04b_dir: Path, r1_dir: Path, out_path: Path) -> str:
+    """Assemble 5x2 Before (VE-04B) vs After (VE-04B-R1) matched comparison board."""
+    pairs = [
+        ("01-front-ortho.png", "01-front-ortho.png"),
+        ("06-front-three-quarter.png", "06-front-three-quarter.png"),
+        ("09-close-front-fascia.png", "09-close-front-grille-bumper.png"),
+        ("11-close-rear-fascia.png", "12-close-taillights-tailgate.png"),
+        ("13-red-metallic-vermelho-sunset.png", "17-red-metallic-front-3q.png"),
+    ]
+    return _compose_paired_comparison_sheet(ve04b_dir, r1_dir, out_path, pairs, "VE04B_vs_R1_Sheet")
+
+
+def render_all_ve04b_r2_evidence(ev_dir: Path, r1_dir: Path, wireframe_only: bool = False) -> dict[str, Any]:
+    """Generate complete VE-04B-R2 neutral clay, raking-light, wireframe, final material orthos/3Qs/closeups, and before/after boards."""
+    ev_dir.mkdir(parents=True, exist_ok=True)
+    if wireframe_only:
+        ok_wf = _render_wireframe_control_mesh(ev_dir / "16-wireframe-control-mesh.png")
+        _set_finish_mode("vermelho")
+        return {"16_wireframe_control_mesh": "16-wireframe-control-mesh.png" if ok_wf else "SKIPPED_NO_VIEW3D"}
+
+    files: dict[str, Any] = {}
+    _set_finish_mode("clay")
+    clay_renders = [
+        ("01_front_ortho", "Camera_Front_Ortho", "01-front-ortho.png"),
+        ("02_rear_ortho", "Camera_Rear_Ortho", "02-rear-ortho.png"),
+        ("03_side_left_ortho", "Camera_Side_Left_Ortho", "03-side-left-ortho.png"),
+        ("04_side_right_ortho", "Camera_Side_Right_Ortho", "04-side-right-ortho.png"),
+        ("05_top_ortho", "Camera_Top_Ortho", "05-top-ortho.png"),
+        ("06_front_3q", "Camera_Front_3Q", "06-front-three-quarter.png"),
+        ("07_rear_3q", "Camera_Rear_3Q", "07-rear-three-quarter.png"),
+        ("08_close_headlights", "Camera_Close_Headlights", "08-close-headlights.png"),
+        ("09_close_front_grille_bumper", "Camera_Close_Front", "09-close-front-grille-bumper.png"),
+        ("10_close_doors_handles", "Camera_Close_Doors", "10-close-doors-handles.png"),
+        ("11_close_frames_pillars", "Camera_Close_Frames_Pillars", "11-close-frames-pillars.png"),
+        ("11b_close_windshield_apillar", "Camera_Close_Windshield_APillar", "11b-close-windshield-apillar.png"),
+        ("11c_close_wheel_fl", "Camera_Close_Wheel_FL", "11c-close-wheel-fl.png"),
+        ("12_close_taillights_tailgate", "Camera_Close_Rear", "12-close-taillights-tailgate.png"),
+    ]
+    for key, cam, fname in clay_renders:
+        _render_camera(cam, ev_dir / fname, samples=32, show_refs=False)
+        files[key] = fname
+
+    _render_raking_light(
+        ev_dir / "13-raking-light-hood.png", samples=40, cam_name="Camera_Raking_Hood",
+        strip_loc=(2.60, 1.45, 1.85), strip_target=(1.35, -0.05, 0.85), size_x=3.6, size_y=0.22,
+    )
+    files["13_raking_light_hood"] = "13-raking-light-hood.png"
+    _render_raking_light(
+        ev_dir / "14-raking-light-side.png", samples=40, cam_name="Camera_Raking_Side",
+        strip_loc=(2.65, 2.20, 1.02), strip_target=(-0.30, 0.72, 0.65), size_x=4.4, size_y=0.22,
+    )
+    files["14_raking_light_side"] = "14-raking-light-side.png"
+    _render_raking_light(
+        ev_dir / "15-raking-light-rear.png", samples=40, cam_name="Camera_Raking_Rear",
+        strip_loc=(-3.15, -1.65, 1.45), strip_target=(-1.55, 0.10, 0.82), size_x=3.6, size_y=0.22,
+    )
+    files["15_raking_light_rear"] = "15-raking-light-rear.png"
+
+    wf_path = ev_dir / "16-wireframe-control-mesh.png"
+    if _render_wireframe_control_mesh(wf_path):
+        files["16_wireframe_control_mesh"] = "16-wireframe-control-mesh.png"
+
+    _set_finish_mode("vermelho")
+    final_renders = [
+        ("17_red_metallic_front_3q", "Camera_Front_3Q", "17-red-metallic-front-3q.png", 48),
+        ("18_red_metallic_rear_3q", "Camera_Rear_3Q", "18-red-metallic-rear-3q.png", 48),
+        ("19_final_front_ortho", "Camera_Front_Ortho", "19-final-front-ortho.png", 36),
+        ("20_final_rear_ortho", "Camera_Rear_Ortho", "20-final-rear-ortho.png", 36),
+        ("21_final_side_left_ortho", "Camera_Side_Left_Ortho", "21-final-side-left-ortho.png", 36),
+        ("22_final_side_right_ortho", "Camera_Side_Right_Ortho", "22-final-side-right-ortho.png", 36),
+        ("23_final_top_ortho", "Camera_Top_Ortho", "23-final-top-ortho.png", 36),
+        ("24_final_close_windshield_apillar", "Camera_Close_Windshield_APillar", "24-final-close-windshield-apillar.png", 40),
+        ("25_final_close_frames_pillars", "Camera_Close_Frames_Pillars", "25-final-close-frames-pillars.png", 40),
+        ("26_final_close_headlights", "Camera_Close_Headlights", "26-final-close-headlights.png", 40),
+        ("27_final_close_wheel_fl", "Camera_Close_Wheel_FL", "27-final-close-wheel-fl.png", 40),
+    ]
+    for key, cam, fname, smp in final_renders:
+        _render_camera(cam, ev_dir / fname, samples=smp, show_refs=False)
+        files[key] = fname
+
+    files["28_comparison_ve04b_r1_vs_ve04b_r2"] = _compose_paired_comparison_sheet(
+        r1_dir, ev_dir, ev_dir / "28-comparison-ve04b-r1-vs-ve04b-r2.png",
+        [
+            ("01-front-ortho.png", "01-front-ortho.png"),
+            ("11-close-frames-pillars.png", "11-close-frames-pillars.png"),
+            ("08-close-headlights.png", "08-close-headlights.png"),
+            ("12-close-taillights-tailgate.png", "12-close-taillights-tailgate.png"),
+            ("17-red-metallic-front-3q.png", "17-red-metallic-front-3q.png"),
+        ],
+        "VE04B_R1_vs_R2_Main_Sheet",
+    )
+    files["29_comparison_ve04b_r1_vs_ve04b_r2_cab_rear"] = _compose_paired_comparison_sheet(
+        r1_dir, ev_dir, ev_dir / "29-comparison-ve04b-r1-vs-ve04b-r2-cab-rear.png",
+        [
+            ("06-front-three-quarter.png", "06-front-three-quarter.png"),
+            ("07-rear-three-quarter.png", "07-rear-three-quarter.png"),
+            ("14-raking-light-side.png", "14-raking-light-side.png"),
+            ("18-red-metallic-rear-3q.png", "18-red-metallic-rear-3q.png"),
+        ],
+        "VE04B_R1_vs_R2_CabRear_Sheet",
+    )
+
+    _set_finish_mode("vermelho")
+    ref_col = bpy.data.collections.get("REFERENCES")
+    if ref_col:
+        ref_col.hide_render = True
+    bpy.context.scene.camera = bpy.data.objects["Camera_Front_3Q"]
+    return files
 
 
 def render_all_ve04b_r1_evidence(ev_dir: Path, ve04b_dir: Path, wireframe_only: bool = False) -> dict[str, Any]:
@@ -1419,7 +1583,7 @@ def render_all_ve04b_evidence(ev_dir: Path, ve04a_dir: Path) -> dict[str, str]:
 
 
 def main(
-    checkpoint: str = "ve04b-r1",
+    checkpoint: str = "ve04b-r2",
     skip_renders: bool = False,
     wireframe_only: bool = False,
 ) -> dict[str, Any]:
@@ -1429,19 +1593,40 @@ def main(
     if checkpoint == "ve04b":
         ev_dir = base_ev / "ve04b"
         ve04a_dir = base_ev / "ve04a"
-        results = run_validation()
+        results = run_validation(checkpoint="ve04b")
         if not skip_renders:
             results["evidence_files"] = render_all_ve04b_evidence(ev_dir, ve04a_dir)
         out_json = ev_dir / "validation-results.json"
         out_json.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
         return results
 
-    ev_dir = base_ev / "ve04b-r1"
+    if checkpoint == "ve04b-r1":
+        ev_dir = base_ev / "ve04b-r1"
+        ev_dir.mkdir(parents=True, exist_ok=True)
+        ve04b_dir = base_ev / "ve04b"
+        results = run_validation(checkpoint="ve04b-r1")
+        if wireframe_only:
+            ev_files = render_all_ve04b_r1_evidence(ev_dir, ve04b_dir, wireframe_only=True)
+            out_json = ev_dir / "validation-results.json"
+            if out_json.exists():
+                prev = json.loads(out_json.read_text(encoding="utf-8"))
+                prev.setdefault("evidence_files", {}).update(ev_files)
+                out_json.write_text(json.dumps(prev, indent=2, ensure_ascii=False), encoding="utf-8")
+            results["evidence_files"] = ev_files
+            return results
+
+        if not skip_renders:
+            results["evidence_files"] = render_all_ve04b_r1_evidence(ev_dir, ve04b_dir, wireframe_only=False)
+        out_json = ev_dir / "validation-results.json"
+        out_json.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+        return results
+
+    ev_dir = base_ev / "ve04b-r2"
     ev_dir.mkdir(parents=True, exist_ok=True)
-    ve04b_dir = base_ev / "ve04b"
-    results = run_validation()
+    r1_dir = base_ev / "ve04b-r1"
+    results = run_validation(checkpoint="ve04b-r2")
     if wireframe_only:
-        ev_files = render_all_ve04b_r1_evidence(ev_dir, ve04b_dir, wireframe_only=True)
+        ev_files = render_all_ve04b_r2_evidence(ev_dir, r1_dir, wireframe_only=True)
         out_json = ev_dir / "validation-results.json"
         if out_json.exists():
             prev = json.loads(out_json.read_text(encoding="utf-8"))
@@ -1451,7 +1636,7 @@ def main(
         return results
 
     if not skip_renders:
-        results["evidence_files"] = render_all_ve04b_r1_evidence(ev_dir, ve04b_dir, wireframe_only=False)
+        results["evidence_files"] = render_all_ve04b_r2_evidence(ev_dir, r1_dir, wireframe_only=False)
     out_json = ev_dir / "validation-results.json"
     out_json.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     return results
@@ -1464,7 +1649,7 @@ def _parse_cli_args() -> argparse.Namespace:
     else:
         argv = []
     p = argparse.ArgumentParser(description="Validate VW Polo Highline 2025 checkpoint")
-    p.add_argument("--checkpoint", choices=["ve04b", "ve04b-r1"], default="ve04b-r1")
+    p.add_argument("--checkpoint", choices=["ve04b", "ve04b-r1", "ve04b-r2"], default="ve04b-r2")
     p.add_argument("--skip-renders", action="store_true")
     p.add_argument("--wireframe-only", action="store_true")
     p.add_argument("--quit-after", action="store_true")
