@@ -49,7 +49,7 @@ function validateFields(input: StudyInput): Partial<Record<Field, string>> {
   if (!Number.isFinite(input.minKmh) || input.minKmh <= 0) errors.min = "Informe uma velocidade mínima positiva.";
   if (!Number.isFinite(input.maxKmh) || input.maxKmh <= 0) errors.max = "Informe uma velocidade máxima positiva.";
   if (!Number.isFinite(input.referenceKmh) || input.referenceKmh <= 0)
-    errors.reference = "Informe uma velocidade de comparação positiva.";
+    errors.reference = "Informe uma velocidade de referência positiva.";
   if (!errors.min && !errors.max && input.minKmh > input.maxKmh)
     errors.max = "A velocidade mínima não pode superar a máxima.";
   if (
@@ -58,7 +58,7 @@ function validateFields(input: StudyInput): Partial<Record<Field, string>> {
     !errors.max &&
     (input.referenceKmh < input.minKmh || input.referenceKmh > input.maxKmh)
   )
-    errors.reference = "A velocidade de comparação deve estar dentro da faixa analisada.";
+    errors.reference = "A velocidade de referência deve estar dentro do intervalo analisado.";
   if (!Number.isFinite(input.price) || input.price < 0) errors.price = "Informe um preço finito e não negativo.";
   return errors;
 }
@@ -154,7 +154,7 @@ export function MathematicsLab() {
     if (validationNotice) return null;
     if (lastEdited === "price") {
       return result.price === 0
-        ? "Preço igual a zero anula a curva de custo K(v), mas não altera q(v), Q(v) nem a velocidade ótima energética."
+        ? "Preço igual a zero anula a curva de custo K(v), mas não altera q(v), Q(v) nem a velocidade de mínimo consumo."
         : "Alterar o preço p ajusta apenas a curva de custo K(v) = p·Q(v); consumo Q(v) e velocidade ótima v* permanecem inalterados.";
     }
     if (lastEdited === "distance") {
@@ -163,11 +163,11 @@ export function MathematicsLab() {
         : "Alterar a distância d escala proporcionalmente Q(v) = d·q(v) e T(v), sem deslocar o ponto crítico v_c = ∛(c/(2b)).";
     }
     if (lastEdited === "reference") {
-      return "Alterar a velocidade de comparação muda o consumo original e a economia, sem modificar a curva Q(v) nem o ponto ótimo.";
+      return "Alterar a velocidade de referência muda o consumo original e a economia, sem modificar a curva Q(v) nem o ponto de mínimo de consumo.";
     }
     if (lastEdited === "min" || lastEdited === "max") {
       return result.critical.admissibleSpeedKmh === null && result.critical.mathematicalSpeedKmh !== null
-        ? `O ponto crítico matemático (${formatValue(result.critical.mathematicalSpeedKmh, 2)} km/h) ficou fora do intervalo; a restrição desloca o mínimo absoluto para a fronteira.`
+        ? `O ponto crítico matemático (${formatValue(result.critical.mathematicalSpeedKmh, 2)} km/h) ficou fora do intervalo; a restrição desloca o mínimo absoluto para um dos limites do intervalo.`
         : "A alteração da faixa admissível mantém o ponto crítico interior quando ele permanece dentro de [v_min, v_max].";
     }
     return null;
@@ -353,9 +353,9 @@ export function MathematicsLab() {
             {(
               [
                 ["distance", "Distância da viagem", "km", "Comprimento do trecho analisado."],
-                ["reference", "Velocidade de comparação", "km/h", "Referência para calcular economia."],
-                ["min", "Velocidade mínima", "km/h", "Fronteira inferior do intervalo."],
-                ["max", "Velocidade máxima", "km/h", "Fronteira superior do intervalo."],
+                ["reference", "Velocidade de referência", "km/h", "Referência para calcular economia."],
+                ["min", "Velocidade mínima", "km/h", "Limite inferior do intervalo analisado; não é limite físico ou legal."],
+                ["max", "Velocidade máxima", "km/h", "Limite superior do intervalo analisado; não é limite físico ou legal."],
               ] as const
             ).map(([field, label, unit, hint]) => (
               <AxisScientificNumberInput
@@ -372,7 +372,7 @@ export function MathematicsLab() {
             ))}
           </div>
           <p className="math-lab__fine" style={{ marginTop: 8 }}>
-            Ajuste a faixa [mínima, máxima] para demonstrar naturalmente mínimos interiores ou restritos às fronteiras.
+            Ajuste os limites do intervalo analisado [velocidade mínima, velocidade máxima] para demonstrar mínimos interiores ou restritos a esses limites. Eles não representam limites físicos do veículo nem limites legais da via.
           </p>
 
           <details className="math-lab__price">
@@ -449,7 +449,7 @@ export function MathematicsLab() {
             </p>
             <div className="math-lab__solution-main">
               <div>
-                <span>VELOCIDADE ÓTIMA ENERGÉTICA</span>
+                <span>VELOCIDADE DE MÍNIMO CONSUMO</span>
                 <strong>{solution}</strong>
                 <p>
                   {constantQ
@@ -459,7 +459,7 @@ export function MathematicsLab() {
                     : pointInterval
                       ? "Única velocidade admissível; mínimo e máximo restritos ao conjunto."
                       : atBoundary
-                        ? `Mínimo absoluto na fronteira ${result.minimum.speedKmh === result.interval.minKmh ? "inferior" : "superior"} da faixa.`
+                        ? `Mínimo absoluto na velocidade ${result.minimum.speedKmh === result.interval.minKmh ? "mínima" : "máxima"} do intervalo analisado.`
                         : "Ponto crítico interior e mínimo absoluto."}
                 </p>
               </div>
@@ -471,7 +471,7 @@ export function MathematicsLab() {
                 <p>Consumo total Q(v*) na faixa admissível</p>
               </div>
               <div>
-                <span>ECONOMIA FRENTE À COMPARAÇÃO</span>
+                <span>ECONOMIA FRENTE À VELOCIDADE DE REFERÊNCIA</span>
                 <strong>
                   {formatValue(result.savings.absolute, 4)} {result.unit}
                 </strong>
@@ -480,18 +480,10 @@ export function MathematicsLab() {
             </div>
           </section>
 
-          <section className="math-lab__section math-lab__variables" aria-labelledby="math-variables-title">
-            <div className="math-lab__section-heading">
-              <span>02 / VARIÁVEIS, FUNÇÃO OBJETIVO E RESTRIÇÕES</span>
-              <h2 id="math-variables-title">Formulação e construção do modelo</h2>
-            </div>
-            <MathVariablesAndObjective result={result} model={confirmedProfile.name} />
-          </section>
-
           <section className="math-lab__section math-lab__graph-section" aria-labelledby="math-graph-title">
             <div className="math-lab__section-heading math-lab__section-heading--with-action">
               <div>
-                <span>03 / GRÁFICO INTERATIVO</span>
+                <span>02 / GRÁFICO INTERATIVO</span>
                 <h2 id="math-graph-title">Interpretação gráfica</h2>
               </div>
               <AxisButton
@@ -541,6 +533,14 @@ export function MathematicsLab() {
             <p className="math-lab__behavior">{interpretation(result, curve)}</p>
           </section>
 
+          <section className="math-lab__section math-lab__variables" aria-labelledby="math-variables-title">
+            <div className="math-lab__section-heading">
+              <span>03 / VARIÁVEIS, FUNÇÃO OBJETIVO E RESTRIÇÕES</span>
+              <h2 id="math-variables-title">Formulação e construção do modelo</h2>
+            </div>
+            <MathVariablesAndObjective result={result} model={confirmedProfile.name} />
+          </section>
+
           <section className="math-lab__section math-lab__development" aria-labelledby="math-development-title">
             <div className="math-lab__section-heading math-lab__section-heading--with-action">
               <div>
@@ -569,7 +569,7 @@ export function MathematicsLab() {
           <section className="math-lab__section math-lab__comparison" aria-labelledby="math-answer-title">
             <div className="math-lab__section-heading">
               <span>06 / RESPOSTA AO PROBLEMA</span>
-              <h2 id="math-answer-title">Comparação e conclusão</h2>
+              <h2 id="math-answer-title">Análise e conclusão</h2>
             </div>
             <div className="math-lab__result-grid">
               <div>

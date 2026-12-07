@@ -36,7 +36,7 @@ const number = (value: number, digits = 4) =>
 
 for (const profile of COMMERCIAL_PROFILES) {
   for (const source of profile.sources) {
-    test(`M03: extremos no interior e fronteiras pela faixa de velocidades (${profile.id} / ${source})`, async ({
+    test(`M03: extremos no interior e nos limites do intervalo de velocidades (${profile.id} / ${source})`, async ({
       page,
     }) => {
       const errors: string[] = [];
@@ -69,13 +69,13 @@ for (const profile of COMMERCIAL_PROFILES) {
           min: Number((critical * 1.15).toPrecision(5)),
           max: Number((critical * 1.5).toPrecision(5)),
           ref: Number((critical * 1.5).toPrecision(5)),
-          expectedText: "fronteira inferior",
+          expectedText: "velocidade mínima",
         },
         {
           min: Number((critical * 0.6).toPrecision(5)),
           max: Number((critical * 0.85).toPrecision(5)),
           ref: Number((critical * 0.6).toPrecision(5)),
-          expectedText: "fronteira superior",
+          expectedText: "velocidade máxima",
         },
       ];
 
@@ -83,7 +83,7 @@ for (const profile of COMMERCIAL_PROFILES) {
         // Ajusta de forma segura mantendo min <= ref <= max durante a edição intermediária
         await field(page, "Velocidade mínima").fill("1");
         await field(page, "Velocidade máxima").fill("200");
-        await field(page, "Velocidade de comparação").fill(String(c.ref));
+        await field(page, "Velocidade de referência").fill(String(c.ref));
         await field(page, "Velocidade mínima").fill(String(c.min));
         await field(page, "Velocidade máxima").fill(String(c.max));
 
@@ -135,11 +135,11 @@ test("M03: erros específicos, atualização imediata, notas contextuais, amplia
   await expect(summary(page)).not.toHaveText(initial ?? "");
   await expect(page.locator(".math-lab__context-note")).toContainText("sem deslocar o ponto crítico");
 
-  await field(page, "Velocidade de comparação").fill("0");
-  await expect(page.getByText("Informe uma velocidade de comparação positiva.")).toBeVisible();
-  await field(page, "Velocidade de comparação").fill("200");
-  await expect(page.getByText("A velocidade de comparação deve estar dentro da faixa analisada.")).toBeVisible();
-  await field(page, "Velocidade de comparação").fill("80");
+  await field(page, "Velocidade de referência").fill("0");
+  await expect(page.getByText("Informe uma velocidade de referência positiva.")).toBeVisible();
+  await field(page, "Velocidade de referência").fill("200");
+  await expect(page.getByText("A velocidade de referência deve estar dentro do intervalo analisado.")).toBeVisible();
+  await field(page, "Velocidade de referência").fill("80");
   await field(page, "Velocidade mínima").fill("200");
   await expect(page.getByText("A velocidade mínima não pode superar a máxima.")).toBeVisible();
   await field(page, "Velocidade mínima").fill("20");
@@ -194,6 +194,13 @@ test("M03: seis perspectivas, consulta do motor e casos especiais", async ({ pag
     maxKmh: 140,
     price: MARKET_PRICES[COMMERCIAL_PROFILES[0].sources[0]].value,
   });
+  const markers = page.locator(".math-graph__markers");
+  await expect(markers).toContainText("Velocidade mínima");
+  await expect(markers).toContainText("Velocidade máxima");
+  await expect(markers).toContainText("Velocidade de referência");
+  await expect(markers).toContainText("Mínimo de consumo");
+  await expect(markers).toContainText("Máximo de consumo");
+  await expect(page.locator(".math-lab__config")).toContainText("não representam limites físicos do veículo nem limites legais da via");
   const probes = [
     ["Consumo", "Consumo total Q(v)", "Q representa", expected.reference.totalQuantity],
     ["Consumo", "Consumo por quilômetro q(v)", "q mede", expected.reference.specificQuantity],
@@ -210,34 +217,34 @@ test("M03: seis perspectivas, consulta do motor e casos especiais", async ({ pag
   }
   await page.getByRole("slider", { name: /Velocidade consultada/ }).fill("100");
   await expect(page.locator(".math-graph__readout")).toContainText("100 km/h");
-  await page.getByRole("button", { name: "Voltar à comparação" }).click();
+  await page.getByRole("button", { name: "Voltar à velocidade de referência" }).click();
   await expect(page.locator(".math-graph__readout")).toContainText("80 km/h");
 
   await field(page, "Distância da viagem").fill("0");
   await expect(page.locator("#math-critical")).toContainText("q ainda possui ponto crítico próprio");
   await expect(page.locator("#math-model")).toContainText("q(v) continua variável");
-  await field(page, "Velocidade de comparação").fill("20");
+  await field(page, "Velocidade de referência").fill("20");
   await field(page, "Velocidade máxima").fill("20");
   await expect(summary(page)).toContainText("Única velocidade admissível; Q é constante no domínio, sem ótimo isolado.");
-  await expect(page.locator(".math-graph__markers")).not.toContainText("Ótimo energético");
+  await expect(page.locator(".math-graph__markers")).not.toContainText("Mínimo de consumo");
   await expect(page.locator("#math-result")).toContainText("não há velocidade ótima isolada");
 
   await field(page, "Velocidade máxima").fill("140");
-  await field(page, "Velocidade de comparação").fill("80");
+  await field(page, "Velocidade de referência").fill("80");
   await page.getByText("Preço e origem dos dados").click();
   await field(page, "Preço do combustível").fill("0");
   await expect(page.locator(".math-lab__result-grid")).toContainText("Indisponível");
   await expect(page.locator(".math-lab__behavior")).toContainText("preço zero");
 
   await field(page, "Distância da viagem").fill("100");
-  await field(page, "Velocidade de comparação").fill("20");
+  await field(page, "Velocidade de referência").fill("20");
   await field(page, "Velocidade máxima").fill("20");
   await expect(page.locator("#math-second")).toContainText("mínimo e máximo restritos");
   await expect(page.locator(".math-graph__plot polyline")).toHaveCount(1);
   await expect(page.getByRole("slider", { name: /Velocidade consultada/ })).toBeDisabled();
   await expect(page.locator(".math-graph__plot text").filter({ hasText: "20" })).toHaveCount(1);
-  await expect(page.locator(".math-graph__markers")).toContainText("Fronteira inferior");
-  await expect(page.locator(".math-graph__markers")).toContainText("Ótimo energético");
+  await expect(page.locator(".math-graph__markers")).toContainText("Velocidade mínima");
+  await expect(page.locator(".math-graph__markers")).toContainText("Mínimo de consumo");
   await expect(summary(page)).toContainText("Única velocidade admissível");
 });
 
@@ -249,14 +256,14 @@ test("M03: experimento uniforme complementar integra com laboratório e respeita
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   await page.getByRole("button", { name: "Estudar no laboratório" }).click();
   await expect(page).toHaveURL(/\/mathematics$/);
-  await expect(field(page, "Velocidade de comparação")).toHaveValue("36");
+  await expect(field(page, "Velocidade de referência")).toHaveValue("36");
 
   await page.getByRole("button", { name: "Restaurar valores iniciais" }).click();
-  await expect(field(page, "Velocidade de comparação")).toHaveValue("80");
+  await expect(field(page, "Velocidade de referência")).toHaveValue("80");
   await page.goto("/simulation?mode=uniform");
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   await page.getByRole("button", { name: "Utilizar solução otimizada" }).click();
-  expect(Number(await field(page, "Velocidade de deslocamento km/h").inputValue())).toBeCloseTo(
+  await expect.poll(async () => Number(await field(page, "Velocidade de deslocamento km/h").inputValue())).toBeCloseTo(
     evaluateStudy({
       profileId: COMMERCIAL_PROFILES[0].id,
       source: COMMERCIAL_PROFILES[0].sources[0],
@@ -325,10 +332,10 @@ test("M03: energia elétrica, teclado, derivadas e evidências de estados", asyn
   await expect(page.locator(".math-graph__plot")).toContainText("zero");
   await page.screenshot({ path: "docs/validation/evidence/m03/final-derivative-1440.png" });
 
-  // Demonstração natural de fronteira inferior ajustando velocidade mínima acima do crítico
+  // Demonstração natural de mínimo no limite inferior ao ajustar a velocidade mínima acima do crítico
   const critical = expected.critical.mathematicalSpeedKmh!;
   await field(page, "Velocidade mínima").fill(String(Math.ceil(critical + 5)));
-  await expect(summary(page)).toContainText("fronteira inferior");
+  await expect(summary(page)).toContainText("velocidade mínima");
   await page.screenshot({ path: "docs/validation/evidence/m03/final-boundary-1440.png" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "docs/validation/evidence/m03/final-boundary-390-full.png", fullPage: true });
@@ -391,7 +398,7 @@ test("M03: resumo, monotonia numérica e mínimo próprio de q", async ({ page }
   await gotoMath(page);
   await expect(summary(page).locator("> div")).toHaveCount(3);
   await expect(summary(page)).toContainText("CONSUMO MÍNIMO");
-  await expect(summary(page)).toContainText("ECONOMIA FRENTE À COMPARAÇÃO");
+  await expect(summary(page)).toContainText("ECONOMIA FRENTE À VELOCIDADE DE REFERÊNCIA");
   const expected = evaluateStudy({
     profileId: COMMERCIAL_PROFILES[0].id,
     source: COMMERCIAL_PROFILES[0].sources[0],

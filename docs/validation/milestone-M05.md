@@ -60,12 +60,12 @@
 | --- | --- | --- |
 | `npm run typecheck` | Verificação estrita TypeScript (`next typegen && tsc --noEmit`) | **PASS** |
 | `npm run build` | Build de produção Next.js 16.5.0 (Turbopack) | **PASS** |
-| `npm run test:math` | Cinemática, física, energia e otimização | **PASS** (25/25) |
+| `npm run test:math` | Cinemática, física, energia e otimização; regressão dos resumos especiais | **PASS** (26/26) |
 | `npm run test:axis` | Tokens, contraste WCAG 2.2 e temas Axis | **PASS** (5/5) |
 | `npm run test:catalog` | Catálogo canônico e contratos dos 4 GLBs | **PASS** (3/3) |
-| `npm run test:navigation` | Validação Salvador, parser ORS 0–10, segmentação, paradas, 6 combinações, `nonnegativeSavings`, transbordo agregado e contrato | **PASS** (12/12) |
+| `npm run test:navigation` | Validação Salvador, parser ORS 0–10, segmentação, paradas, 6 combinações, `nonnegativeSavings`, transbordo agregado, contrato e precisão da transferência ao laboratório | **PASS** (13/13) |
 | `npm run test:glb` | Validação Khronos glTF nos 4 GLBs | **PASS** (4/4, 0 erros/avisos) |
-| `npm run test:browser` | Suíte Playwright completa em produção: Design System, M01, M03, M04, integração veicular, M05 determinístico + regressões e M05 ORS ao vivo | **PASS** (36/36) |
+| `npm run test:browser` | Suíte Playwright completa em produção: Design System, M01, M03, M04, integração veicular, M05 determinístico, ORS ao vivo e regressões finais | **PASS** (47/47) |
 | `git diff --check` | Integridade de finais de linha e espaços | **PASS** |
 
 ---
@@ -76,3 +76,17 @@
 - **Comparação entre múltiplos cenários (M07):** `/comparison` apresenta o cenário identificado atual e consolida o escopo do M07, sem comparação multi-cenário completa nesta entrega.
 - **Simplificações físicas e de tráfego:** velocidade uniforme por trecho sem aceleração, frenagem regenerativa, start-stop, declividade topográfica ou calibração experimental em pista; tráfego e tempos semafóricos são determinísticos simulados; preços são referências cadastradas em `MARKET_PRICES`.
 - **Acessibilidade assistiva:** navegação por teclado e contraste WCAG foram verificados, permanecendo pendente o ensaio com leitor de tela real planejado para o M08.
+
+---
+
+## 6. Correções finais desta rodada de homologação
+
+- **Validação atômica da rota:** a resposta ORS é validada com o cenário mais recente (veículo, fonte, preço e trânsito) antes de substituir o planejamento. Mudanças de origem e destino continuam invalidando a requisição. Uma combinação incalculável apresenta mensagem específica e preserva a última rota válida. Regressões Playwright cobrem os quatro parâmetros alterados durante uma resposta atrasada e a rejeição de combinação incalculável.
+- **Consolidação de paradas:** a rota ao vivo apresenta `signalsStatus: loading` até a consulta Overpass terminar. A confirmação fica bloqueada nesse intervalo e durante nova busca ORS. Indisponibilidade e ausência de semáforos ativam paradas simuladas identificadas; resposta de rota substituída não atualiza a nova rota nem modifica o plano já confirmado. Regressões cobrem atraso, indisponibilidade, ausência de dados e substituição.
+- **Precisão e casos especiais:** a distância integral do trecho segue para `evaluateStudy` sem `toFixed(4)`; consumo e velocidades do laboratório coincidem exatamente com o trecho planejado. Os resumos distinguem `0%` real de percentual indisponível, a faixa inteira de mínimo consumo de uma velocidade única admissível e preservam a procedência/variações do estudo importado.
+- **Laboratório e linguagem:** condições à esquerda, enunciado compacto, três resultados e gráfico antecedem a resolução analítica completa. Foram mantidos os controles de ampliação e os refinamentos pontuais de vocabulário solicitados. O contrato dos dois eixos de distância e das posições de parada está em [m06-distance-contract.md](../architecture/m06-distance-contract.md); a execução M06 não foi iniciada.
+- **Pacote de auditoria:** `scripts/package-audit.ps1` usa uma lista explícita de fontes e evidências oficiais. O manifesto final verificado contém 472 arquivos, inclui `.env.example` e exclui `.env.local`; a configuração local permanece no projeto. Artefatos locais de build, testes, dependências e ZIPs anteriores não entram nesse manifesto. Nenhum novo ZIP foi publicado nesta rodada. A revisão automática bloqueou o comando de criação, inspeção e remoção de um ZIP temporário (`blocked by policy`), sem informar motivo mais específico; a inspeção do conteúdo foi limitada ao manifesto.
+
+**Evidência visual da rodada:** [1440×900](evidence/m05/final-light-1440-viewport.png), [1920×1080](evidence/m05/final-light-1920-viewport.png) e [mobile 390 px](evidence/m05/final-light-390-full.png). Na primeira tela desktop, a curva inteira aparece abaixo dos resultados: posição vertical do SVG de 562–887 px em 1440×900 e 552–1012 px em 1920×1080. No mobile não há overflow horizontal e o gráfico, a leitura do ponto e a resolução permanecem acessíveis pela rolagem normal.
+
+**Validação reexecutada após as correções:** `test:math` 26/26, `test:axis` 5/5, `test:catalog` 3/3, `test:navigation` 13/13, `test:glb` 4/4, `test:browser` 47/47, `typecheck` e `build` aprovados. `git diff --check` aprovado. M05 permanece **Em validação**, aguardando homologação final; M06 e M07 permanecem Pendentes.

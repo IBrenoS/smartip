@@ -15,6 +15,7 @@ import { buildRouteStopEvents } from "../lib/navigation/stops.ts";
 import { WAYTYPE_LABELS } from "../lib/navigation/ors.ts";
 import { evaluateTrip, nonnegativeSavings } from "../lib/navigation/trip-math.ts";
 import { MARKET_PRICES } from "../lib/scientific-market-data.ts";
+import { evaluateStudy } from "../lib/math-study.ts";
 import { VEHICLES } from "../lib/vehicle-catalog.ts";
 
 test("valida coordenadas em Salvador e rejeita pontos inválidos ou próximos demais", () => {
@@ -347,4 +348,33 @@ test("classificação viária ORS cobre códigos oficiais 0..10 sem tratá-los c
   for (let code = 0; code <= 10; code++) {
     assert.ok(WAYTYPE_LABELS[code], `Código ORS waytype ${code} deve estar mapeado`);
   }
+});
+
+test("trecho importado sem arredondar preserva consumo e velocidades do planejamento", () => {
+  const { directions } = loadContingencyScenario("unijorge-parque-da-cidade");
+  const segmented = segmentRoute(directions.routes[0]);
+  const evaluation = evaluateTrip({
+    segmented,
+    stops: buildRouteStopEvents(segmented, [], "moderate"),
+    profileId: "polo-highline-2025",
+    source: "gasoline-c",
+    price: MARKET_PRICES["gasoline-c"].value,
+    condition: "moderate",
+  });
+  const segment = evaluation.segments.find((item) => item.distanceKm !== Number(item.distanceKm.toFixed(4)));
+  assert.ok(segment, "a regressão precisa de um trecho cuja precisão exceda quatro casas");
+  const imported = evaluateStudy({
+    profileId: evaluation.profileId,
+    source: evaluation.source,
+    distanceKm: segment.distanceKm,
+    referenceKmh: segment.band.comparisonKmh,
+    minKmh: segment.band.minKmh,
+    maxKmh: segment.band.maxKmh,
+    price: evaluation.price,
+  });
+  assert.equal(imported.distanceKm, segment.distanceKm);
+  assert.equal(imported.reference.speedKmh, segment.comparison.speedKmh);
+  assert.equal(imported.reference.totalQuantity, segment.comparison.quantity);
+  assert.equal(imported.minimum.speedKmh, segment.optimum.speedKmh);
+  assert.equal(imported.minimum.totalQuantity, segment.optimum.quantity);
 });

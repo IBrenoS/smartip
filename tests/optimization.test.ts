@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateEnergy } from "../lib/energy.ts";
+import { optimalSpeedSummary, percentageSummary } from "../lib/math-summary.ts";
 import { evaluateMathematicalModel, evaluateOptimization, optimizeEnergy } from "../lib/optimization.ts";
 import { COMMERCIAL_PROFILES, MARKET_PRICES } from "../lib/scientific-market-data.ts";
 
@@ -147,4 +148,14 @@ test("rejeita domínio, referência e resultados não finitos", () => {
   assert.throws(() => optimizeEnergy({ ...input, price: -1 }), RangeError);
   assert.throws(() => optimizeEnergy({ ...input, price: 1e308 }), RangeError);
   assert.throws(() => optimizeEnergy({ ...input, interval: { minKmh: 30, maxKmh: 1e308 } }), RangeError);
+});
+
+test("resumos distinguem percentual indisponível, função constante e velocidade única", () => {
+  const format = (value: number, digits: number) => value.toFixed(digits);
+  assert.equal(percentageSummary(null, format), "Indisponível");
+  assert.equal(percentageSummary(0, format), "0.0%");
+  const constant = optimizeEnergy({ ...input, scenario: { ...input.scenario, totalDistanceM: 0 } });
+  assert.equal(optimalSpeedSummary(constant, format), "Toda a faixa admissível");
+  const single = optimizeEnergy({ ...input, scenario: { ...input.scenario, speedKmh: 72 }, interval: { minKmh: 72, maxKmh: 72 } });
+  assert.equal(optimalSpeedSummary(single, format), "72.00 km/h (única admissível)");
 });

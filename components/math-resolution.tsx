@@ -23,7 +23,7 @@ export function MathVariablesAndObjective({ result, model }: { result: Optimizat
       <section id="math-formulation">
         <h3>Variáveis, domínio e restrições</h3>
         <p>
-          Para {model}, com {MARKET_PRICES[result.source].label.toLowerCase()}, determine a velocidade constante <var>v</var> que minimiza o consumo total em {formatValue(d)} km, comparando com {formatValue(result.reference.speedKmh, 2)} km/h.
+          Para {model}, com {MARKET_PRICES[result.source].label.toLowerCase()}, determine a velocidade constante <var>v</var> que minimiza o consumo total em {formatValue(d)} km, usando {formatValue(result.reference.speedKmh, 2)} km/h como velocidade de referência.
         </p>
         <p>
           <var>v</var>: km/h; <var>d</var> = {formatValue(d)} km; <var>p</var> = R$ {money(result.price)} por {result.unit}. Domínio matemático: <var>v &gt; 0</var>. Restrição admissível: [{formatValue(result.interval.minKmh, 2)}, {formatValue(result.interval.maxKmh, 2)}] km/h.
@@ -115,7 +115,7 @@ export function MathDerivation({ result }: { result: OptimizationResult }) {
             </div>
             <p>
               {result.critical.admissibleSpeedKmh === null
-                ? "O ponto crítico minimiza Q no domínio matemático, mas está fora do intervalo admissível. A solução restrita vem de uma fronteira."
+                ? "O ponto crítico minimiza Q no domínio matemático, mas está fora do intervalo admissível. A solução restrita vem de um dos limites do intervalo."
                 : "O ponto crítico pertence ao intervalo admissível e é candidato ao mínimo absoluto."}
             </p>
           </>
@@ -185,7 +185,7 @@ export function MathExtremesProof({ result }: { result: OptimizationResult }) {
               : criticalPoint && criticalPoint.second.total > 0
                 ? result.critical.admissibleSpeedKmh === null
                   ? "Q″ positivo classifica o crítico como mínimo no domínio, fora da faixa admissível."
-                  : "Q″ positivo classifica o crítico como mínimo local. Os extremos absolutos exigem comparar as fronteiras."
+                  : "Q″ positivo classifica o crítico como mínimo local. Os extremos absolutos exigem comparar os limites do intervalo."
                 : "Compare os candidatos do intervalo para classificar os extremos."}
         </p>
         {critical !== null && criticalPoint === null && (
@@ -215,8 +215,8 @@ export function MathExtremesProof({ result }: { result: OptimizationResult }) {
                       ? result.endpoints.max
                       : evaluateMathematicalModel(result, candidate);
                 const types = [
-                  candidate === result.interval.minKmh && "Fronteira inferior",
-                  candidate === result.interval.maxKmh && "Fronteira superior",
+                  candidate === result.interval.minKmh && "Velocidade mínima",
+                  candidate === result.interval.maxKmh && "Velocidade máxima",
                   candidate === result.critical.admissibleSpeedKmh && "Ponto crítico",
                 ]
                   .filter(Boolean)
@@ -244,12 +244,12 @@ export function MathExtremesProof({ result }: { result: OptimizationResult }) {
           </table>
         </div>
         <p>
-          Comparação: mínimo {formatValue(result.minimum.totalQuantity, 8)} {result.unit}; máximo{" "}
+          Extremos de consumo: mínimo {formatValue(result.minimum.totalQuantity, 8)} {result.unit}; máximo{" "}
           {formatValue(result.maximum.totalQuantity, 8)} {result.unit}.{" "}
           {result.maximumSpeeds === "entire-interval"
             ? "Toda velocidade também maximiza Q."
             : result.maximumSpeeds.length > 1
-              ? "As fronteiras empatam no máximo matemático."
+              ? "As velocidades mínima e máxima empatam no máximo de consumo."
               : "O máximo absoluto está identificado na tabela."}
         </p>
       </section>
@@ -268,7 +268,7 @@ export function MathConclusionStep({ result }: { result: OptimizationResult }) {
           {constantQ
             ? "Todas as velocidades admissíveis minimizam Q; não há velocidade ótima isolada."
             : `A velocidade de menor consumo é ${formatValue(result.minimum.speedKmh, 2)} km/h, com ${formatValue(result.minimum.totalQuantity, 4)} ${result.unit}.`}{" "}
-          A comparação consome {formatValue(result.reference.totalQuantity, 4)} {result.unit}; economia estimada:{" "}
+          Na velocidade de referência, o consumo é {formatValue(result.reference.totalQuantity, 4)} {result.unit}; economia estimada:{" "}
           {formatValue(result.savings.absolute, 4)} {result.unit}.
         </p>
         <p>

@@ -36,6 +36,10 @@ O projeto usa Next.js com App Router; a Vercel hospeda a interface e os Route Ha
 
 O arquivo `.env.example` lista a variável local opcional. Não envie `.env.local` nem valores secretos ao GitHub.
 
+## Pacote de auditoria
+
+No PowerShell, execute `./scripts/package-audit.ps1 -ManifestOnly` para conferir os arquivos antes de distribuir. Para criar um ZIP com as fontes e evidências oficiais, execute `./scripts/package-audit.ps1 -OutputPath C:\caminho\smartrip-audit.zip`. O script inclui `.env.example` e exclui `.env.local`, credenciais por extensão, dependências, build e resultados temporários de testes. Ele não altera a configuração local.
+
 ## Contratos
 
 `lib/kinematics.ts`, `lib/physics.ts` e `lib/energy.ts` contêm motores puros. `lib/vehicle-catalog.ts` associa identidades, contratos e GLBs em `assets/vehicles/<id>/` e `public/vehicles/<id>.glb` aos perfis comerciais de `lib/scientific-market-data.ts`, sem duplicar coeficientes. `components/scenario-provider.tsx` mantém seleção de catálogo, estudo confirmado e simulação separados; `components/vehicle.tsx` representa a rotação de rodas pelo raio do contrato; `components/studio.tsx` compõe a simulação.

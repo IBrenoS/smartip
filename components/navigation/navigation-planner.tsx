@@ -269,16 +269,18 @@ export function NavigationPlanner() {
           body: JSON.stringify({ bbox }),
           signal: controller.signal,
         });
+        if (!response.ok) throw new Error("Consulta de semáforos indisponível.");
         const payload: unknown = await response.json();
         if (controller.signal.aborted || targetSeq !== routeRequestSeqRef.current) return;
-        if (payload && typeof payload === "object") {
-          const record = payload as { signals?: OsmTrafficSignal[]; note?: string };
-          updateTripResolvedSignals(
-            routeIdentityKey,
-            Array.isArray(record.signals) ? record.signals : [],
-            typeof record.note === "string" ? record.note : null,
-          );
-        }
+        if (!payload || typeof payload !== "object") throw new Error("Resposta de semáforos inválida.");
+        const record = payload as { available?: boolean; signals?: OsmTrafficSignal[]; note?: string };
+        updateTripResolvedSignals(
+          routeIdentityKey,
+          record.available === false ? [] : Array.isArray(record.signals) ? record.signals : [],
+          typeof record.note === "string" ? record.note :
+            record.available === false ? "Semáforos OSM indisponíveis; utilizando paradas simuladas." :
+              "Nenhum semáforo OSM informado; utilizando paradas simuladas.",
+        );
       } catch {
         if (!controller.signal.aborted && targetSeq === routeRequestSeqRef.current) {
           updateTripResolvedSignals(
@@ -333,7 +335,8 @@ export function NavigationPlanner() {
           destination: reqDestination,
           directions: parsed,
           osmSignals: [],
-          signalsNote: null,
+          signalsNote: "Carregando semáforos e consolidando paradas…",
+          signalsStatus: "loading",
           routeLatencyMs: Math.round(performance.now() - started),
           contingencyBanner: null,
         });
@@ -367,6 +370,7 @@ export function NavigationPlanner() {
           directions: loaded.directions,
           osmSignals: [],
           signalsNote: "Modo offline: semáforos simulados sem consulta externa ao Overpass.",
+          signalsStatus: "complete",
           routeLatencyMs: null,
           contingencyBanner: `Contingência offline ativa · trajeto real coletado em ${loaded.summary.fetchedDate} (${loaded.summary.attribution}).`,
         },
@@ -911,7 +915,7 @@ export function NavigationPlanner() {
     const studyInput = {
       profileId: activeVehicle.id,
       source: activeSource,
-      distanceKm: Number(seg.distanceKm.toFixed(4)),
+      distanceKm: seg.distanceKm,
       referenceKmh: seg.band.comparisonKmh,
       minKmh: seg.band.minKmh,
       maxKmh: seg.band.maxKmh,
@@ -957,6 +961,10 @@ export function NavigationPlanner() {
 
   function confirmTripPlanAction() {
     if (!currentAlt || !resolvedRoute) return;
+    if (resolvedRoute.signalsStatus !== "complete" || routeLoading) {
+      setPlanNotice("Aguarde a consolidação das condições da rota antes de confirmar o plano.");
+      return;
+    }
     if (hasPendingEndpointChange) {
       setPlanNotice(
         "Origem ou destino foram alterados. Consulte a nova rota antes de confirmar o plano da viagem.",
@@ -1139,7 +1147,7 @@ export function NavigationPlanner() {
             <div>
               <span>Economia · Custo</span>
               <strong>
-                {evalSummary.savings.percentQuantity === null ? "0%" : `${fmt(evalSummary.savings.percentQuantity)}%`} · R${" "}
+                {evalSummary.savings.percentQuantity === null ? "Indisponível" : `${fmt(evalSummary.savings.percentQuantity)}%`} · R${" "}
                 {fmt(evalSummary.optimum.totalCost)}
               </strong>
             </div>
@@ -1295,7 +1303,7 @@ export function NavigationPlanner() {
 
                 <div className="nav-planner__actions">
                   <AxisButton onClick={() => void queryLiveRoutes(draftOrigin, draftDestination)}>
-                    {routeLoading ? "Consultando rota…" : "Consultar rota no ORS"}
+                    {routeLoading ? "Buscando trajetos…" : "Buscar trajetos"}
                   </AxisButton>
                   <select
                     aria-label="Contingência offline"
@@ -1538,7 +1546,7 @@ export function NavigationPlanner() {
                       <dd>
                         {fmt(evalSummary.savings.absoluteQuantity)} {evalSummary.unit} (
                         {evalSummary.savings.percentQuantity === null
-                          ? "0%"
+                          ? "Indisponível"
                           : `${fmt(evalSummary.savings.percentQuantity)}%`}
                         ) · R$ {fmt(evalSummary.savings.absoluteCost)}
                       </dd>
@@ -1621,7 +1629,7 @@ export function NavigationPlanner() {
 
           {activeTab === "stops" && (
             <div className="nav-planner__section">
-              {resolvedRoute?.signalsNote && <p className="nav-planner__note">{resolvedRoute.signalsNote}</p>}
+              {resolvedRoute?.signalsNote && <p className="nav-planner__note" role="status">{resolvedRoute.signalsNote}</p>}
               {evalSummary ? (
                 <>
                   <h3>Eventos de parada ({evalSummary.stops.length})</h3>
@@ -1731,9 +1739,12 @@ export function NavigationPlanner() {
                     <p className="nav-planner__note">
                       Registra esta rota, velocidades por trecho, paradas, consumo e custo como viagem confirmada na sessão.
                     </p>
-                    <AxisButton disabled={hasPendingEndpointChange} onClick={confirmTripPlanAction}>
+                    <AxisButton disabled={hasPendingEndpointChange || routeLoading || resolvedRoute?.signalsStatus !== "complete"} onClick={confirmTripPlanAction}>
                       Confirmar plano da viagem
                     </AxisButton>
+                    {resolvedRoute?.signalsStatus === "loading" && (
+                      <p className="nav-planner__note" role="status">Carregando semáforos e consolidando paradas. A confirmação ficará disponível quando os resultados estiverem completos.</p>
+                    )}
                     {hasPendingEndpointChange && (
                       <p className="nav-planner__error" role="status">
                         Origem ou destino alterados. Consulte a nova rota antes de confirmar o plano da viagem.

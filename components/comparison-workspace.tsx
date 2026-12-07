@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AxisBadge, AxisSurface } from "@/components/axis";
 import { formatValue, money, time } from "@/components/math-graph";
+import { optimalSpeedSummary, percentageSummary } from "@/lib/math-summary";
 import { useSharedScenario } from "@/components/scenario-provider";
 import { TRAFFIC_PROFILES } from "@/lib/navigation/traffic";
 import { MARKET_PRICES } from "@/lib/scientific-market-data";
@@ -103,7 +104,7 @@ export function ComparisonWorkspace() {
                 <span className="axis-text-caption">Economia absoluta e %</span>
                 <strong className="axis-text-telemetry-sm">
                   {formatValue(tripReference.savingsAbs, 3)} {tripReference.unit} (
-                  {tripReference.savingsPct === null ? "0%" : `${formatValue(tripReference.savingsPct, 1)}%`})
+                  {percentageSummary(tripReference.savingsPct, formatValue)})
                 </strong>
               </div>
               <div>
@@ -139,7 +140,7 @@ export function ComparisonWorkspace() {
           <>
             <h2 className="axis-text-heading-2">{studyVehicle} · {MARKET_PRICES[mathStudy.input.source].label}</h2>
             <p className="axis-text-body-small">
-              Nenhuma viagem em Salvador foi consultada nesta sessão. Abaixo está a comparação explícita entre a velocidade de referência ({formatValue(studyResult.reference.speedKmh, 1)} km/h) e a solução otimizada ({formatValue(studyResult.minimum.speedKmh, 2)} km/h) do estudo atual.
+              Nenhuma viagem em Salvador foi consultada nesta sessão. Abaixo está a comparação explícita entre a velocidade de referência ({formatValue(studyResult.reference.speedKmh, 1)} km/h) e a solução de mínimo consumo ({optimalSpeedSummary(studyResult, formatValue)}) do estudo atual.
             </p>
             <div className="overview__metrics">
               <div>

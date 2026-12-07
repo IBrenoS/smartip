@@ -97,14 +97,14 @@ test("M05: experiência consolidada map-first, integridade de rota, persistênci
 
   // Pesquisa geocodificada determinística e inversão de origem/destino
   await page.getByPlaceholder("Ex.: Farol da Barra, Itaigara…").fill("Parque");
-  await page.getByRole("button", { name: "Buscar" }).click();
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page.locator(".nav-planner__search-results")).toContainText("Parque da Cidade");
   await page.getByRole("button", { name: "Aplicar" }).click();
   await page.getByRole("button", { name: "Inverter origem/destino" }).click();
   await page.getByRole("button", { name: "Inverter origem/destino" }).click();
 
   // Resposta obsoleta #1 descartada ao alterar destino durante consulta e disparar consulta #2
-  const consultBtn = page.getByRole("button", { name: /Consultar rota no ORS|Consultando rota/ });
+  const consultBtn = page.getByRole("button", { name: /Buscar trajetos|Buscando trajetos/ });
   await consultBtn.click();
   await page.waitForTimeout(80);
   await page.getByRole("combobox", { name: "Destino sugerido" }).selectOption("parque-da-cidade");

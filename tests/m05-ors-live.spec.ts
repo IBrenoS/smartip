@@ -20,7 +20,7 @@ test("M05 integração ao vivo: consulta real ORS e geocodificação em Salvador
     timeout: 45_000,
   });
 
-  await page.getByRole("button", { name: "Consultar rota no ORS" }).click();
+  await page.getByRole("button", { name: "Buscar trajetos" }).click();
   await expect(page.locator(".nav-planner__kpis")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator(".nav-planner__alternatives")).toContainText("Rota recomendada");
   await expect(page.locator(".nav-planner__alternatives")).toContainText("Menor distância");

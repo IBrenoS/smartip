@@ -53,6 +53,8 @@ export function interpretation(result: OptimizationResult, curve: Curve): string
     case "total":
       return result.distanceKm === 0
         ? "Com distância zero, Q(v) = 0 em toda a faixa; q(v) ainda pode variar. Toda velocidade admissível minimiza o consumo total."
+        : result.minimumSpeeds === "entire-interval"
+          ? "Q(v) é constante em toda a faixa admissível; todas essas velocidades minimizam o consumo total."
         : result.interval.minKmh === result.interval.maxKmh
           ? "Há uma única velocidade admissível: ela é mínimo e máximo restritos ao conjunto. Q não é constante em todo o domínio."
           : `Q representa o consumo da viagem. ${result.monotonic
@@ -72,14 +74,14 @@ export function interpretation(result: OptimizationResult, curve: Curve): string
     case "second":
       return result.distanceKm === 0
         ? "Q″(v) = 0 porque a distância é zero; isso não torna q constante."
-        : "Q″ positivo indica convexidade de Q e classifica um ponto estacionário interior como mínimo local; os extremos absolutos exigem comparar as fronteiras.";
+        : "Q″ positivo indica convexidade de Q e classifica um ponto estacionário interior como mínimo local; os extremos absolutos exigem comparar os limites do intervalo analisado.";
     case "duration":
       return result.distanceKm === 0
         ? "T(v) = 0 para qualquer velocidade admissível quando a distância é zero."
-        : "T(v) = d/v diminui quando a velocidade aumenta. O ótimo energético marcado não representa o menor tempo da viagem.";
+        : "T(v) = d/v diminui quando a velocidade aumenta. O mínimo de consumo marcado não representa o menor tempo da viagem.";
     case "cost":
       return result.price === 0
-        ? "Com preço zero, K(v) = 0 em toda a faixa; Q e sua velocidade ótima energética não mudam."
+        ? "Com preço zero, K(v) = 0 em toda a faixa; Q e sua velocidade de mínimo consumo não mudam."
         : result.chargeEfficiency === null
           ? "K(v) = pQ(v); com preço positivo, o custo acompanha o consumo total."
           : "K(v) = pQ(v)/ηrecarga: Q é energia retirada da bateria e o custo considera a energia necessária da rede.";
@@ -145,11 +147,11 @@ export function MathGraph({
   function addMarker(speed: number, label: string) {
     markerMap.set(speed, [...(markerMap.get(speed) ?? []), label]);
   }
-  addMarker(minKmh, "Fronteira inferior");
-  if (maxKmh !== minKmh) addMarker(maxKmh, "Fronteira superior");
-  addMarker(result.reference.speedKmh, "Comparação");
+  addMarker(minKmh, "Velocidade mínima");
+  if (maxKmh !== minKmh) addMarker(maxKmh, "Velocidade máxima");
+  addMarker(result.reference.speedKmh, "Velocidade de referência");
   const constantQ = result.distanceKm === 0 || (result.coefficients.b === 0 && result.coefficients.c === 0);
-  if (!constantQ && result.minimumSpeeds !== "entire-interval") addMarker(result.minimum.speedKmh, "Ótimo energético");
+  if (!constantQ && result.minimumSpeeds !== "entire-interval") addMarker(result.minimum.speedKmh, "Mínimo de consumo");
   if (!constantQ && result.maximumSpeeds !== "entire-interval") {
     result.maximumSpeeds.forEach((speed) => addMarker(speed, "Máximo de consumo"));
   }
@@ -261,7 +263,7 @@ export function MathGraph({
               const py = y(valueAt(point, curve));
               return (
                 <g key={speed} aria-label={`${labels.join(", ")}: ${formatValue(speed, 2)} km/h`}>
-                  {labels.some((label) => label.startsWith("Fronteira")) && (
+                  {labels.some((label) => label === "Velocidade mínima" || label === "Velocidade máxima") && (
                     <rect
                       x={px - 11}
                       y={py - 11}
@@ -276,7 +278,7 @@ export function MathGraph({
                   {labels.includes("Máximo de consumo") && (
                     <circle cx={px} cy={py} r="11" fill="none" stroke="var(--axis-error)" strokeWidth="2" />
                   )}
-                  {labels.includes("Ótimo energético") && (
+                  {labels.includes("Mínimo de consumo") && (
                     <circle cx={px} cy={py} r="7" fill="var(--axis-accent)" stroke="var(--axis-surface)" strokeWidth="1.5" />
                   )}
                   {labels.includes("Mínimo de q") && (
@@ -290,7 +292,7 @@ export function MathGraph({
                       strokeDasharray="3 2"
                     />
                   )}
-                  {labels.includes("Comparação") && (
+                  {labels.includes("Velocidade de referência") && (
                     <rect x={px - 3.5} y={py - 3.5} width="7" height="7" fill="var(--axis-warning)" />
                   )}
                 </g>
@@ -340,7 +342,7 @@ export function MathGraph({
           {formatValue(valueAt(inspected, curve), 6)} {curveUnit(result, curve)}
         </strong>
         <AxisButton variant="ghost" onClick={() => setProbe(null)} disabled={probe === null}>
-          Voltar à comparação
+          Voltar à velocidade de referência
         </AxisButton>
       </div>
       <p className="math-graph__legend">
@@ -356,7 +358,7 @@ export function MathGraph({
       </p>
       {curve !== "total" && (
         <p className="math-graph__context">
-          Os marcadores de ótimo e máximo referem-se a Q; podem coincidir ou não com os extremos da função exibida.
+          Os marcadores de mínimo e máximo de consumo referem-se a Q; podem coincidir ou não com os extremos da função exibida.
           {curve === "specific" && result.distanceKm === 0
             ? " O anel tracejado identifica o mínimo próprio de q quando há crítico admissível."
             : ""}
@@ -370,9 +372,9 @@ export function MathGraph({
               <span className="math-marker-tag" key={label}>
                 <i
                   className={`math-marker-key math-marker-key--${
-                    label === "Comparação"
+                    label === "Velocidade de referência"
                       ? "reference"
-                      : label === "Ótimo energético"
+                      : label === "Mínimo de consumo"
                         ? "optimum"
                         : label === "Máximo de consumo"
                           ? "maximum"
@@ -385,7 +387,7 @@ export function MathGraph({
                 {label}
               </span>
             ))}
-            {labels.includes("Ótimo energético") && (
+            {labels.includes("Mínimo de consumo") && (
               <>
                 {" "}
                 · {formatValue(result.minimum.totalQuantity, 4)} {result.unit} em Q

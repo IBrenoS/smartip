@@ -30,6 +30,9 @@ export type ConfirmedTripPlan = {
   price: number;
   priceUnit: "R$/L" | "R$/kWh";
   trafficCondition: TrafficCondition;
+  // As distâncias acumuladas e as posições dos eventos usam o eixo geodésico
+  // da polilinha. A distância matemática de cada trecho é reconciliada pelo fator.
+  // Ver docs/architecture/m06-distance-contract.md antes da execução temporal.
   geometry: {
     coordinates: Coordinate[];
     cumulativeMeters: number[];

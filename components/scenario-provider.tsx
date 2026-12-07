@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { validateCalculatedScenario } from "@/lib/physics";
 import type { PhysicsParameters } from "@/lib/physics";
 import { validateConfig } from "@/lib/kinematics";
@@ -59,6 +59,7 @@ export type ResolvedRouteBundle = {
   directions: OrsDirectionsResult;
   osmSignals: OsmTrafficSignal[];
   signalsNote: string | null;
+  signalsStatus: "loading" | "complete";
   routeLatencyMs: number | null;
   contingencyBanner: string | null;
 };
@@ -201,6 +202,14 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     resolvedRoute: null,
     selectedRouteIndex: 0,
   });
+  // A referência é atualizada no mesmo evento que muda o cenário. Respostas assíncronas
+  // consultam esta versão, inclusive antes do próximo render do React.
+  const tripPlannerRef = useRef(tripPlanner);
+  const commitTripPlanner = useCallback((update: (current: TripPlannerState) => TripPlannerState) => {
+    const next = update(tripPlannerRef.current);
+    tripPlannerRef.current = next;
+    setTripPlanner(next);
+  }, []);
   const [tripEvaluationError, setTripEvaluationError] = useState<string | null>(null);
 
   const tripVehicle: VehicleRecord = useMemo(
@@ -247,7 +256,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
 
   const setTripDraftEndpoints = useCallback(
     (next: { origin?: SelectedPoint; destination?: SelectedPoint }) => {
-      setTripPlanner((prev) => ({
+      commitTripPlanner((prev) => ({
         ...prev,
         draftOrigin: next.origin ?? prev.draftOrigin,
         draftDestination: next.destination ?? prev.draftDestination,
@@ -257,7 +266,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
   );
 
   const swapTripDraftEndpoints = useCallback(() => {
-    setTripPlanner((prev) => ({
+    commitTripPlanner((prev) => ({
       ...prev,
       draftOrigin: prev.draftDestination,
       draftDestination: prev.draftOrigin,
@@ -266,22 +275,28 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
 
   const setTripResolvedRoute = useCallback(
     (bundle: ResolvedRouteBundle, syncDraftEndpoints = false): { ok: boolean; error?: string } => {
+      const current = tripPlannerRef.current;
+      if (!syncDraftEndpoints &&
+        (!isSameSelectedPoint(current.draftOrigin, bundle.origin) ||
+          !isSameSelectedPoint(current.draftDestination, bundle.destination))) {
+        return { ok: false, error: "Origem ou destino mudaram durante a busca. Busque os trajetos novamente." };
+      }
       try {
         validateTripCandidate(
           bundle,
           bundle.osmSignals,
-          tripPlanner.vehicleId,
-          tripPlanner.energySource,
-          tripPrice,
-          tripPlanner.trafficCondition,
-          tripPlanner.customTraffic,
+          current.vehicleId,
+          current.energySource,
+          current.customPrices[current.energySource] ?? MARKET_PRICES[current.energySource].value,
+          current.trafficCondition,
+          current.customTraffic,
         );
       } catch (cause) {
-        const message = validationMessage(cause);
+        const message = `A nova rota não pode ser calculada com veículo, combustível, preço e trânsito atuais. ${validationMessage(cause)} O último planejamento válido foi mantido.`;
         setTripEvaluationError(message);
         return { ok: false, error: message };
       }
-      setTripPlanner((prev) => ({
+      commitTripPlanner((prev) => ({
         ...prev,
         draftOrigin: syncDraftEndpoints ? bundle.origin : prev.draftOrigin,
         draftDestination: syncDraftEndpoints ? bundle.destination : prev.draftDestination,
@@ -291,18 +306,12 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       setTripEvaluationError(null);
       return { ok: true };
     },
-    [
-      tripPlanner.vehicleId,
-      tripPlanner.energySource,
-      tripPrice,
-      tripPlanner.trafficCondition,
-      tripPlanner.customTraffic,
-    ],
+    [commitTripPlanner],
   );
 
   const updateTripResolvedSignals = useCallback(
     (routeIdentityKey: string, signals: OsmTrafficSignal[], note: string | null) => {
-      setTripPlanner((prev) => {
+      commitTripPlanner((prev) => {
         if (!prev.resolvedRoute || prev.resolvedRoute.routeIdentityKey !== routeIdentityKey) {
           return prev;
         }
@@ -316,24 +325,37 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
             prev.trafficCondition,
             prev.customTraffic,
           );
-        } catch {
-          return prev;
+        } catch (cause) {
+          try {
+            validateTripCandidate(
+              prev.resolvedRoute, [], prev.vehicleId, prev.energySource,
+              prev.customPrices[prev.energySource] ?? MARKET_PRICES[prev.energySource].value,
+              prev.trafficCondition, prev.customTraffic,
+            );
+          } catch {
+            setTripEvaluationError(`As condições de parada não podem ser calculadas. ${validationMessage(cause)}`);
+            return prev;
+          }
+          signals = [];
+          note = "Semáforos não calculáveis; utilizando paradas simuladas.";
         }
+        setTripEvaluationError(null);
         return {
           ...prev,
           resolvedRoute: {
             ...prev.resolvedRoute,
             osmSignals: signals,
             signalsNote: note,
+            signalsStatus: "complete",
           },
         };
       });
     },
-    [],
+    [commitTripPlanner],
   );
 
   const setTripSelectedRouteIndex = useCallback((index: number) => {
-    setTripPlanner((prev) => ({
+    commitTripPlanner((prev) => ({
       ...prev,
       selectedRouteIndex: Math.max(0, index),
     }));
@@ -362,7 +384,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
         setTripEvaluationError(message);
         return { ok: false, error: message };
       }
-      setTripPlanner((prev) => ({
+      commitTripPlanner((prev) => ({
         ...prev,
         vehicleId: target.id,
         energySource: nextSource,
@@ -406,7 +428,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
         setTripEvaluationError(message);
         return { ok: false, error: message };
       }
-      setTripPlanner((prev) => ({ ...prev, energySource: nextSource }));
+      commitTripPlanner((prev) => ({ ...prev, energySource: nextSource }));
       setTripEvaluationError(null);
       return { ok: true };
     },
@@ -436,7 +458,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
         setTripEvaluationError(message);
         return { ok: false, error: message };
       }
-      setTripPlanner((prev) => ({
+      commitTripPlanner((prev) => ({
         ...prev,
         customPrices: { ...prev.customPrices, [prev.energySource]: nextPrice },
       }));
@@ -469,7 +491,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
         setTripEvaluationError(message);
         return { ok: false, error: message };
       }
-      setTripPlanner((prev) => ({ ...prev, trafficCondition: condition }));
+      commitTripPlanner((prev) => ({ ...prev, trafficCondition: condition }));
       setTripEvaluationError(null);
       return { ok: true };
     },
@@ -504,7 +526,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
         setTripEvaluationError(message);
         return { ok: false, error: message };
       }
-      setTripPlanner((prev) => ({ ...prev, customTraffic: normalized }));
+      commitTripPlanner((prev) => ({ ...prev, customTraffic: normalized }));
       setTripEvaluationError(null);
       return { ok: true };
     },

@@ -6,6 +6,7 @@ import { AxisBadge, AxisSurface } from "@/components/axis";
 import { formatValue } from "@/components/math-graph";
 import { useSharedScenario } from "@/components/scenario-provider";
 import { evaluateOptimization } from "@/lib/optimization";
+import { optimalSpeedSummary, percentageSummary } from "@/lib/math-summary";
 import { MARKET_PRICES } from "@/lib/scientific-market-data";
 import { TRAFFIC_PROFILES } from "@/lib/navigation/traffic";
 import { getVehicleById } from "@/lib/vehicle-catalog";
@@ -38,6 +39,7 @@ export function Overview() {
         optimumQty: confirmedTripPlan.optimum.totalQuantity,
         unit: confirmedTripPlan.unit,
         savingsPct: confirmedTripPlan.savings.percentQuantity,
+        savingsAbs: confirmedTripPlan.savings.absoluteQuantity,
         optimumCost: confirmedTripPlan.optimum.totalCost,
       };
     }
@@ -58,6 +60,7 @@ export function Overview() {
         optimumQty: ev.optimum.totalQuantity,
         unit: ev.unit,
         savingsPct: ev.savings.percentQuantity,
+        savingsAbs: ev.savings.absoluteQuantity,
         optimumCost: ev.optimum.totalCost,
       };
     }
@@ -113,14 +116,14 @@ export function Overview() {
               Planejar uma viagem
             </Link>
             <Link href="/mathematics" className="axis-button axis-button--secondary axis-button--medium">
-              Compreender a matemática
+              Entender os cálculos
             </Link>
           </div>
         </div>
 
         <div className="overview__hero-visual">
           <div className="overview__curve-header">
-            <span className="axis-text-caption overview__eyebrow">RESULTADO PRINCIPAL DO ESTUDO ATUAL</span>
+            <span className="axis-text-caption overview__eyebrow">RESULTADO DA OTIMIZAÇÃO</span>
             <strong className="axis-text-label">
               {studyVehicle?.title ?? studyResult.profileId} · {formatValue(studyResult.distanceKm)} km · {MARKET_PRICES[mathStudy.input.source].label}
             </strong>
@@ -142,16 +145,18 @@ export function Overview() {
                 strokeLinejoin="round"
               />
               <circle cx={curveVisual.refX} cy={curveVisual.refY} r="4.5" fill="var(--axis-warning)" />
-              <circle
-                cx={curveVisual.optX}
-                cy={curveVisual.optY}
-                r="6"
-                fill="var(--axis-accent)"
-                stroke="var(--axis-surface)"
-                strokeWidth="2"
-              />
+              {studyResult.minimumSpeeds !== "entire-interval" && (
+                <circle
+                  cx={curveVisual.optX}
+                  cy={curveVisual.optY}
+                  r="6"
+                  fill="var(--axis-accent)"
+                  stroke="var(--axis-surface)"
+                  strokeWidth="2"
+                />
+              )}
               <text x={curveVisual.optX} y="172" textAnchor="middle" fill="var(--axis-accent)" fontSize="11" fontWeight="600">
-                Ótimo: {formatValue(studyResult.minimum.speedKmh, 1)} km/h
+                {studyResult.minimumSpeeds === "entire-interval" ? "Mínimo em toda a faixa" : `Ótimo: ${formatValue(studyResult.minimum.speedKmh, 1)} km/h`}
               </text>
               <text x="342" y="24" textAnchor="end" fill="var(--axis-text-secondary)" fontSize="11">
                 Q(v) em {studyResult.unit}
@@ -160,8 +165,8 @@ export function Overview() {
           )}
           <div className="overview__curve-metrics">
             <div>
-              <span>Velocidade ótima</span>
-              <strong>{formatValue(studyResult.minimum.speedKmh, 2)} km/h</strong>
+              <span>{studyResult.minimumSpeeds === "entire-interval" ? "Velocidades de mínimo consumo" : "Velocidade de mínimo consumo"}</span>
+              <strong>{optimalSpeedSummary(studyResult, formatValue)}</strong>
             </div>
             <div>
               <span>Consumo mínimo</span>
@@ -172,7 +177,7 @@ export function Overview() {
             <div>
               <span>Economia vs {formatValue(studyResult.reference.speedKmh, 0)} km/h</span>
               <strong>
-                {studyResult.savings.percent === null ? "0%" : `${formatValue(studyResult.savings.percent, 1)}%`}
+                {percentageSummary(studyResult.savings.percent, formatValue)}
               </strong>
             </div>
           </div>
@@ -182,7 +187,7 @@ export function Overview() {
       <section aria-labelledby="scenarios-heading" className="overview__scenarios-section">
         <div className="overview__section-heading">
           <h2 id="scenarios-heading" className="axis-text-heading-2">
-            Cenários ativos na sessão
+            Seus estudos e viagens
           </h2>
           <span className="axis-text-caption">
             Cada cartão apresenta exclusivamente os dados do cenário identificado
@@ -218,7 +223,7 @@ export function Overview() {
                   <div>
                     <span className="axis-text-caption">Economia · Custo</span>
                     <strong className="axis-text-telemetry-sm">
-                      {activeTripSummary.savingsPct === null ? "0%" : `${formatValue(activeTripSummary.savingsPct, 1)}%`} · R${" "}
+                      {formatValue(activeTripSummary.savingsAbs, 2)} {activeTripSummary.unit} ({percentageSummary(activeTripSummary.savingsPct, formatValue)}) · R${" "}
                       {formatValue(activeTripSummary.optimumCost, 2)}
                     </strong>
                   </div>
@@ -284,8 +289,8 @@ export function Overview() {
                 <strong className="axis-text-telemetry-sm">{formatValue(mathStudy.input.distanceKm, 2)} km</strong>
               </div>
               <div>
-                <span className="axis-text-caption">Velocidade ótima</span>
-                <strong className="axis-text-telemetry-sm">{formatValue(studyResult.minimum.speedKmh, 2)} km/h</strong>
+                <span className="axis-text-caption">Velocidade de mínimo consumo</span>
+                <strong className="axis-text-telemetry-sm">{optimalSpeedSummary(studyResult, formatValue)}</strong>
               </div>
               <div>
                 <span className="axis-text-caption">Consumo (original → ótimo)</span>
