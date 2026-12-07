@@ -137,3 +137,11 @@ export function validateRouteEndpoints(origin: unknown, destination: unknown): {
 export function formatCoordinateLabel([lon, lat]: Coordinate): string {
   return `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 }
+
+export function isSameSelectedPoint(a: SelectedPoint, b: SelectedPoint): boolean {
+  return (
+    Math.abs(a.coordinates[0] - b.coordinates[0]) <= 1e-6 &&
+    Math.abs(a.coordinates[1] - b.coordinates[1]) <= 1e-6 &&
+    a.label === b.label
+  );
+}

@@ -15,8 +15,8 @@ test("M05 integração ao vivo: consulta real ORS e geocodificação em Salvador
   page.on("pageerror", (err) => errors.push(err.message));
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/simulation?mode=planner");
-  await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText("Mapa vetorial de Salvador ativo", {
+  await page.goto("/simulation");
+  await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText("Mapa vetorial 3D de Salvador ativo", {
     timeout: 45_000,
   });
 

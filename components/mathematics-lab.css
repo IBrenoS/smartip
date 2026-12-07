@@ -1,31 +1,663 @@
-.math-lab{max-width:1420px;margin:0 auto;color:var(--axis-text-primary)}
-.math-lab h1,.math-lab h2,.math-lab h3,.math-lab p{margin:0}
-.math-lab__header{padding:8px 0 20px;max-width:1120px}
-.math-lab__eyebrow,.math-lab__section-heading>span{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--axis-accent)}
-.math-lab__header h1{font-size:clamp(29px,2.6vw,40px);line-height:1.1;letter-spacing:-.035em;margin:7px 0}
-.math-lab__header>p:last-child{color:var(--axis-text-secondary);line-height:1.45;font-size:14px}
-.math-lab__workspace{display:grid;grid-template-columns:minmax(285px,310px) minmax(0,1fr);grid-template-areas:"config solution" "config graph" "config comparison";gap:18px 24px;align-items:start}
-.math-lab__section{border-top:1px solid var(--axis-divider);padding:16px 0 24px;min-width:0}
-.math-lab__config{grid-area:config;position:sticky;top:12px;max-height:calc(100vh - 20px);overflow-y:auto;scrollbar-width:thin;padding-right:6px}
-.math-lab__solution{grid-area:solution}.math-lab__graph-section{grid-area:graph}.math-lab__comparison{grid-area:comparison}.math-lab__section-heading{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}.math-lab__section-heading>span{white-space:nowrap}.math-lab__section-heading h2{font-size:20px;letter-spacing:-.025em}
-.math-lab__fine{font-size:12px;line-height:1.5;color:var(--axis-text-secondary)}.math-lab__fields{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;margin-top:13px}.math-lab__fields .axis-field{min-width:0}.math-lab__fields .axis-field:nth-child(-n+2){grid-column:span 2}.math-lab__fields .axis-field__hint{font-size:11px;line-height:1.35}
-.math-lab__price{margin-top:13px;font-size:13px}.math-lab__price summary{cursor:pointer;color:var(--axis-accent);font-weight:650}.math-lab__price .axis-field{margin:11px 0}.math-lab__price .math-lab__fine{margin:9px 0}.math-lab__error,.math-lab__notice{font-size:12px;line-height:1.45;margin-top:10px!important}.math-lab__error{color:var(--axis-error)}.math-lab__notice{color:var(--axis-text-secondary)}
-.math-lab__presets,.math-lab__transfer{margin-top:14px;border-top:1px solid var(--axis-divider);padding-top:12px;display:grid;gap:9px}.math-lab__presets>strong,.math-lab__transfer>strong{font-size:12px}.math-lab__presets>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}.math-lab__presets button{white-space:normal;line-height:1.3;min-height:42px}.math-lab__presets small{font-size:11px;line-height:1.45;color:var(--axis-text-secondary)}.math-lab__transfer button{width:100%}
-.math-lab__solution-main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:17px 20px;background:var(--axis-surface);border-radius:var(--axis-radius-lg)}.math-lab__solution-main>div{display:grid;gap:5px;align-content:start}.math-lab__solution-main span{font-size:10px;color:var(--axis-text-secondary);font-weight:700;letter-spacing:.08em}.math-lab__solution-main strong{font-size:clamp(22px,2.7vw,34px);font-weight:650;line-height:1.1;color:var(--axis-accent);font-variant-numeric:tabular-nums}.math-lab__solution-main p{font-size:12px;line-height:1.35;color:var(--axis-text-secondary)}
-.math-lab__result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:13px}.math-lab__result-grid>div{display:grid;align-content:start;gap:4px;min-width:0}.math-lab__result-grid span,.math-lab__result-grid small{font-size:11px;line-height:1.35;color:var(--axis-text-secondary)}.math-lab__result-grid strong{font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.math-lab__conclusion{font-size:13px;line-height:1.45;margin-top:12px!important}.math-lab__solution>.math-lab__fine{margin-top:8px}.math-lab__transfer-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.math-lab__chart-panel{background:var(--axis-surface);border-radius:var(--axis-radius-lg);padding:14px 18px}.math-lab__chart-top strong{font-size:17px}.math-lab__chart-top p{font-size:11px;line-height:1.35;color:var(--axis-text-secondary);margin-top:3px}.math-lab__curve-groups,.math-lab__curve-options{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.math-lab__curve-groups button,.math-lab__curve-options button{border:1px solid var(--axis-divider);border-radius:var(--axis-radius-md);background:transparent;color:var(--axis-text-primary);padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}.math-lab__curve-groups button[aria-pressed=true],.math-lab__curve-options button[aria-pressed=true]{border-color:var(--axis-accent);color:var(--axis-accent);background:color-mix(in srgb,var(--axis-accent) 10%,transparent)}.math-lab__curve-groups button:focus-visible,.math-lab__curve-options button:focus-visible{outline:2px solid var(--axis-accent);outline-offset:2px}
-.math-graph__plot{width:100%;margin:6px 0}.math-graph__plot svg{display:block;width:100%;height:auto;max-height:285px}.math-graph__readout{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}.math-graph__readout input{flex:1;min-width:120px;accent-color:var(--axis-accent)}.math-graph__readout>strong{font-variant-numeric:tabular-nums}.math-graph__legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:11px;color:var(--axis-text-secondary);margin-top:9px!important}.math-graph__markers{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding-left:17px;font-size:11px;line-height:1.4;color:var(--axis-text-secondary)}.math-graph__markers strong{color:var(--axis-text-primary)}.math-lab__behavior{margin-top:10px!important;font-size:12px;line-height:1.45;color:var(--axis-text-secondary)}
-.math-lab__resolution{margin-top:14px}.math-steps{max-width:1100px}.math-steps nav{display:flex;flex-wrap:wrap;gap:5px 15px;margin-bottom:12px}.math-steps nav a{color:var(--axis-accent);font-size:12px;padding:3px 0}.math-steps section{border-top:1px solid var(--axis-divider);padding:18px 0;scroll-margin-top:15px}.math-steps h3{font-size:18px;margin-bottom:10px}.math-steps p{font-size:14px;line-height:1.6;margin:8px 0!important}.math-equations{display:grid;gap:4px;margin:13px 0 15px;padding:14px 18px;background:var(--axis-surface);border-radius:var(--axis-radius-md)}.math-equation{font-size:clamp(16px,1.55vw,21px);line-height:1.65;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.math-fraction{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.1;white-space:nowrap}.math-fraction>span:first-child{border-bottom:1px solid currentColor;padding:0 4px 2px}.math-fraction>span:last-child{padding-top:2px}.math-table-wrap{max-width:100%;overflow-x:auto}.math-steps table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4}.math-steps th,.math-steps td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--axis-divider)}.math-steps th{color:var(--axis-text-secondary);font-weight:650}.math-lab__details{font-size:12px;color:var(--axis-text-secondary);margin-top:14px}.math-lab__details summary{cursor:pointer;color:var(--axis-accent)}
-@media(max-width:1100px){.math-lab__workspace{grid-template-columns:minmax(250px,285px) minmax(0,1fr);gap:14px}.math-lab__result-grid{grid-template-columns:1fr 1fr}.math-lab__section-heading{display:block}.math-lab__section-heading h2{margin-top:4px}}
-@media(max-width:780px){.math-lab__workspace{display:flex;flex-direction:column}.math-lab__workspace>.math-lab__section{width:100%}.math-lab__solution{order:0}.math-lab__config{order:1;position:static;max-height:none;overflow:visible;padding-right:0}.math-lab__graph-section{order:2}.math-lab__comparison{order:3}.math-lab__section-heading{display:flex}.math-lab__fields{grid-template-columns:repeat(4,minmax(0,1fr))}.math-lab__fields .axis-field:nth-child(-n+2){grid-column:span 2}}
-@media(max-width:520px){.math-lab__header{padding-top:0}.math-lab__section{padding:15px 0 20px}.math-lab__section-heading{display:block}.math-lab__solution-main{padding:15px;gap:12px}.math-lab__solution-main strong{font-size:22px}.math-lab__result-grid{grid-template-columns:1fr 1fr}.math-lab__result-grid>div:last-child{grid-column:span 2}.math-lab__fields{grid-template-columns:1fr 1fr}.math-lab__fields .axis-field:nth-child(-n+2){grid-column:span 2}.math-lab__chart-panel{padding:12px 8px}.math-graph__readout input{width:100%;flex:auto}.math-graph__readout label{width:100%}.math-graph__plot svg{max-height:none}.math-equations{padding:11px 12px}.math-equation{font-size:17px}.math-steps section{padding:15px 0}.math-steps table{min-width:620px}}
-.math-lab__solution-main{grid-template-columns:repeat(3,minmax(0,1fr))}.math-lab__solution-main>div{min-width:0}.math-lab__solution-main strong{font-size:clamp(20px,2.15vw,30px);overflow-wrap:anywhere}
-.math-graph__context{font-size:11px;line-height:1.4;color:var(--axis-text-secondary);margin-top:6px!important}.math-marker-tag,.math-graph__legend>span{display:inline-flex;align-items:center;gap:5px}.math-marker-key{display:inline-block;width:11px;height:11px;flex:none}.math-marker-key--curve{height:2px;background:var(--axis-accent)}.math-marker-key--probe{border:2px solid var(--axis-text-primary);border-radius:50%;background:var(--axis-surface)}.math-marker-key--reference{width:8px;height:8px;background:var(--axis-warning)}.math-marker-key--optimum{border-radius:50%;background:var(--axis-accent)}.math-marker-key--maximum{border:2px solid var(--axis-error);border-radius:50%}.math-marker-key--specific{border:2px dashed var(--axis-accent);border-radius:50%}.math-marker-key--boundary{border:2px solid var(--axis-information);transform:rotate(45deg);width:9px;height:9px;margin:0 2px}
-@media(max-width:1100px){.math-lab__solution-main{grid-template-columns:repeat(2,minmax(0,1fr))}.math-lab__solution-main>div:first-child{grid-column:span 2}}
-@media(max-width:780px){.math-lab__solution,.math-lab__config,.math-lab__graph-section,.math-lab__comparison{order:initial}}
-@media(max-width:520px){.math-steps table{min-width:0}.math-steps thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.math-steps tbody{display:block}.math-steps tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:8px 10px;margin-bottom:10px;border:1px solid var(--axis-divider);border-radius:var(--axis-radius-md)}.math-steps td{display:block;min-width:0;padding:6px 0;border:0;overflow-wrap:anywhere}.math-steps td:nth-child(2),.math-steps td:nth-child(4){grid-column:span 2}.math-steps td::before{content:attr(data-label);display:block;margin-bottom:3px;font-size:11px;font-weight:650;color:var(--axis-text-secondary)}}
-.math-graph__markers{list-style:none;padding-left:0;gap:7px 18px}.math-graph__markers li{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
-.math-lab__route-origin{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:18px}
-.math-lab__route-origin-card{border:1px solid var(--axis-divider);border-radius:var(--axis-radius-md);background:var(--axis-surface);padding:12px 16px;display:grid;gap:6px}
-.math-lab__route-origin-card strong{font-size:14px}
-.math-lab__route-origin-card p{font-size:12px;line-height:1.45;color:var(--axis-text-secondary)}
+.math-lab {
+  max-width: 1680px;
+  margin: 0 auto;
+  color: var(--axis-text-primary);
+}
+.math-lab h1,
+.math-lab h2,
+.math-lab h3,
+.math-lab p {
+  margin: 0;
+}
+.math-lab__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 24px;
+  padding: 6px 0 18px;
+}
+.math-lab__header-copy {
+  max-width: 72ch;
+}
+.math-lab__classroom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.math-lab__eyebrow,
+.math-lab__section-heading span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--axis-accent);
+}
+.math-lab__header h1 {
+  font-size: clamp(28px, 2.5vw, 38px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 6px 0;
+}
+.math-lab__header-copy > p:last-child {
+  color: var(--axis-text-secondary);
+  line-height: 1.5;
+  font-size: 14px;
+}
+.math-lab__route-origin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.math-lab__route-origin-card {
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-md);
+  background: var(--axis-surface);
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.math-lab__route-origin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.math-lab__route-origin-card strong {
+  font-size: 14px;
+}
+.math-lab__route-origin-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--axis-text-secondary);
+  max-width: 74ch;
+}
+.math-lab__route-origin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+.math-lab__workspace {
+  display: grid;
+  grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.math-lab__blackboard {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.math-lab__section {
+  border-top: 1px solid var(--axis-divider);
+  padding: 18px 0 22px;
+  min-width: 0;
+}
+.math-lab__config {
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 16px;
+  background: var(--axis-surface);
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-lg);
+}
+.math-lab__section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.math-lab__section-heading--with-action {
+  justify-content: space-between;
+  align-items: center;
+}
+.math-lab__section-heading--with-action > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.math-lab__section-heading span {
+  white-space: nowrap;
+}
+.math-lab__section-heading h2 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.math-lab__fine {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--axis-text-secondary);
+}
+.math-lab__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 10px;
+  margin-top: 12px;
+}
+.math-lab__fields .axis-field {
+  min-width: 0;
+}
+.math-lab__fields .axis-field:nth-child(-n + 2) {
+  grid-column: span 2;
+}
+.math-lab__fields .axis-field__hint {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.math-lab__price {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.math-lab__price summary {
+  cursor: pointer;
+  color: var(--axis-accent);
+  font-weight: 600;
+}
+.math-lab__price .axis-field {
+  margin: 10px 0;
+}
+.math-lab__price .math-lab__fine {
+  margin: 8px 0;
+}
+.math-lab__error,
+.math-lab__notice,
+.math-lab__context-note {
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 10px !important;
+}
+.math-lab__error {
+  color: var(--axis-error);
+}
+.math-lab__notice {
+  color: var(--axis-text-secondary);
+}
+.math-lab__context-note {
+  padding: 9px 11px;
+  border-radius: var(--axis-radius-sm);
+  background: var(--axis-surface-elevated);
+  border-left: 3px solid var(--axis-accent);
+  color: var(--axis-text-primary);
+}
+.math-lab__transfer {
+  margin-top: 14px;
+  border-top: 1px solid var(--axis-divider);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.math-lab__transfer button {
+  width: 100%;
+}
+.math-lab__statement-text {
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 74ch;
+  margin-bottom: 14px !important;
+}
+.math-lab__solution-main {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  padding: 18px 20px;
+  background: var(--axis-surface);
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-lg);
+}
+.math-lab__solution-main > div {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+}
+.math-lab__solution-main span {
+  font-size: 10px;
+  color: var(--axis-text-secondary);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.math-lab__solution-main strong {
+  font-size: clamp(20px, 2.2vw, 32px);
+  font-weight: 650;
+  line-height: 1.1;
+  color: var(--axis-accent);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.math-lab__solution-main p {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--axis-text-secondary);
+}
+.math-lab__chart-panel {
+  background: var(--axis-surface);
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-lg);
+  padding: 18px 20px;
+}
+.math-lab__chart-top strong {
+  font-size: 17px;
+}
+.math-lab__chart-top p {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--axis-text-secondary);
+  margin-top: 3px;
+}
+.math-lab__curve-groups,
+.math-lab__curve-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.math-lab__curve-groups button,
+.math-lab__curve-options button {
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-md);
+  background: transparent;
+  color: var(--axis-text-primary);
+  padding: 6px 11px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.math-lab__curve-groups button[aria-pressed="true"],
+.math-lab__curve-options button[aria-pressed="true"] {
+  border-color: var(--axis-accent);
+  color: var(--axis-accent);
+  background: color-mix(in srgb, var(--axis-accent) 10%, transparent);
+}
+.math-lab__curve-groups button:focus-visible,
+.math-lab__curve-options button:focus-visible {
+  outline: 2px solid var(--axis-accent);
+  outline-offset: 2px;
+}
+.math-graph__plot {
+  width: 100%;
+  margin: 10px 0;
+}
+.math-graph__plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.math-graph--enlarged .math-graph__plot svg {
+  max-height: min(54vh, 500px);
+}
+.math-graph__readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.math-graph__readout input {
+  flex: 1;
+  min-width: 140px;
+  accent-color: var(--axis-accent);
+}
+.math-graph__readout > strong {
+  font-variant-numeric: tabular-nums;
+}
+.math-graph__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12px;
+  color: var(--axis-text-secondary);
+  margin-top: 10px !important;
+}
+.math-graph__context {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--axis-text-secondary);
+  margin-top: 6px !important;
+}
+.math-marker-tag,
+.math-graph__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.math-marker-key {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+.math-marker-key--curve {
+  height: 2px;
+  background: var(--axis-accent);
+}
+.math-marker-key--probe {
+  border: 2px solid var(--axis-text-primary);
+  border-radius: 50%;
+  background: var(--axis-surface);
+}
+.math-marker-key--reference {
+  width: 8px;
+  height: 8px;
+  background: var(--axis-warning);
+}
+.math-marker-key--optimum {
+  border-radius: 50%;
+  background: var(--axis-accent);
+}
+.math-marker-key--maximum {
+  border: 2px solid var(--axis-error);
+  border-radius: 50%;
+}
+.math-marker-key--specific {
+  border: 2px dashed var(--axis-accent);
+  border-radius: 50%;
+}
+.math-marker-key--boundary {
+  border: 2px solid var(--axis-information);
+  transform: rotate(45deg);
+  width: 9px;
+  height: 9px;
+  margin: 0 2px;
+}
+.math-graph__markers {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  margin: 8px 0 0;
+  padding-left: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--axis-text-secondary);
+}
+.math-graph__markers li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.math-graph__markers strong {
+  color: var(--axis-text-primary);
+}
+.math-lab__behavior {
+  margin-top: 12px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--axis-text-secondary);
+  max-width: 74ch;
+}
+.math-steps {
+  display: grid;
+  gap: 18px;
+}
+.math-steps section {
+  padding-top: 4px;
+}
+.math-steps h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.math-steps p {
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 74ch;
+  margin: 8px 0 !important;
+}
+.math-equations {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 14px;
+  padding: 14px 18px;
+  background: var(--axis-surface);
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-md);
+}
+.math-equation {
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.math-fraction {
+  display: inline-flex;
+  vertical-align: middle;
+  flex-direction: column;
+  text-align: center;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.math-fraction > span:first-child {
+  border-bottom: 1px solid currentColor;
+  padding: 0 4px 2px;
+}
+.math-fraction > span:last-child {
+  padding-top: 2px;
+}
+.math-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.math-steps table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.math-steps th,
+.math-steps td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--axis-divider);
+}
+.math-steps th {
+  color: var(--axis-text-secondary);
+  font-weight: 650;
+}
+.math-lab__result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--axis-surface);
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-md);
+}
+.math-lab__result-grid > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.math-lab__result-grid span,
+.math-lab__result-grid small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--axis-text-secondary);
+}
+.math-lab__result-grid strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.math-lab__about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.math-lab__about-grid article {
+  background: var(--axis-surface);
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-md);
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.math-lab__about-grid h3 {
+  font-size: 15px;
+}
+.math-lab__about-grid p,
+.math-lab__about-grid li {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--axis-text-secondary);
+  max-width: 68ch;
+}
+.math-lab__about-grid ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+/* Modo de ampliação em sala de aula */
+.math-lab--enlarged-graph .math-lab__workspace,
+.math-lab--enlarged-resolution .math-lab__workspace {
+  grid-template-columns: 1fr;
+}
+.math-lab--enlarged-graph .math-lab__config,
+.math-lab--enlarged-resolution .math-lab__config {
+  display: none;
+}
+.math-lab--enlarged-graph .math-lab__statement,
+.math-lab--enlarged-graph .math-lab__variables,
+.math-lab--enlarged-graph .math-lab__development,
+.math-lab--enlarged-graph .math-lab__extremes-section,
+.math-lab--enlarged-graph .math-lab__comparison,
+.math-lab--enlarged-graph .math-lab__about {
+  display: none;
+}
+.math-lab--enlarged-resolution .math-lab__graph-section {
+  display: none;
+}
+.math-lab--enlarged-resolution .math-equation {
+  font-size: clamp(20px, 2vw, 26px);
+}
+.math-lab--enlarged-resolution .math-steps p,
+.math-lab--enlarged-resolution .math-lab__statement-text {
+  font-size: 16px;
+}
+
+@media (max-width: 1100px) {
+  .math-lab__workspace {
+    grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .math-lab__solution-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .math-lab__solution-main > div:first-child {
+    grid-column: span 2;
+  }
+  .math-lab__result-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .math-lab__about-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 820px) {
+  .math-lab__workspace {
+    grid-template-columns: 1fr;
+  }
+  .math-lab__config {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .math-lab__fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .math-lab__fields .axis-field:nth-child(-n + 2) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 560px) {
+  .math-lab__solution-main {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 12px;
+  }
+  .math-lab__solution-main > div:first-child {
+    grid-column: span 1;
+  }
+  .math-lab__result-grid {
+    grid-template-columns: 1fr;
+  }
+  .math-lab__fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .math-lab__fields .axis-field:nth-child(-n + 2) {
+    grid-column: span 2;
+  }
+  .math-lab__chart-panel {
+    padding: 12px 10px;
+  }
+  .math-graph__readout input {
+    width: 100%;
+    flex: auto;
+  }
+  .math-graph__readout label {
+    width: 100%;
+  }
+  .math-equations {
+    padding: 12px;
+  }
+  .math-equation {
+    font-size: 16px;
+  }
+  .math-steps thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .math-steps tbody {
+    display: block;
+  }
+  .math-steps tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--axis-divider);
+    border-radius: var(--axis-radius-md);
+  }
+  .math-steps td {
+    display: block;
+    min-width: 0;
+    padding: 6px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .math-steps td:nth-child(2),
+  .math-steps td:nth-child(4) {
+    grid-column: span 2;
+  }
+  .math-steps td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--axis-text-secondary);
+  }
+}

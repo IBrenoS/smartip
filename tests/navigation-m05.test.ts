@@ -12,7 +12,8 @@ import {
 } from "../lib/navigation/places.ts";
 import { routePosition, segmentRoute } from "../lib/navigation/segmentation.ts";
 import { buildRouteStopEvents } from "../lib/navigation/stops.ts";
-import { evaluateTrip } from "../lib/navigation/trip-math.ts";
+import { WAYTYPE_LABELS } from "../lib/navigation/ors.ts";
+import { evaluateTrip, nonnegativeSavings } from "../lib/navigation/trip-math.ts";
 import { MARKET_PRICES } from "../lib/scientific-market-data.ts";
 import { VEHICLES } from "../lib/vehicle-catalog.ts";
 
@@ -249,8 +250,101 @@ test("trata economia zero (preço zero / velocidade igual ao ótimo) e gera cont
     evaluation: evalNormal,
   });
   assert.equal(plan.vehicle.id, "polo-highline-2025");
+  assert.equal(plan.kind, "combustion");
+  assert.equal(plan.unit, "L");
   assert.equal(plan.geometry.coordinates.length, plan.geometry.cumulativeMeters.length);
   assert.equal(plan.segments.length, segmented.segments.length);
   assert.equal(plan.stopEvents.length, intenseStops.length);
   assert.ok(SUGGESTED_PLACES.length >= 6);
+});
+
+test("nonnegativeSavings normaliza apenas resíduos de arredondamento e rejeita economia negativa significativa", () => {
+  // Resíduo ULP justificável -> normaliza para 0
+  const tinyEps = 4 * Number.EPSILON * 10;
+  assert.equal(nonnegativeSavings(10, 10 + tinyEps, "Economia energética", 1), 0);
+
+  // Diferença negativa significativa -> rejeita com RangeError
+  assert.throws(
+    () => nonnegativeSavings(10, 10.05, "Economia energética", 2),
+    /excede a tolerância de arredondamento/,
+  );
+  assert.throws(
+    () => nonnegativeSavings(5, 5 + 1e-6, "Economia financeira", 1),
+    /excede a tolerância de arredondamento/,
+  );
+  assert.throws(() => nonnegativeSavings(NaN, 5, "Economia"), /faixa numérica finita/);
+});
+
+test("evaluateTrip rejeita preço extremo (Infinity no custo agregado) e tempos de parada não finitos", () => {
+  const { summary, directions } = loadContingencyScenario("unijorge-parque-da-cidade");
+  const segmented = segmentRoute(directions.routes[0]);
+  const stops = buildRouteStopEvents(segmented, [], "moderate");
+
+  // Dolphin em 14,4 km consome ~1,37 kWh na rede: 1.4e308 * gridKwh > MAX_VALUE -> Infinity na soma agregada
+  assert.throws(
+    () =>
+      evaluateTrip({
+        segmented,
+        stops,
+        profileId: "byd-dolphin-gs-2025",
+        source: "electricity",
+        price: 1.4e308,
+        condition: "moderate",
+      }),
+    /faixa numérica finita/,
+  );
+
+  // Soma agregada entre trechos excede MAX_VALUE mesmo quando trechos individuais são finitos
+  assert.throws(
+    () =>
+      evaluateTrip({
+        segmented,
+        stops,
+        profileId: "hilux-srx-2025",
+        source: "diesel-b-s10",
+        price: 1.75e308,
+        condition: "moderate",
+      }),
+    /faixa numérica finita/,
+  );
+
+  assert.throws(
+    () =>
+      evaluateTrip({
+        segmented,
+        stops: [{ ...stops[0], waitS: Infinity }],
+        profileId: "polo-highline-2025",
+        source: "gasoline-c",
+        price: 6.32,
+        condition: "moderate",
+      }),
+    /faixa numérica finita/,
+  );
+
+  // Contrato elétrico registra unit = "kWh" e kind = "electric"
+  const electricEval = evaluateTrip({
+    segmented,
+    stops,
+    profileId: "byd-dolphin-gs-2025",
+    source: "electricity",
+    price: MARKET_PRICES.electricity.value,
+    condition: "moderate",
+  });
+  const electricPlan = buildConfirmedTripPlan({
+    planId: "electric-plan-1",
+    routeSource: directions.source,
+    origin: summary.origin,
+    destination: summary.destination,
+    segmented,
+    evaluation: electricEval,
+  });
+  assert.equal(electricPlan.kind, "electric");
+  assert.equal(electricPlan.unit, "kWh");
+  assert.ok(electricPlan.optimum.totalGridKwh !== null);
+});
+
+test("classificação viária ORS cobre códigos oficiais 0..10 sem tratá-los como limites legais", () => {
+  for (let code = 0; code <= 10; code++) {
+    assert.ok(WAYTYPE_LABELS[code], `Código ORS waytype ${code} deve estar mapeado`);
+  }
 });

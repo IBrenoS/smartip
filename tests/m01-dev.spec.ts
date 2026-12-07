@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("M01: rodas acompanham distância, pausa e reinício na cena 3D com raio homologado", async ({ page }) => {
-  await page.goto("/simulation?diagnostics=1");
+  await page.goto("/simulation?mode=uniform&diagnostics=1");
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => Boolean(window.__smarttrip?.scene.getObjectByName("Wheel_FL")))).toBe(true);
   const initialRadius = await page.evaluate(() => window.__smarttrip!.simulation.current.config.radiusM);

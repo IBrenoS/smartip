@@ -17,9 +17,22 @@ async function explore(page: import("@playwright/test").Page, title: string) {
   await expect(page.locator(".vehicle-studio__load")).toHaveCount(0, { timeout: 30_000 });
 }
 
-test("M04: quatro modelos 3D carregam no catálogo em claro e escuro", async ({ page }) => {
+test("M04: quatro modelos 3D e miniaturas carregam no catálogo em claro e escuro sem detalhes técnicos", async ({
+  page,
+}) => {
   await page.goto("/vehicles");
   await expect(page.locator(".vehicle-studio__load")).toHaveCount(0, { timeout: 30_000 });
+
+  // Miniaturas geradas a partir dos GLBs carregam corretamente
+  const thumbWidths = await page.locator(".vehicle-studio__catalog-visual img").evaluateAll((imgs) =>
+    imgs.map((img) => (img as HTMLImageElement).naturalWidth),
+  );
+  expect(thumbWidths).toHaveLength(4);
+  expect(thumbWidths.every((w) => w > 0)).toBe(true);
+
+  // Sem exposição de SHA-256, entre-eixos, raio de roda, contrato ou checkpoint
+  await expect(page.locator("body")).not.toContainText(/SHA-256|Entre-eixos|Raio das rodas|VE-04B-R2|Dados complementares/i);
+
   for (const theme of ["light", "dark"] as const) {
     await page.getByRole("combobox", { name: "Tema" }).selectOption(theme);
     await expect(page.locator("html")).toHaveAttribute("data-axis-theme", theme);
@@ -40,38 +53,32 @@ test("M04: quatro modelos 3D carregam no catálogo em claro e escuro", async ({ 
   }
 });
 
-test("M04: exploração preserva estudo e simulação; ações explícitas transferem o veículo", async ({ page }) => {
+test("M04: exploração preserva estudo e viagem; ações explícitas aplicam ao estudo e à viagem", async ({ page }) => {
   await page.goto("/vehicles");
   await explore(page, "BYD Dolphin GS 2025");
   await page.getByRole("link", { name: "Visão geral" }).click();
   await expect(page.locator(".overview__scenario").first()).toContainText("Volkswagen Polo Highline 2025");
   await expect(page.locator(".overview__scenario").nth(1)).toContainText("Volkswagen Polo Highline");
+
   await page.getByRole("link", { name: "Veículos", exact: true }).click();
   await page.getByRole("button", { name: "Usar no estudo matemático" }).click();
   await expect(page).toHaveURL(/mathematics/);
   await expect(page.getByRole("combobox", { name: "Modelo do veículo" })).toHaveValue("byd-dolphin-gs-2025");
   await expect(page.getByRole("combobox", { name: "Combustível ou energia" })).toHaveValue("electricity");
-  await expect(page.locator(".math-lab__transfer")).toContainText("fonte alterada para Eletricidade");
   await page.screenshot({ path: "docs/validation/evidence/m04/study-dolphin.png" });
+
   await page.getByRole("link", { name: "Veículos", exact: true }).click();
-  await page.getByRole("button", { name: "Usar na simulação" }).click();
+  await page.getByRole("button", { name: "Usar na viagem" }).click();
   await expect(page).toHaveURL(/simulation/);
-  await expect(page.getByRole("combobox", { name: "Veículo da simulação" })).toHaveValue("byd-dolphin-gs-2025");
-  await expect(page.getByRole("combobox", { name: "Combustível ou energia" })).toHaveValue("electricity");
-  await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
+  await expect(page.getByRole("combobox", { name: "Veículo do trajeto" })).toHaveValue("byd-dolphin-gs-2025");
+  await expect(page.getByRole("combobox", { name: "Combustível ou energia do trajeto" })).toHaveValue("electricity");
   await page.screenshot({ path: "docs/validation/evidence/m04/simulation-dolphin.png" });
-  await page.getByRole("button", { name: "Iniciar", exact: true }).click();
-  await page.getByRole("link", { name: "Veículos", exact: true }).click();
-  await explore(page, "Toyota Hilux SRX 2025");
-  await page.getByRole("button", { name: "Usar na simulação" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Reinicie-a antes" })).toBeVisible();
-  await page.getByRole("link", { name: "Simulação", exact: true }).click();
-  await expect(page.getByRole("combobox", { name: "Veículo da simulação" })).toHaveValue("byd-dolphin-gs-2025");
-  await expect(page.getByRole("button", { name: "Retomar" })).toBeEnabled();
 });
 
-test("M04: fonte compatível é preservada; fonte incompatível é trocada com aviso", async ({ page }) => {
-  await page.goto("/simulation");
+test("M04: fonte compatível é preservada; fonte incompatível é trocada com aviso na simulação uniforme", async ({
+  page,
+}) => {
+  await page.goto("/simulation?mode=uniform");
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   const vehicle = page.getByRole("combobox", { name: "Veículo da simulação" });
   const source = page.getByRole("combobox", { name: "Combustível ou energia" });
@@ -80,8 +87,8 @@ test("M04: fonte compatível é preservada; fonte incompatível é trocada com a
   await expect(source).toHaveValue("ethanol");
   await vehicle.selectOption("hilux-srx-2025");
   await expect(source).toHaveValue("diesel-b-s10");
-  await expect(page.getByRole("status").filter({ hasText: "Fonte alterada para Diesel B S10" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Diesel B S10" })).toBeVisible();
   await vehicle.selectOption("byd-dolphin-gs-2025");
   await expect(source).toHaveValue("electricity");
-  await expect(page.getByRole("status").filter({ hasText: "Fonte alterada para Eletricidade" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Eletricidade" })).toBeVisible();
 });

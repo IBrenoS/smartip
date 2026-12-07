@@ -87,12 +87,39 @@ export type TripEvaluation = {
   limitations: readonly string[];
 };
 
-function clampSavings(reference: number, optimum: number): number {
-  const diff = reference - optimum;
+function finite(value: number, name: string): number {
+  if (!Number.isFinite(value)) {
+    throw new RangeError(`${name} excede a faixa numérica finita.`);
+  }
+  return value;
+}
+
+function nonnegativeFinite(value: number, name: string): number {
+  const checked = finite(value, name);
+  if (checked < 0) {
+    throw new RangeError(`${name} deve ser finito e não negativo.`);
+  }
+  return checked;
+}
+
+/**
+ * Normaliza somente resíduos negativos de ponto flutuante compatíveis com o acúmulo entre trechos.
+ * Rejeita diferenças negativas matematicamente significativas.
+ */
+export function nonnegativeSavings(
+  reference: number,
+  optimum: number,
+  name: string,
+  termCount = 1,
+): number {
+  const ref = nonnegativeFinite(reference, `${name} (referência)`);
+  const opt = nonnegativeFinite(optimum, `${name} (ótimo)`);
+  const diff = finite(ref - opt, name);
   if (diff >= 0) return diff;
-  const eps = 16 * Number.EPSILON * Math.max(Math.abs(reference), Math.abs(optimum));
-  if (-diff <= eps) return 0;
-  return 0;
+  const roundingLimit =
+    (16 + Math.max(1, termCount) * 4) * Number.EPSILON * Math.max(Math.abs(ref), Math.abs(opt));
+  if (-diff <= roundingLimit) return 0;
+  throw new RangeError(`${name} negativa excede a tolerância de arredondamento.`);
 }
 
 export function evaluateTrip({
@@ -119,6 +146,13 @@ export function evaluateTrip({
   if (!Number.isFinite(price) || price < 0) {
     throw new RangeError("Preço energético deve ser finito e não negativo.");
   }
+  if (segmented.segments.length === 0) {
+    throw new RangeError("Trajeto sem trechos válidos para avaliação.");
+  }
+  const distanceKmTotal = nonnegativeFinite(segmented.orsSummaryDistanceM / 1000, "Distância da rota");
+  const geometryDistanceKmTotal = nonnegativeFinite(segmented.geometryTotalM / 1000, "Comprimento da polilinha");
+  const reconciliationDeltaM = finite(segmented.reconciliationDeltaM, "Diferença de reconciliação");
+  const orsEstimatedDurationS = nonnegativeFinite(segmented.route.durationS, "Duração estimada pelo ORS");
 
   let kind: "combustion" | "electric" = vehicle.scientificProfile.energy.kind;
   let unit: "L" | "kWh" = kind === "electric" ? "kWh" : "L";
@@ -132,7 +166,7 @@ export function evaluateTrip({
 
   const evaluatedSegments: EvaluatedTripSegment[] = segmented.segments.map((segment) => {
     const band = resolveSegmentSpeedBand(segment.waytypeCode, condition, customTraffic);
-    const distanceKm = segment.distanceM / 1000;
+    const distanceKm = nonnegativeFinite(segment.distanceM / 1000, `Distância do trecho ${segment.index + 1}`);
     const result = evaluateStudy({
       profileId,
       source,
@@ -146,16 +180,22 @@ export function evaluateTrip({
     unit = result.unit;
     priceUnit = result.priceUnit;
     chargeEfficiency = result.chargeEfficiency;
-    basalRateC = result.coefficients.c;
+    basalRateC = nonnegativeFinite(result.coefficients.c, "Taxa basal");
 
-    const toPoint = (pt: typeof result.reference): SegmentOptimizationPoint => ({
-      speedKmh: pt.speedKmh,
-      specificQuantity: pt.specificQuantity,
-      quantity: pt.totalQuantity,
-      gridKwh: chargeEfficiency !== null ? pt.totalQuantity / chargeEfficiency : null,
-      durationH: pt.durationH,
-      cost: pt.cost,
-    });
+    const toPoint = (pt: typeof result.reference, label: string): SegmentOptimizationPoint => {
+      const gridKwh =
+        chargeEfficiency !== null
+          ? nonnegativeFinite(pt.totalQuantity / chargeEfficiency, `Energia da rede (${label})`)
+          : null;
+      return {
+        speedKmh: nonnegativeFinite(pt.speedKmh, `Velocidade (${label})`),
+        specificQuantity: nonnegativeFinite(pt.specificQuantity, `Consumo específico (${label})`),
+        quantity: nonnegativeFinite(pt.totalQuantity, `Consumo (${label})`),
+        gridKwh,
+        durationH: nonnegativeFinite(pt.durationH, `Duração (${label})`),
+        cost: nonnegativeFinite(pt.cost, `Custo (${label})`),
+      };
+    };
 
     const optimumAtBoundary =
       result.minimum.speedKmh === result.interval.minKmh || result.minimum.speedKmh === result.interval.maxKmh;
@@ -176,19 +216,24 @@ export function evaluateTrip({
       band,
       criticalMathematicalKmh: result.critical.mathematicalSpeedKmh,
       optimumAtBoundary,
-      comparison: toPoint(result.reference),
-      optimum: toPoint(result.minimum),
+      comparison: toPoint(result.reference, `trecho ${segment.index + 1} comparação`),
+      optimum: toPoint(result.minimum, `trecho ${segment.index + 1} ótimo`),
     };
   });
 
   // Paradas: Q_parada = c * t_parado (t_parado em horas). Nunca avalia q(v) em v = 0.
-  const evaluatedStops: EvaluatedStopEvent[] = stops.map((stop) => {
-    const stopDurationH = stop.waitS / 3600;
-    const consumedQuantity = basalRateC * stopDurationH;
-    const gridKwh = kind === "electric" && chargeEfficiency !== null ? consumedQuantity / chargeEfficiency : null;
-    const cost = price * (gridKwh ?? consumedQuantity);
+  const evaluatedStops: EvaluatedStopEvent[] = stops.map((stop, idx) => {
+    const waitS = nonnegativeFinite(stop.waitS, `Tempo de espera da parada ${idx + 1}`);
+    const stopDurationH = nonnegativeFinite(waitS / 3600, `Duração da parada ${idx + 1}`);
+    const consumedQuantity = nonnegativeFinite(basalRateC * stopDurationH, `Consumo da parada ${idx + 1}`);
+    const gridKwh =
+      kind === "electric" && chargeEfficiency !== null
+        ? nonnegativeFinite(consumedQuantity / chargeEfficiency, `Energia da rede da parada ${idx + 1}`)
+        : null;
+    const cost = nonnegativeFinite(price * (gridKwh ?? consumedQuantity), `Custo da parada ${idx + 1}`);
     return {
       ...stop,
+      waitS,
       stopDurationH,
       consumedQuantity,
       gridKwh,
@@ -196,53 +241,106 @@ export function evaluateTrip({
     };
   });
 
-  const stopQuantity = evaluatedStops.reduce((sum, s) => sum + s.consumedQuantity, 0);
-  const stopDurationH = evaluatedStops.reduce((sum, s) => sum + s.stopDurationH, 0);
+  const stopQuantity = nonnegativeFinite(
+    evaluatedStops.reduce((sum, s) => sum + s.consumedQuantity, 0),
+    "Consumo total em paradas",
+  );
+  const stopDurationH = nonnegativeFinite(
+    evaluatedStops.reduce((sum, s) => sum + s.stopDurationH, 0),
+    "Duração total em paradas",
+  );
   const stopGridKwh =
-    kind === "electric" ? evaluatedStops.reduce((sum, s) => sum + (s.gridKwh ?? 0), 0) : null;
-  const stopCost = evaluatedStops.reduce((sum, s) => sum + s.cost, 0);
+    kind === "electric"
+      ? nonnegativeFinite(
+          evaluatedStops.reduce((sum, s) => sum + (s.gridKwh ?? 0), 0),
+          "Energia da rede em paradas",
+        )
+      : null;
+  const stopCost = nonnegativeFinite(
+    evaluatedStops.reduce((sum, s) => sum + s.cost, 0),
+    "Custo total em paradas",
+  );
 
-  const aggregate = (pick: "comparison" | "optimum"): TripScenarioTotals => {
-    const movingQuantity = evaluatedSegments.reduce((sum, seg) => sum + seg[pick].quantity, 0);
-    const movingDurationH = evaluatedSegments.reduce((sum, seg) => sum + seg[pick].durationH, 0);
-    const movingCost = evaluatedSegments.reduce((sum, seg) => sum + seg[pick].cost, 0);
+  const aggregate = (pick: "comparison" | "optimum", label: string): TripScenarioTotals => {
+    const movingQuantity = nonnegativeFinite(
+      evaluatedSegments.reduce((sum, seg) => sum + seg[pick].quantity, 0),
+      `Consumo em movimento (${label})`,
+    );
+    const movingDurationH = nonnegativeFinite(
+      evaluatedSegments.reduce((sum, seg) => sum + seg[pick].durationH, 0),
+      `Duração em movimento (${label})`,
+    );
+    const movingCost = nonnegativeFinite(
+      evaluatedSegments.reduce((sum, seg) => sum + seg[pick].cost, 0),
+      `Custo em movimento (${label})`,
+    );
     const movingGridKwh =
-      kind === "electric" ? evaluatedSegments.reduce((sum, seg) => sum + (seg[pick].gridKwh ?? 0), 0) : null;
+      kind === "electric"
+        ? nonnegativeFinite(
+            evaluatedSegments.reduce((sum, seg) => sum + (seg[pick].gridKwh ?? 0), 0),
+            `Energia da rede em movimento (${label})`,
+          )
+        : null;
     return {
       movingQuantity,
       stopQuantity,
-      totalQuantity: movingQuantity + stopQuantity,
+      totalQuantity: nonnegativeFinite(movingQuantity + stopQuantity, `Consumo total (${label})`),
       movingGridKwh,
       stopGridKwh,
-      totalGridKwh: movingGridKwh !== null && stopGridKwh !== null ? movingGridKwh + stopGridKwh : null,
+      totalGridKwh:
+        movingGridKwh !== null && stopGridKwh !== null
+          ? nonnegativeFinite(movingGridKwh + stopGridKwh, `Energia total da rede (${label})`)
+          : null,
       movingDurationH,
       stopDurationH,
-      totalDurationH: movingDurationH + stopDurationH,
+      totalDurationH: nonnegativeFinite(movingDurationH + stopDurationH, `Duração total (${label})`),
       movingCost,
       stopCost,
-      totalCost: movingCost + stopCost,
+      totalCost: nonnegativeFinite(movingCost + stopCost, `Custo total (${label})`),
     };
   };
 
-  const comparison = aggregate("comparison");
-  const optimum = aggregate("optimum");
+  const comparison = aggregate("comparison", "comparação");
+  const optimum = aggregate("optimum", "ótimo");
 
-  const absoluteQuantity = clampSavings(comparison.totalQuantity, optimum.totalQuantity);
-  const percentQuantity = comparison.totalQuantity > 0 ? (absoluteQuantity / comparison.totalQuantity) * 100 : null;
+  const termCount = evaluatedSegments.length + evaluatedStops.length;
+  const absoluteQuantity = nonnegativeSavings(
+    comparison.totalQuantity,
+    optimum.totalQuantity,
+    "Economia energética",
+    termCount,
+  );
+  const percentQuantity =
+    comparison.totalQuantity > 0
+      ? nonnegativeFinite((absoluteQuantity / comparison.totalQuantity) * 100, "Economia percentual")
+      : null;
   const absoluteGridKwh =
     comparison.totalGridKwh !== null && optimum.totalGridKwh !== null
-      ? clampSavings(comparison.totalGridKwh, optimum.totalGridKwh)
+      ? nonnegativeSavings(
+          comparison.totalGridKwh,
+          optimum.totalGridKwh,
+          "Economia na rede elétrica",
+          termCount,
+        )
       : null;
-  const absoluteCost = clampSavings(comparison.totalCost, optimum.totalCost);
-  const percentCost = comparison.totalCost > 0 ? (absoluteCost / comparison.totalCost) * 100 : null;
+  const absoluteCost = nonnegativeSavings(
+    comparison.totalCost,
+    optimum.totalCost,
+    "Economia financeira",
+    termCount,
+  );
+  const percentCost =
+    comparison.totalCost > 0
+      ? nonnegativeFinite((absoluteCost / comparison.totalCost) * 100, "Economia financeira percentual")
+      : null;
 
   const assumptions = [
     "Otimização independente por trecho pressupõe ausência de restrições globais que acoplem as velocidades entre trechos (como prazo máximo de chegada ou tempos de parada dependentes da velocidade).",
     kind === "combustion"
       ? `Durante as paradas (${evaluatedStops.length} evento(s)), aplica-se Q_parada = c · t_parado (${basalRateC.toFixed(2)} L/h) sob hipótese explícita de motor ligado em marcha lenta, sem sistema start-stop.`
       : `Durante as paradas (${evaluatedStops.length} evento(s)), aplica-se Q_parada = c · t_parado (${basalRateC.toFixed(2)} kW) para carga auxiliar da bateria; o consumo faturado na tomada considera η_recarga = ${((chargeEfficiency ?? 1) * 100).toFixed(0)}%.`,
-    "Em cada trecho móvel, considera-se velocidade uniforme dentro da faixa simulada da classe viária, utilizando a função homologada q(v) = a + bv² + c/v.",
-    "Condições de trânsito (livre, moderado, intenso) são modelos didáticos determinísticos, não medições ao vivo.",
+    "Em cada trecho móvel, considera-se velocidade uniforme dentro da faixa simulada atribuída à classe viária ORS, utilizando a função homologada q(v) = a + bv² + c/v.",
+    "Condições de trânsito (livre, moderado, intenso) e faixas de velocidade são modelos didáticos simulados, não medições ao vivo nem limites legais de velocidade.",
   ];
 
   const limitations = [
@@ -262,10 +360,10 @@ export function evaluateTrip({
     chargeEfficiency,
     basalRateC,
     trafficCondition: condition,
-    distanceKm: segmented.orsSummaryDistanceM / 1000,
-    geometryDistanceKm: segmented.geometryTotalM / 1000,
-    reconciliationDeltaM: segmented.reconciliationDeltaM,
-    orsEstimatedDurationS: segmented.route.durationS,
+    distanceKm: distanceKmTotal,
+    geometryDistanceKm: geometryDistanceKmTotal,
+    reconciliationDeltaM,
+    orsEstimatedDurationS,
     segments: evaluatedSegments,
     stops: evaluatedStops,
     comparison,

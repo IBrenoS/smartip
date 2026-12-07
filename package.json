@@ -2,6 +2,9 @@
   "name": "smarttrip",
   "version": "1.0.0",
   "description": "Laboratório interativo de otimização de deslocamentos",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "test": "npm run test:math && npm run test:axis && npm run test:catalog && npm run test:navigation && npm run test:browser",
     "dev": "next dev",

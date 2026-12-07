@@ -15,14 +15,23 @@ const NAV_ITEMS = [
   { id: "simulation", label: "Simulação", icon: <WorkspaceIcon name="simulation" />, href: "/simulation" },
   { id: "mathematics", label: "Matemática", icon: <WorkspaceIcon name="mathematics" />, href: "/mathematics" },
   { id: "comparison", label: "Comparação", icon: <WorkspaceIcon name="comparison" />, href: "/comparison" },
-  { id: "presentation", label: "Apresentação", icon: <WorkspaceIcon name="presentation" />, href: "/presentation" },
 ] as const;
 
 const SIDEBAR_KEY = "smarttrip-sidebar-collapsed";
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { vehicle, energySource, mathStudy } = useSharedScenario();
+  const {
+    vehicle,
+    selectedVehicle,
+    energySource,
+    mathStudy,
+    importedSegmentContext,
+    simulationMode,
+    tripPlanner,
+    tripVehicle,
+    confirmedTripPlan,
+  } = useSharedScenario();
   const { preference, setPreference, hydrated } = useAxisTheme();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -40,15 +49,38 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
   const activeId = NAV_ITEMS.find((item) => item.href === pathname)?.id ?? "";
   const studyProfileName = getVehicleById(mathStudy.result.profileId)?.title ?? mathStudy.result.profileId;
+
+  let scenarioSummary: string;
+  if (pathname === "/vehicles") {
+    scenarioSummary = `Catálogo de veículos · Em visualização: ${selectedVehicle.title}`;
+  } else if (pathname === "/simulation") {
+    scenarioSummary =
+      simulationMode === "planner"
+        ? `Planejamento em Salvador · ${tripVehicle.title} · ${MARKET_PRICES[tripPlanner.energySource].label}`
+        : `Movimento uniforme · ${vehicle.title} · ${MARKET_PRICES[energySource].label}`;
+  } else if (pathname === "/mathematics") {
+    scenarioSummary = importedSegmentContext
+      ? `Estudo matemático · Trecho de rota · ${studyProfileName}`
+      : `Estudo matemático · ${studyProfileName} · ${MARKET_PRICES[mathStudy.input.source].label}`;
+  } else if (pathname === "/comparison") {
+    scenarioSummary = confirmedTripPlan
+      ? `Comparação · Viagem confirmada (${confirmedTripPlan.vehicle.title})`
+      : tripPlanner.resolvedRoute
+        ? `Comparação · Viagem planejada (${tripVehicle.title})`
+        : `Comparação · Estudo atual (${studyProfileName})`;
+  } else {
+    scenarioSummary = confirmedTripPlan
+      ? `Viagem confirmada · ${confirmedTripPlan.origin.label} → ${confirmedTripPlan.destination.label}`
+      : tripPlanner.resolvedRoute
+        ? `Viagem planejada · ${tripPlanner.resolvedRoute.origin.label} → ${tripPlanner.resolvedRoute.destination.label}`
+        : `Estudo matemático · ${studyProfileName} · ${MARKET_PRICES[mathStudy.input.source].label}`;
+  }
+
   return (
     <div className="smarttrip-shell">
       <AxisWorkspaceTopbar
         brandSubtitle="OTIMIZAÇÃO NO COTIDIANO"
-        scenarioSummary={
-          pathname === "/mathematics"
-            ? `Estudo matemático · ${studyProfileName} · Simulação: ${vehicle.title}`
-            : `Cenário da simulação · ${vehicle.title} · ${MARKET_PRICES[energySource].label}`
-        }
+        scenarioSummary={scenarioSummary}
         actions={
           <label className="smarttrip-theme-control axis-text-label">Tema
             <select aria-label="Tema" value={preference} disabled={!hydrated} onChange={(event) => setPreference(event.target.value as "light" | "dark" | "system")}>

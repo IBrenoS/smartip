@@ -1,115 +1,78 @@
-# Milestone M05 — Navegação geográfica real e modelagem de trajetos
+# Milestone M05 — Consolidação acadêmica, funcional e visual (Em validação)
 
-**Data:** 07/12/2026  
-**Estado:** **Em validação**, aguardando homologação do usuário.  
-**Escopo:** Evolui a POC aprovada (`M05.POC`) para a experiência definitiva de planejamento de viagens reais em Salvador integrada à rota `/simulation`, preservando integralmente os marcos homologados M01–M04 e sem iniciar a execução temporal tridimensional do M06, a comparação completa do M07 ou a apresentação do M08.
+**Data:** 07/12/2026
+**Estado:** **Em validação**, aguardando homologação do usuário. M01–M04 estão homologados. M06 e M07 permanecem Pendentes; M08 permanece Pendente (sem rota exclusiva `/presentation`).
+**Escopo:** Consolida a experiência dos cinco ambientes oficiais (`Visão geral`, `Veículos`, `Simulação`, `Matemática` e `Comparação`), aplica as correções críticas do M05 (integridade de rotas, continuidade no `SharedScenarioProvider`, robustez energética e consistência matemática/geográfica) e preserva integralmente os motores matemáticos (`lib/energy.ts`, `lib/optimization.ts`) e os assets GLB existentes.
 
 ---
 
-## 1. Arquitetura definitiva e reaproveitamento
+## 1. Decisões de manutenção, remoção e simplificação
 
-A rota experimental `/navigation-poc` e seu Route Handler `/api/navigation-poc` foram removidos da navegação principal e substituídos por uma arquitetura modular integrada à rota `/simulation` ([simulation/page.tsx](../../app/(workspace)/simulation/page.tsx)), mantendo a simulação uniforme 3D (`Studio`) temporariamente acessível via seletor de modo enquanto o M06 não estiver concluído:
-
-| Camada | Módulos definitivos | Responsabilidade |
+| Área | Mantido | Removido / Simplificado |
 | --- | --- | --- |
-| Geografia e validação | [lib/navigation/places.ts](../../lib/navigation/places.ts) | Área urbana de Salvador (`SALVADOR_BOUNDS`), pontos sugeridos verificados no OSM (`SUGGESTED_PLACES`), validação de coordenadas e distância geodésica (`haversineMeters`). |
-| Contrato e parser ORS | [lib/navigation/ors.ts](../../lib/navigation/ors.ts) | Parser estrito do GeoJSON do HeiGIT OpenRouteService, preservando `way_points`, `extra_info.waytype`, `waycategory`, instruções, segmentos, `bbox` e metadados de proveniência, além de deduplicação (`mergeDistinctOrsRoutes`). |
-| Segmentação matemática | [lib/navigation/segmentation.ts](../../lib/navigation/segmentation.ts) | Partição completa e contínua `[0 .. N-1]` sem lacunas nem duplicações, distância positiva por trecho móvel, distâncias acumuladas (`cumulativeMeters`) para o M06 e reconciliação explícita entre o resumo ORS e o comprimento da polilinha. |
-| Trânsito simulado | [lib/navigation/traffic.ts](../../lib/navigation/traffic.ts) | Condições determinísticas (`Livre`, `Moderado`, `Intenso (pico)`) e configuração complementar, definindo faixas admissíveis e velocidades de comparação por classe viária (`waytype`). |
-| Semáforos e paradas | [lib/navigation/stops.ts](../../lib/navigation/stops.ts) | Correspondência de semáforos OSM ao corredor da rota (`<= 30 m`) com deduplicação por proximidade (`< 55 m`), diferenciando semáforos OSM, paradas simuladas por retenção e paradas personalizadas. |
-| Composição energética | [lib/navigation/trip-math.ts](../../lib/navigation/trip-math.ts) | Reutiliza `evaluateStudy` (`optimizeEnergy` / `calculateEnergy`) por trecho móvel e calcula paradas via `Q_parada = c · t_parado` (sem avaliar `q(v)` em `v = 0`), agregando consumo, tempo, custo e economia total. |
-| Contrato M06 | [lib/navigation/m06-contract.ts](../../lib/navigation/m06-contract.ts) | Estrutura `ConfirmedTripPlan` independente do relógio de execução para o M06. |
-| Contingência offline | [lib/navigation/contingency.ts](../../lib/navigation/contingency.ts) e [salvador-contingency-data.json](../../lib/navigation/salvador-contingency-data.json) | Cenários reais pré-obtidos do ORS em `07/12/2026` com atribuição e estilo esquemático local para MapLibre quando tiles externos estiverem indisponíveis. |
-| APIs de servidor | [route.ts](../../app/api/navigation/route/route.ts), [geocode/route.ts](../../app/api/navigation/geocode/route.ts), [traffic-signals/route.ts](../../app/api/navigation/traffic-signals/route.ts) | Proteção de `ORS_API_KEY` no servidor, validação de entradas, cache TTL, controle de taxa, timeout, cancelamento e fallback gracioso de semáforos. |
-| Adaptador 3D e UI | [vehicle-layer.ts](../../components/navigation/vehicle-layer.ts), [navigation-planner.tsx](../../components/navigation/navigation-planner.tsx), [simulation-workspace.tsx](../../components/simulation-workspace.tsx) | Camada Three.js compartilhando o contexto WebGL do MapLibre para os 4 GLBs do catálogo e interface *map-first* responsiva no Design System Axis. |
+| Arquitetura de rotas | 5 ambientes oficiais (`/`, `/vehicles`, `/simulation`, `/mathematics`, `/comparison`) no Design System Axis | Rota `/presentation`, atalho e ícone exclusivo removidos; apresentação acadêmica integrada às próprias páginas funcionais (incluindo ampliação em sala de aula em `/mathematics`). |
+| Linguagem pública | Português brasileiro cotidiano com terminologia matemática essencial (`derivada`, `ponto crítico`, `mínimo absoluto`, `máximo absoluto`, `função objetivo`) | Referências públicas a milestones (`M01–M08`), `POC`, `Contrato M06`, `SHA-256`, `checkpoints` e versões GLB removidas da interface; vocabulário ajustado (`Modelo do veículo`, `Combustível ou energia`, `Plano da viagem`, `Viagem original`, `Utilizar solução otimizada`). |
+| Visão geral (`/`) | Problema cotidiano, propósito do SmartTrip, resultado principal com curva real `Q(v)` do estudo e cartões por cenário identificado | Imagem automotiva genérica, expressão `Precision in Motion` e lista duplicada de diretórios removidas; largura máxima ampliada para `1520 px`. |
+| Veículos (`/vehicles`) | 4 veículos, 4 GLBs próprios inalterados e miniaturas PNG geradas diretamente dos GLBs existentes (`public/images/vehicles/*.png`), com ações `Usar na viagem` e `Usar no estudo matemático` | Dimensões da carroceria, entre-eixos, raio de roda, SHA-256, contratos, checkpoints, seções `Dados complementares do asset` e `Origem e limites` e avisos técnicos repetitivos removidos da UI principal; transparência consolidada em explicação acessível. |
+| Simulação (`/simulation`) | `Planejamento em Salvador` como experiência principal; aba `Explorar trajeto` (substituindo `3D e M06`) e experimento complementar de movimento uniforme | Aviso enganoso de pré-visualização temporal de 24 s substituído por inspeção espacial explícita; pista uniforme reorganizada com câmera junto ao viewport e remoção de detalhes de contratos e origem interna dos parâmetros. |
+| Matemática (`/mathematics`) | `lib/energy.ts`, `lib/optimization.ts`, derivadas, gráficos (`Consumo`, `Derivadas`, `Tempo e custo`) e resolução analítica completa | Removidos os 3 presets fixos da configuração principal (mantido `Restaurar valores iniciais`) e as ações antigas da pista uniforme no fluxo principal (preservadas no experimento complementar). Lousa digital em 6 etapas, ampliação de gráfico/resolução e seção `Sobre os cálculos` adicionadas. |
+| Comparação (`/comparison`) | Exposição honesta do cenário identificado atual (`Viagem confirmada` / `Planejamento atual` / `Estudo atual`) e escopo definitivo do M07 | Não inicia implementação completa do M07 nem compara litros diretamente com kWh ou promete ganho de tempo quando o ótimo aumenta a duração. |
 
 ---
 
-## 2. Interface de planejamento (*map-first*)
+## 2. Correções críticas de integração e robustez matemática
 
-- **Desktop:** o mapa ocupa a área principal útil da aplicação, acompanhado por painel lateral recolhível (`Recolher painel` / `Abrir planejamento`), legendas no canto superior sem sobrepor o `NavigationControl` nem as atribuições obrigatórias no rodapé (`© OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap · © openrouteservice / HeiGIT`).
-- **Mobile (`390×844`):** o mapa ocupa o topo do viewport e o painel de planejamento é recolhível/expansível abaixo dele (`Recolher painel` / `Expandir painel`), evitando páginas verticais longas e sem overflow horizontal (`scrollWidth <= 390`).
-- **Temas claro e escuro:** integrados ao Axis usando estilos OpenFreeMap `liberty` (claro) e `dark` (escuro) via `map.setStyle(...)`, preservando o mesmo elemento `<canvas>` WebGL sem remontar o mapa.
-- **Remoção de nomenclatura experimental:** a barra lateral mantém os 6 ambientes oficiais e a interface de planejamento remove os rótulos de prova de conceito.
-
----
-
-## 3. Seleção de destinos e integração ORS definitiva
-
-- **Formas de seleção:** pontos sugeridos verificados no OSM (`Unijorge · Campus Paralela`, `Salvador Shopping`, `Parque da Cidade`, `Shopping da Bahia`, `UFBA · Campus Ondina`, `Mercado Modelo`), clique direto no mapa (`Marcar origem` / `Marcar destino`) com validação dentro de Salvador, pesquisa por geocodificação (`GET /api/navigation/geocode` via Nominatim OSM com `bounded=1` e `viewbox` de Salvador) e inversão (`Inverter origem/destino`).
-- **Diferenciação de acesso viário (*snap*):** o painel exibe a distância em metros entre o ponto solicitado e o vértice viário conectado pelo ORS (ex.: `Unijorge` ajustada em `5 m`; `Parque da Cidade` ajustado em `263 m`).
-- **Resiliência e controle de cota (`/api/navigation/route`):**
-  - `ORS_API_KEY` lida exclusivamente no servidor; endpoint `https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson`.
-  - Cache em memória por par origem–destino arredondado a 5 casas decimais (TTL 10 min), limite local de taxa (24 req/min), timeout de 15 s e `AbortController` no cliente para cancelar/descartar respostas obsoletas.
-  - Quando `recommended` retorna apenas 1 rota, executa uma consulta complementar com `preference: "shortest"` e deduplica trajetos equivalentes sem fabricar polilinhas.
-  - Alterações de veículo, combustível, preço ou condição de trânsito recalculam tudo localmente sem novas consultas ao ORS, preservando o último cenário válido durante falhas de consulta ou edições inválidas.
-
----
-
-## 4. Modelagem de trânsito e tratamento das paradas
-
-- **Três condições simuladas determinísticas:** `Livre`, `Moderado` e `Intenso (pico)`, além de painel complementar para ajuste de velocidade (`-15` a `+20 km/h`) e paradas extras (`0–10`, `0–300 s`).
-- **Transparência visual e científica:** badge permanente no mapa (`Trânsito livre / moderado / intenso · pico (simulado)`), cores por condição na rota (`#08766b`, `#d97706`, `#dc2626`) e marcadores distintos para semáforos OSM (`#f59e0b`) e paradas simuladas (`#7c3aed`). Não apresenta dados simulados como trânsito ao vivo nem velocidades como limites legais certificados.
-- **Semáforos OSM e paradas sem divisão por zero:**
-  - Quando o serviço Overpass responde com nós `highway=traffic_signals` no corredor, apenas nós a `<= 30 m` da polilinha são associados e cruzamentos próximos (`< 55 m`) são deduplicados. Quando o Overpass está indisponível ou sem cobertura suficiente, paradas hipotéticas simuladas são explicitamente identificadas.
-  - O consumo em parada utiliza exclusivamente `Q_parada = c · t_parado` (tempo em horas), com `c` em `L/h` (hipótese explícita de motor ligado em marcha lenta na combustão) ou `kW` (carga auxiliar na bateria para elétricos), jamais avaliando `q(v)` em `v = 0`.
+1. **Integridade das rotas (`components/navigation/navigation-planner.tsx` e `components/scenario-provider.tsx`):**
+   - Separação estrita entre `draftOrigin`/`draftDestination` (em edição) e `resolvedRoute` (`origin`, `destination`, `directions`, `osmSignals`, `routeIdentityKey`) vinculados à resposta do provedor.
+   - Alterações de origem ou destino durante uma consulta abortam e invalidam imediatamente requisições ORS e Overpass em curso (`AbortController` + contador de sequência + verificação de `routeIdentityKey`).
+   - Distâncias de acesso viário (*snap*), mapa, estudo de trechos e confirmação do plano utilizam exclusivamente a identidade do trajeto resolvido; o botão `Confirmar plano da viagem` é bloqueado quando há edição pendente de origem/destino sem nova consulta.
+2. **Continuidade do planejamento:**
+   - Estado completo do planejamento em Salvador (`draftOrigin`, `draftDestination`, veículo, combustível/energia, preço, condição de trânsito, ajustes complementares, rota resolvida e alternativa selecionada) movido para `SharedScenarioProvider`, preservado ao navegar entre ambientes e desacoplado da pista uniforme (sem sincronização implícita).
+3. **Robustez energética (`lib/navigation/trip-math.ts`):**
+   - Substituído `clampSavings()` por `nonnegativeSavings()`, que normaliza para zero apenas resíduos numéricos justificáveis (`(16 + 4 · termos) · Number.EPSILON · max`) e rejeita diferenças negativas significativas com `RangeError`.
+   - Validação de finitude e não negatividade para trechos, paradas, totais agregados (`moving*`, `stop*`, `total*`, `totalGridKwh`) e percentuais.
+   - Preços e cenários candidatos são validados antes de atualizar o estado de `tripPlanner`, sem exceções não tratadas em `useMemo` e preservando o último resultado válido.
+4. **Consistência matemática, geográfica e ORS:**
+   - Adicionados `kind` e `unit` (`"L" | "kWh"`) ao `ConfirmedTripPlan` em `lib/navigation/m06-contract.ts`; corrigido o resumo de viagem confirmada em `components/mathematics-lab.tsx` para usar `confirmedPlan.unit` (uma viagem elétrica confirmada exibe `kWh` mesmo com estudo de combustão aberto).
+   - Preservada a procedência `importedSegmentContext` com `importedInput`: editar parâmetros mantém o vínculo e identifica o estudo como `VARIAÇÃO DO TRECHO ORIGINAL`, com botão `Restaurar trecho original` e `Voltar à viagem`.
+   - Cabeçalho global (`components/workspace-shell.tsx`) passa a refletir o ambiente ativo.
+   - `WAYTYPE_LABELS` em `lib/navigation/ors.ts` alinhado aos códigos oficiais `0–10` do OpenRouteService (`Unknown` a `Construction`), explicitando que faixas de velocidade são modelos simulados e não limites legais do CTB.
 
 ---
 
-## 5. Composição matemática e integração com catálogo e laboratório
+## 3. Evidências visuais antes e depois
 
-- **Quatro veículos e seis combinações energéticas:** `POLO_HIGHLINE_2025` (Gasolina C / Etanol), `COROLLA_XEI_2025` (Gasolina C / Etanol), `HILUX_SRX_2025` (Diesel B S10) e `DOLPHIN_GS_2025` (Eletricidade). O adaptador Three.js carrega e valida o GLB do veículo ativo via `inspectAsset` + `asset.validate` sem alterar os arquivos `.blend` ou `.glb`, e usa o `radiusM` do contrato para rotação das rodas.
-- **Diferenciação de energia elétrica:** mantém separação entre energia consumida da bateria (`totalQuantity` em kWh) e energia faturada da rede (`totalGridKwh = totalQuantity / η_recarga`) tanto nos trechos móveis quanto nas paradas.
-- **Agregação e economia:** `Q_total = Σ dᵢ · q(vᵢ) + Σ c · t_parado`, calculando a economia percentual estritamente a partir dos totais completos da rota sob condições equivalentes (exibindo `0` quando não há ganho adicional).
-- **Diferenciação explícita de tempos:** apresenta lado a lado a duração estimada pelo ORS, a duração SmartTrip na comparação (movimento + parado) e a duração SmartTrip otimizada (movimento + parado).
-- **Transferência ao `/mathematics`:** qualquer trecho em `Trechos` possui o botão `Estudar trecho no laboratório`, transferindo veículo, fonte, distância, velocidade de comparação, faixa e preço para o `ScenarioProvider` (`importRouteSegmentToStudy`). O laboratório `/mathematics` exibe um banner identificando a origem do trecho na rota e a composição matemática da viagem, preservando integralmente a resolução A–G do M03.
-- **Contrato para o M06:** a aba `3D e M06` permite inspecionar o veículo sobre a geometria (marcando claramente a pré-visualização de 24 s como não sincronizada) e confirmar o `ConfirmedTripPlan` no `ScenarioProvider` sem alterar uma simulação uniforme em andamento.
+- **Capturas de produção atualizadas em `docs/validation/evidence/m05/`:**
+  - Planejamento desktop em trânsito moderado (`14,4 km`): [planner-moderate-desktop.png](evidence/m05/planner-moderate-desktop.png)
+  - Transição para trânsito intenso / pico na mesma rota (`33,4 min`, `9` paradas): [planner-intense-desktop.png](evidence/m05/planner-intense-desktop.png)
+  - Aba `Trechos` com estudo por classe viária ORS: [planner-segments.png](evidence/m05/planner-segments.png)
+  - Aba `Explorar trajeto` e confirmação do plano da viagem: [planner-3d-vehicle.png](evidence/m05/planner-3d-vehicle.png)
+  - Tema escuro sem ícones espúrios de fallback e canvas preservado: [planner-dark-desktop.png](evidence/m05/planner-dark-desktop.png)
+  - Layout mobile (`390×844`) compacto sem overflow horizontal: [planner-mobile.png](evidence/m05/planner-mobile.png)
+  - Continuidade para `/mathematics` em lousa de 6 etapas com procedência de trecho e composição da viagem: [math-segment-transfer.png](evidence/m05/math-segment-transfer.png)
+- **Auditoria visual interativa:** executada em produção em `1920×1080`, `1440×900` e `390×844` nos temas claro e escuro nos 5 ambientes, validando ausência de overflow horizontal (`scrollWidth <= innerWidth`), ampliação do gráfico/resolução por teclado (`Esc`), consulta interativa direta na curva SVG e zero erros de console/página.
 
 ---
 
-## 6. Resultados reais dos testes e experimentos reproduzíveis
+## 4. Resultados reais da validação (após a última alteração funcional)
 
-Todos os comandos abaixo foram executados após a última edição de código e testes:
-
-| Suíte / Comando | Escopo | Resultado |
+| Comando / Suíte | Escopo | Resultado |
 | --- | --- | --- |
-| `npm run typecheck` | Verificação estrita TypeScript | **PASS** |
-| `npm run build` | Build de produção Next.js 16.5 (Turbopack) | **PASS** |
+| `npm run typecheck` | Verificação estrita TypeScript (`next typegen && tsc --noEmit`) | **PASS** |
+| `npm run build` | Build de produção Next.js 16.5.0 (Turbopack) | **PASS** |
 | `npm run test:math` | Cinemática, física, energia e otimização | **PASS** (25/25) |
 | `npm run test:axis` | Tokens, contraste WCAG 2.2 e temas Axis | **PASS** (5/5) |
 | `npm run test:catalog` | Catálogo canônico e contratos dos 4 GLBs | **PASS** (3/3) |
-| `npm run test:navigation` ([navigation-m05.test.ts](../../tests/navigation-m05.test.ts)) | Validação Salvador, parser ORS, segmentação, reconciliação, semáforos OSM, 4 veículos / 6 fontes, recarga elétrica, economia zero, contrato M06 e Experimentos 1 e 2 | **PASS** (9/9) |
+| `npm run test:navigation` | Validação Salvador, parser ORS 0–10, segmentação, paradas, 6 combinações, `nonnegativeSavings`, transbordo agregado e contrato | **PASS** (12/12) |
 | `npm run test:glb` | Validação Khronos glTF nos 4 GLBs | **PASS** (4/4, 0 erros/avisos) |
-| `npm run test:browser` | Suíte Playwright completa (M01, M03, M04, Design System, Veículos, M05 determinístico em [m05.spec.ts](../../tests/m05.spec.ts) e M05 ORS ao vivo em [m05-ors-live.spec.ts](../../tests/m05-ors-live.spec.ts)) | **PASS** (35/35; 0 erros inesperados) |
-| `git diff --check` | Integridade de espaços/finais de linha | **PASS** |
-
-### Experimentos reproduzíveis comprovados
-
-1. **Experimento 1 (mudança de trânsito na mesma rota — `Unijorge · Campus Paralela → Salvador Shopping`, Polo Gasolina C `R$ 6,32/L`):**
-   - Em `tests/navigation-m05.test.ts` e na interface em `tests/m05.spec.ts` (com `Parque da Cidade`, `14,4 km`): alternar `Livre` → `Moderado` → `Intenso (pico)` eleva o número de paradas simuladas (`1` → `5` → `9` em `Parque da Cidade`), aumenta o tempo total otimizado (`22,7 min` → `28,7 min` → `33,6 min`), aumenta o consumo total ótimo (`0,68 L` → `0,68 L` / `0,72 L`) e altera a velocidade ótima por restrição das faixas viárias.
-2. **Experimento 2 (comparação entre rotas reais alternativas — `Unijorge · Campus Paralela → Parque da Cidade`):**
-   - Compara a `Rota recomendada` (`14,40 km`), `Alternativa 1` (`14,29 km`) e `Menor distância` (`13,72 km`), identificando distintamente na interface a rota **Mais curta** (`13,72 km`) e a rota **Mais econômica** quando suas distâncias e perfis viários divergem.
+| `npm run test:browser` | Suíte Playwright completa em produção: Design System, M01, M03, M04, integração veicular, M05 determinístico + regressões e M05 ORS ao vivo | **PASS** (36/36) |
+| `git diff --check` | Integridade de finais de linha e espaços | **PASS** |
 
 ---
 
-## 7. Evidências visuais
+## 5. Limitações remanescentes
 
-Capturas geradas na validação em navegador de produção em `docs/validation/evidence/m05/`:
-
-- Planejamento desktop em trânsito moderado (`14,4 km`, alternativas e paradas): [planner-moderate-desktop.png](evidence/m05/planner-moderate-desktop.png)
-- Alteração para trânsito intenso / pico na mesma rota (`33,6 min`, `9` paradas, `0,72 L`): [planner-intense-desktop.png](evidence/m05/planner-intense-desktop.png)
-- Aba de trechos matemáticos com ponto crítico interior e fronteira: [planner-segments.png](evidence/m05/planner-segments.png)
-- Inspeção 3D do Polo na Via Expressa Paralela ACM e plano M06 confirmado: [planner-3d-vehicle.png](evidence/m05/planner-3d-vehicle.png)
-- Tema escuro Axis com extrusões 3D e preservação do canvas: [planner-dark-desktop.png](evidence/m05/planner-dark-desktop.png)
-- Layout mobile (`390×844`) sem overflow horizontal: [planner-mobile.png](evidence/m05/planner-mobile.png)
-- Transferência de trecho ao laboratório `/mathematics` com origem na rota e composição da viagem: [math-segment-transfer.png](evidence/m05/math-segment-transfer.png)
-
----
-
-## 8. Limitações científicas e técnicas
-
-- **Modelo energético simplificado:** cada trecho usa velocidade uniforme sem aceleração, frenagem regenerativa, start-stop, declividade do relevo de Salvador ou calibração experimental dos parâmetros veiculares.
-- **Trânsito e semáforos simulados:** não há leitura de tráfego em tempo real nem ciclos reais de semáforos; a consulta Overpass para semáforos OSM pode sofrer indisponibilidade momentânea (`502` de sobrecarga), acionando o fallback explícito de paradas simuladas.
-- **Otimização por trecho:** assume independência entre trechos sem acoplamento por prazo máximo de chegada.
-- **Preços:** referências estáticas cadastradas em `MARKET_PRICES`, editáveis manualmente, não cotações em tempo real.
-- **Execução temporal:** a animação de pré-visualização em 24 s é apenas inspeção geométrica; a simulação temporal sincronizada pertence ao M06.
+- **Execução temporal 3D em rota (M06):** a aba `Explorar trajeto` realiza apenas inspeção espacial ao longo da geometria; a simulação física temporal sincronizada com o `ConfirmedTripPlan` pertence ao M06.
+- **Comparação entre múltiplos cenários (M07):** `/comparison` apresenta o cenário identificado atual e consolida o escopo do M07, sem comparação multi-cenário completa nesta entrega.
+- **Simplificações físicas e de tráfego:** velocidade uniforme por trecho sem aceleração, frenagem regenerativa, start-stop, declividade topográfica ou calibração experimental em pista; tráfego e tempos semafóricos são determinísticos simulados; preços são referências cadastradas em `MARKET_PRICES`.
+- **Acessibilidade assistiva:** navegação por teclado e contraste WCAG foram verificados, permanecendo pendente o ensaio com leitor de tela real planejado para o M08.

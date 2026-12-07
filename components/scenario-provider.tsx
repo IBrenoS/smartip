@@ -14,8 +14,22 @@ import { calculateEnergy } from "@/lib/energy";
 import { evaluateStudy, INITIAL_STUDY_INPUT } from "@/lib/math-study";
 import type { MathStudy, StudyInput } from "@/lib/math-study";
 import type { ConfirmedTripPlan } from "@/lib/navigation/m06-contract";
+import type { OrsDirectionsResult, OrsRoute } from "@/lib/navigation/ors";
+import { DEFAULT_DESTINATION, DEFAULT_ORIGIN, isSameSelectedPoint } from "@/lib/navigation/places";
+import type { SelectedPoint } from "@/lib/navigation/places";
+import { segmentRoute } from "@/lib/navigation/segmentation";
+import type { SegmentedRoute } from "@/lib/navigation/segmentation";
+import { buildRouteStopEvents } from "@/lib/navigation/stops";
+import type { OsmTrafficSignal, RouteStopEvent } from "@/lib/navigation/stops";
+import { DEFAULT_TRAFFIC_CUSTOM } from "@/lib/navigation/traffic";
+import type { TrafficCondition, TrafficCustomConfig } from "@/lib/navigation/traffic";
+import { evaluateTrip } from "@/lib/navigation/trip-math";
+import type { TripEvaluation } from "@/lib/navigation/trip-math";
+
+export type SimulationMode = "planner" | "uniform";
 
 export type RouteSegmentOriginContext = {
+  routeIdentityKey: string;
   routeId: string;
   routeLabel: string;
   routeSource: "ors-live" | "offline-contingency";
@@ -26,13 +40,46 @@ export type RouteSegmentOriginContext = {
   roadName: string;
   waytypeLabel: string;
   trafficConditionLabel: string;
+  importedInput: StudyInput;
   tripSummary: {
     totalDistanceKm: number;
     comparisonTotalQuantity: number;
     optimumTotalQuantity: number;
     unit: "L" | "kWh";
+    gridTotalComparisonKwh: number | null;
+    gridTotalOptimumKwh: number | null;
     stopCount: number;
   };
+};
+
+export type ResolvedRouteBundle = {
+  routeIdentityKey: string;
+  origin: SelectedPoint;
+  destination: SelectedPoint;
+  directions: OrsDirectionsResult;
+  osmSignals: OsmTrafficSignal[];
+  signalsNote: string | null;
+  routeLatencyMs: number | null;
+  contingencyBanner: string | null;
+};
+
+export type EvaluatedRouteAlternative = {
+  route: OrsRoute;
+  segmented: SegmentedRoute;
+  stops: RouteStopEvent[];
+  evaluation: TripEvaluation;
+};
+
+export type TripPlannerState = {
+  draftOrigin: SelectedPoint;
+  draftDestination: SelectedPoint;
+  vehicleId: string;
+  energySource: EnergySource;
+  customPrices: Partial<Record<EnergySource, number>>;
+  trafficCondition: TrafficCondition;
+  customTraffic: TrafficCustomConfig;
+  resolvedRoute: ResolvedRouteBundle | null;
+  selectedRouteIndex: number;
 };
 
 function validateCandidate(
@@ -48,14 +95,55 @@ function validateCandidate(
   return calculateEnergy({ profile, source, scenario: { ...parameters, ...config }, price });
 }
 
+function validateTripCandidate(
+  resolvedRoute: ResolvedRouteBundle | null,
+  osmSignals: readonly OsmTrafficSignal[],
+  profileId: string,
+  source: EnergySource,
+  price: number,
+  condition: TrafficCondition,
+  customTraffic: TrafficCustomConfig,
+): EvaluatedRouteAlternative[] {
+  if (!Number.isFinite(price) || price < 0) {
+    throw new RangeError("Informe um preço finito e não negativo.");
+  }
+  // Valida também no estudo base para rejeitar preços extremos mesmo antes de haver rota consultada.
+  evaluateStudy({
+    profileId,
+    source,
+    distanceKm: 10,
+    referenceKmh: 60,
+    minKmh: 20,
+    maxKmh: 100,
+    price,
+  });
+  if (!resolvedRoute) return [];
+  return resolvedRoute.directions.routes.map((route) => {
+    const segmented = segmentRoute(route);
+    const stops = buildRouteStopEvents(segmented, osmSignals, condition, customTraffic);
+    const evaluation = evaluateTrip({
+      segmented,
+      stops,
+      profileId,
+      source,
+      price,
+      condition,
+      customTraffic,
+    });
+    return { route, segmented, stops, evaluation };
+  });
+}
+
 function validationMessage(cause: unknown) {
-  if (cause instanceof RangeError && cause.message === "Resultados energéticos excedem a faixa numérica finita")
+  if (cause instanceof RangeError && /faixa numérica finita|excedem a faixa/i.test(cause.message))
     return "Este preço gera um custo fora da faixa numérica calculável. O cenário anterior foi mantido.";
   return cause instanceof Error ? cause.message : "Não foi possível validar o cenário. O cenário anterior foi mantido.";
 }
 
 function SharedScenarioProviderInner({ children }: { children: React.ReactNode }) {
   const motion = useSimulation();
+  const [simulationMode, setSimulationMode] = useState<SimulationMode>("planner");
+
   const [mathStudy, setMathStudy] = useState<MathStudy>(() => ({
     id: "study-initial",
     input: INITIAL_STUDY_INPUT,
@@ -67,6 +155,11 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
   const updateMathStudy = useCallback((input: StudyInput) => {
     const result = evaluateStudy(input);
     setMathStudy((current) => ({ ...current, input, result }));
+  }, []);
+
+  const restoreInitialMathStudy = useCallback(() => {
+    const result = evaluateStudy(INITIAL_STUDY_INPUT);
+    setMathStudy((current) => ({ ...current, input: INITIAL_STUDY_INPUT, result }));
     setImportedSegmentContext(null);
   }, []);
 
@@ -88,7 +181,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     (plan: ConfirmedTripPlan): string | null => {
       if (motion.display.status === "running" || motion.display.status === "paused") {
         setConfirmedTripPlan(plan);
-        return "Plano de viagem confirmado para o M06. A execução uniforme em andamento foi preservada.";
+        return "Plano da viagem confirmado. A execução em andamento no experimento uniforme foi preservada.";
       }
       setConfirmedTripPlan(plan);
       return null;
@@ -96,6 +189,335 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     [motion.display.status],
   );
 
+  // Estado independente do planejamento geográfico em Salvador (preservado na navegação entre ambientes)
+  const [tripPlanner, setTripPlanner] = useState<TripPlannerState>({
+    draftOrigin: DEFAULT_ORIGIN,
+    draftDestination: DEFAULT_DESTINATION,
+    vehicleId: DEFAULT_VEHICLE.id,
+    energySource: DEFAULT_VEHICLE.scientificProfile.sources[0],
+    customPrices: {},
+    trafficCondition: "moderate",
+    customTraffic: DEFAULT_TRAFFIC_CUSTOM,
+    resolvedRoute: null,
+    selectedRouteIndex: 0,
+  });
+  const [tripEvaluationError, setTripEvaluationError] = useState<string | null>(null);
+
+  const tripVehicle: VehicleRecord = useMemo(
+    () => getVehicleById(tripPlanner.vehicleId) ?? DEFAULT_VEHICLE,
+    [tripPlanner.vehicleId],
+  );
+  const tripPrice = tripPlanner.customPrices[tripPlanner.energySource] ?? MARKET_PRICES[tripPlanner.energySource].value;
+
+  const tripEvaluated = useMemo<{
+    alternatives: EvaluatedRouteAlternative[];
+    error: string | null;
+  }>(() => {
+    if (!tripPlanner.resolvedRoute) return { alternatives: [], error: null };
+    try {
+      const alternatives = validateTripCandidate(
+        tripPlanner.resolvedRoute,
+        tripPlanner.resolvedRoute.osmSignals,
+        tripVehicle.id,
+        tripPlanner.energySource,
+        tripPrice,
+        tripPlanner.trafficCondition,
+        tripPlanner.customTraffic,
+      );
+      return { alternatives, error: null };
+    } catch (cause) {
+      return { alternatives: [], error: validationMessage(cause) };
+    }
+  }, [
+    tripPlanner.resolvedRoute,
+    tripVehicle.id,
+    tripPlanner.energySource,
+    tripPrice,
+    tripPlanner.trafficCondition,
+    tripPlanner.customTraffic,
+  ]);
+
+  const hasPendingEndpointChange = useMemo(() => {
+    if (!tripPlanner.resolvedRoute) return false;
+    return (
+      !isSameSelectedPoint(tripPlanner.draftOrigin, tripPlanner.resolvedRoute.origin) ||
+      !isSameSelectedPoint(tripPlanner.draftDestination, tripPlanner.resolvedRoute.destination)
+    );
+  }, [tripPlanner.draftOrigin, tripPlanner.draftDestination, tripPlanner.resolvedRoute]);
+
+  const setTripDraftEndpoints = useCallback(
+    (next: { origin?: SelectedPoint; destination?: SelectedPoint }) => {
+      setTripPlanner((prev) => ({
+        ...prev,
+        draftOrigin: next.origin ?? prev.draftOrigin,
+        draftDestination: next.destination ?? prev.draftDestination,
+      }));
+    },
+    [],
+  );
+
+  const swapTripDraftEndpoints = useCallback(() => {
+    setTripPlanner((prev) => ({
+      ...prev,
+      draftOrigin: prev.draftDestination,
+      draftDestination: prev.draftOrigin,
+    }));
+  }, []);
+
+  const setTripResolvedRoute = useCallback(
+    (bundle: ResolvedRouteBundle, syncDraftEndpoints = false): { ok: boolean; error?: string } => {
+      try {
+        validateTripCandidate(
+          bundle,
+          bundle.osmSignals,
+          tripPlanner.vehicleId,
+          tripPlanner.energySource,
+          tripPrice,
+          tripPlanner.trafficCondition,
+          tripPlanner.customTraffic,
+        );
+      } catch (cause) {
+        const message = validationMessage(cause);
+        setTripEvaluationError(message);
+        return { ok: false, error: message };
+      }
+      setTripPlanner((prev) => ({
+        ...prev,
+        draftOrigin: syncDraftEndpoints ? bundle.origin : prev.draftOrigin,
+        draftDestination: syncDraftEndpoints ? bundle.destination : prev.draftDestination,
+        resolvedRoute: bundle,
+        selectedRouteIndex: 0,
+      }));
+      setTripEvaluationError(null);
+      return { ok: true };
+    },
+    [
+      tripPlanner.vehicleId,
+      tripPlanner.energySource,
+      tripPrice,
+      tripPlanner.trafficCondition,
+      tripPlanner.customTraffic,
+    ],
+  );
+
+  const updateTripResolvedSignals = useCallback(
+    (routeIdentityKey: string, signals: OsmTrafficSignal[], note: string | null) => {
+      setTripPlanner((prev) => {
+        if (!prev.resolvedRoute || prev.resolvedRoute.routeIdentityKey !== routeIdentityKey) {
+          return prev;
+        }
+        try {
+          validateTripCandidate(
+            prev.resolvedRoute,
+            signals,
+            prev.vehicleId,
+            prev.energySource,
+            prev.customPrices[prev.energySource] ?? MARKET_PRICES[prev.energySource].value,
+            prev.trafficCondition,
+            prev.customTraffic,
+          );
+        } catch {
+          return prev;
+        }
+        return {
+          ...prev,
+          resolvedRoute: {
+            ...prev.resolvedRoute,
+            osmSignals: signals,
+            signalsNote: note,
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const setTripSelectedRouteIndex = useCallback((index: number) => {
+    setTripPlanner((prev) => ({
+      ...prev,
+      selectedRouteIndex: Math.max(0, index),
+    }));
+  }, []);
+
+  const selectTripVehicle = useCallback(
+    (targetId: string): { ok: boolean; error?: string; notice?: string } => {
+      const target = getVehicleById(targetId);
+      if (!target) return { ok: false, error: "Veículo não encontrado no catálogo." };
+      const nextSource = target.scientificProfile.sources.includes(tripPlanner.energySource)
+        ? tripPlanner.energySource
+        : target.scientificProfile.sources[0];
+      const nextPrice = tripPlanner.customPrices[nextSource] ?? MARKET_PRICES[nextSource].value;
+      try {
+        validateTripCandidate(
+          tripPlanner.resolvedRoute,
+          tripPlanner.resolvedRoute?.osmSignals ?? [],
+          target.id,
+          nextSource,
+          nextPrice,
+          tripPlanner.trafficCondition,
+          tripPlanner.customTraffic,
+        );
+      } catch (cause) {
+        const message = validationMessage(cause);
+        setTripEvaluationError(message);
+        return { ok: false, error: message };
+      }
+      setTripPlanner((prev) => ({
+        ...prev,
+        vehicleId: target.id,
+        energySource: nextSource,
+      }));
+      setTripEvaluationError(null);
+      return {
+        ok: true,
+        notice:
+          nextSource === tripPlanner.energySource
+            ? undefined
+            : `Combustível ou energia alterado para ${MARKET_PRICES[nextSource].label}, compatível com ${target.title}.`,
+      };
+    },
+    [
+      tripPlanner.resolvedRoute,
+      tripPlanner.energySource,
+      tripPlanner.customPrices,
+      tripPlanner.trafficCondition,
+      tripPlanner.customTraffic,
+    ],
+  );
+
+  const selectTripEnergySource = useCallback(
+    (nextSource: EnergySource): { ok: boolean; error?: string } => {
+      if (!tripVehicle.scientificProfile.sources.includes(nextSource)) {
+        return { ok: false, error: "Combustível ou energia incompatível com o veículo." };
+      }
+      const nextPrice = tripPlanner.customPrices[nextSource] ?? MARKET_PRICES[nextSource].value;
+      try {
+        validateTripCandidate(
+          tripPlanner.resolvedRoute,
+          tripPlanner.resolvedRoute?.osmSignals ?? [],
+          tripVehicle.id,
+          nextSource,
+          nextPrice,
+          tripPlanner.trafficCondition,
+          tripPlanner.customTraffic,
+        );
+      } catch (cause) {
+        const message = validationMessage(cause);
+        setTripEvaluationError(message);
+        return { ok: false, error: message };
+      }
+      setTripPlanner((prev) => ({ ...prev, energySource: nextSource }));
+      setTripEvaluationError(null);
+      return { ok: true };
+    },
+    [
+      tripVehicle,
+      tripPlanner.customPrices,
+      tripPlanner.resolvedRoute,
+      tripPlanner.trafficCondition,
+      tripPlanner.customTraffic,
+    ],
+  );
+
+  const setTripPrice = useCallback(
+    (nextPrice: number): { ok: boolean; error?: string } => {
+      try {
+        validateTripCandidate(
+          tripPlanner.resolvedRoute,
+          tripPlanner.resolvedRoute?.osmSignals ?? [],
+          tripVehicle.id,
+          tripPlanner.energySource,
+          nextPrice,
+          tripPlanner.trafficCondition,
+          tripPlanner.customTraffic,
+        );
+      } catch (cause) {
+        const message = validationMessage(cause);
+        setTripEvaluationError(message);
+        return { ok: false, error: message };
+      }
+      setTripPlanner((prev) => ({
+        ...prev,
+        customPrices: { ...prev.customPrices, [prev.energySource]: nextPrice },
+      }));
+      setTripEvaluationError(null);
+      return { ok: true };
+    },
+    [
+      tripPlanner.resolvedRoute,
+      tripVehicle.id,
+      tripPlanner.energySource,
+      tripPlanner.trafficCondition,
+      tripPlanner.customTraffic,
+    ],
+  );
+
+  const setTripTrafficCondition = useCallback(
+    (condition: TrafficCondition): { ok: boolean; error?: string } => {
+      try {
+        validateTripCandidate(
+          tripPlanner.resolvedRoute,
+          tripPlanner.resolvedRoute?.osmSignals ?? [],
+          tripVehicle.id,
+          tripPlanner.energySource,
+          tripPrice,
+          condition,
+          tripPlanner.customTraffic,
+        );
+      } catch (cause) {
+        const message = validationMessage(cause);
+        setTripEvaluationError(message);
+        return { ok: false, error: message };
+      }
+      setTripPlanner((prev) => ({ ...prev, trafficCondition: condition }));
+      setTripEvaluationError(null);
+      return { ok: true };
+    },
+    [
+      tripPlanner.resolvedRoute,
+      tripVehicle.id,
+      tripPlanner.energySource,
+      tripPrice,
+      tripPlanner.customTraffic,
+    ],
+  );
+
+  const setTripCustomTraffic = useCallback(
+    (custom: TrafficCustomConfig): { ok: boolean; error?: string } => {
+      const normalized: TrafficCustomConfig = {
+        speedOffsetKmh: Number.isFinite(custom.speedOffsetKmh) ? Math.max(-15, Math.min(20, custom.speedOffsetKmh)) : 0,
+        extraStopCount: Number.isFinite(custom.extraStopCount) ? Math.max(0, Math.min(10, Math.round(custom.extraStopCount))) : 0,
+        extraStopWaitS: Number.isFinite(custom.extraStopWaitS) ? Math.max(0, Math.min(300, custom.extraStopWaitS)) : 0,
+      };
+      try {
+        validateTripCandidate(
+          tripPlanner.resolvedRoute,
+          tripPlanner.resolvedRoute?.osmSignals ?? [],
+          tripVehicle.id,
+          tripPlanner.energySource,
+          tripPrice,
+          tripPlanner.trafficCondition,
+          normalized,
+        );
+      } catch (cause) {
+        const message = validationMessage(cause);
+        setTripEvaluationError(message);
+        return { ok: false, error: message };
+      }
+      setTripPlanner((prev) => ({ ...prev, customTraffic: normalized }));
+      setTripEvaluationError(null);
+      return { ok: true };
+    },
+    [
+      tripPlanner.resolvedRoute,
+      tripVehicle.id,
+      tripPlanner.energySource,
+      tripPrice,
+      tripPlanner.trafficCondition,
+    ],
+  );
+
+  // Estado da pista uniforme complementar (M01–M04)
   const [id, setId] = useState("session-initial");
   const [vehicleId, setVehicleId] = useState<string>(DEFAULT_VEHICLE.id);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(DEFAULT_VEHICLE.id);
@@ -138,7 +560,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
         return false;
       }
       if (options?.requireReady && motion.display.status !== "ready") {
-        setEnergyError("Reinicie a simulação antes de alterar o veículo ativo.");
+        setEnergyError("Reinicie o experimento uniforme antes de alterar o veículo ativo.");
         return false;
       }
       const nextSource = target.scientificProfile.sources.includes(energySource)
@@ -169,7 +591,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       setSelectedVehicleId(target.id);
       setEnergySource(nextSource);
       setEnergyError(null);
-      setEnergyNotice(nextSource === energySource ? null : `Fonte alterada para ${MARKET_PRICES[nextSource].label}, compatível com ${target.title}.`);
+      setEnergyNotice(nextSource === energySource ? null : `Combustível ou energia alterado para ${MARKET_PRICES[nextSource].label}, compatível com ${target.title}.`);
       setId(window.crypto.randomUUID());
       return true;
     },
@@ -250,7 +672,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
 
   const importSimulationToStudy = useCallback((): StudyInput | string => {
     const speed = motion.display.config.speedKmh;
-    if (speed <= 0) return "A simulação precisa de velocidade positiva para o estudo matemático.";
+    if (speed <= 0) return "O experimento uniforme precisa de velocidade positiva para o estudo matemático.";
     const candidate: StudyInput = {
       ...mathStudy.input,
       profileId: vehicle.id,
@@ -274,7 +696,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
   const applyStudyToSimulation = useCallback(
     (target: "comparison" | "optimum"): string | null => {
       if (motion.display.status !== "ready") {
-        return "A simulação está em andamento, pausada ou concluída. Reinicie-a explicitamente antes de aplicar outro cenário.";
+        return "O experimento uniforme está em andamento, pausado ou concluído. Reinicie-o antes de aplicar outro cenário.";
       }
       if (target === "optimum" && mathStudy.result.minimumSpeeds === "entire-interval") {
         return "Toda a faixa minimiza o consumo. Escolha a comparação ou defina uma distância positiva antes de aplicar uma condição ótima isolada.";
@@ -285,7 +707,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
         return "Veículo do estudo não encontrado no catálogo.";
       }
       if (!studyVehicle.scientificProfile.sources.includes(input.source)) {
-        return "O perfil confirmado não pode ser representado na simulação.";
+        return "O veículo confirmado não pode ser representado neste experimento.";
       }
       const speedKmh = target === "comparison" ? input.referenceKmh : mathStudy.result.minimum.speedKmh;
       const config: SimulationConfig = {
@@ -323,7 +745,8 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
 
   const applySelectedToStudy = useCallback((): string | null => {
     const source = selectedVehicle.scientificProfile.sources.includes(mathStudy.input.source)
-      ? mathStudy.input.source : selectedVehicle.scientificProfile.sources[0];
+      ? mathStudy.input.source
+      : selectedVehicle.scientificProfile.sources[0];
     const candidate: StudyInput = {
       ...mathStudy.input,
       profileId: selectedVehicle.id,
@@ -334,9 +757,11 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       const result = evaluateStudy(candidate);
       setMathStudy((current) => ({ ...current, input: candidate, result }));
       setImportedSegmentContext(null);
-      setCatalogNotice(source === mathStudy.input.source
-        ? `${selectedVehicle.title} aplicado ao estudo matemático confirmado.`
-        : `${selectedVehicle.title} aplicado ao estudo; fonte alterada para ${MARKET_PRICES[source].label}.`);
+      setCatalogNotice(
+        source === mathStudy.input.source
+          ? `${selectedVehicle.title} aplicado ao estudo matemático.`
+          : `${selectedVehicle.title} aplicado ao estudo; combustível ou energia alterado para ${MARKET_PRICES[source].label}.`,
+      );
       return null;
     } catch (cause) {
       const message = validationMessage(cause);
@@ -345,18 +770,30 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     }
   }, [selectedVehicle, mathStudy.input, customPrices]);
 
+  const applySelectedToTrip = useCallback((): string | null => {
+    const outcome = selectTripVehicle(selectedVehicle.id);
+    if (!outcome.ok) {
+      const msg = outcome.error ?? "Não foi possível aplicar o veículo à viagem.";
+      setCatalogNotice(msg);
+      return msg;
+    }
+    setSimulationMode("planner");
+    setCatalogNotice(outcome.notice ?? `${selectedVehicle.title} selecionado para o planejamento da viagem.`);
+    return null;
+  }, [selectTripVehicle, selectedVehicle]);
+
   const applySelectedToSimulation = useCallback((): string | null => {
     if (motion.display.status !== "ready") {
-      const message = "A simulação está em andamento, pausada ou concluída. Reinicie-a antes de aplicar o veículo selecionado.";
+      const message = "O experimento uniforme está em andamento, pausado ou concluído. Reinicie-o antes de aplicar outro veículo.";
       setCatalogNotice(message);
       return message;
     }
     if (!transitionVehicle(selectedVehicle.id, { requireReady: true })) {
-      const message = "O veículo selecionado não pôde ser aplicado à simulação; o cenário anterior foi mantido.";
+      const message = "O veículo selecionado não pôde ser aplicado; o cenário anterior foi mantido.";
       setCatalogNotice(message);
       return message;
     }
-    setCatalogNotice(`${selectedVehicle.title} aplicado à simulação.`);
+    setCatalogNotice(`${selectedVehicle.title} aplicado ao experimento uniforme.`);
     return null;
   }, [motion.display.status, selectedVehicle, transitionVehicle]);
 
@@ -369,8 +806,27 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       selectedVehicle,
       selectCatalogVehicle,
       applySelectedToStudy,
+      applySelectedToTrip,
       applySelectedToSimulation,
       catalogNotice,
+      simulationMode,
+      setSimulationMode,
+      tripPlanner,
+      tripVehicle,
+      tripPrice,
+      tripEvaluatedAlternatives: tripEvaluated.alternatives,
+      tripEvaluationError: tripEvaluationError ?? tripEvaluated.error,
+      hasPendingEndpointChange,
+      setTripDraftEndpoints,
+      swapTripDraftEndpoints,
+      setTripResolvedRoute,
+      updateTripResolvedSignals,
+      setTripSelectedRouteIndex,
+      selectTripVehicle,
+      selectTripEnergySource,
+      setTripPrice,
+      setTripTrafficCondition,
+      setTripCustomTraffic,
       motion,
       parameters,
       configure,
@@ -387,6 +843,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       setEnergyPrice,
       mathStudy,
       updateMathStudy,
+      restoreInitialMathStudy,
       importSimulationToStudy,
       applyStudyToSimulation,
       importedSegmentContext,
@@ -401,8 +858,27 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       selectedVehicle,
       selectCatalogVehicle,
       applySelectedToStudy,
+      applySelectedToTrip,
       applySelectedToSimulation,
       catalogNotice,
+      simulationMode,
+      tripPlanner,
+      tripVehicle,
+      tripPrice,
+      tripEvaluated.alternatives,
+      tripEvaluated.error,
+      tripEvaluationError,
+      hasPendingEndpointChange,
+      setTripDraftEndpoints,
+      swapTripDraftEndpoints,
+      setTripResolvedRoute,
+      updateTripResolvedSignals,
+      setTripSelectedRouteIndex,
+      selectTripVehicle,
+      selectTripEnergySource,
+      setTripPrice,
+      setTripTrafficCondition,
+      setTripCustomTraffic,
       motion,
       parameters,
       configure,
@@ -420,6 +896,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       setEnergyPrice,
       mathStudy,
       updateMathStudy,
+      restoreInitialMathStudy,
       importSimulationToStudy,
       applyStudyToSimulation,
       importedSegmentContext,
@@ -440,8 +917,27 @@ type SharedScenarioContextValue = {
   selectedVehicle: VehicleRecord;
   selectCatalogVehicle: (id: string) => boolean;
   applySelectedToStudy: () => string | null;
+  applySelectedToTrip: () => string | null;
   applySelectedToSimulation: () => string | null;
   catalogNotice: string | null;
+  simulationMode: SimulationMode;
+  setSimulationMode: (mode: SimulationMode) => void;
+  tripPlanner: TripPlannerState;
+  tripVehicle: VehicleRecord;
+  tripPrice: number;
+  tripEvaluatedAlternatives: EvaluatedRouteAlternative[];
+  tripEvaluationError: string | null;
+  hasPendingEndpointChange: boolean;
+  setTripDraftEndpoints: (next: { origin?: SelectedPoint; destination?: SelectedPoint }) => void;
+  swapTripDraftEndpoints: () => void;
+  setTripResolvedRoute: (bundle: ResolvedRouteBundle, syncDraftEndpoints?: boolean) => { ok: boolean; error?: string };
+  updateTripResolvedSignals: (routeIdentityKey: string, signals: OsmTrafficSignal[], note: string | null) => void;
+  setTripSelectedRouteIndex: (index: number) => void;
+  selectTripVehicle: (targetId: string) => { ok: boolean; error?: string; notice?: string };
+  selectTripEnergySource: (source: EnergySource) => { ok: boolean; error?: string };
+  setTripPrice: (price: number) => { ok: boolean; error?: string };
+  setTripTrafficCondition: (condition: TrafficCondition) => { ok: boolean; error?: string };
+  setTripCustomTraffic: (custom: TrafficCustomConfig) => { ok: boolean; error?: string };
   motion: ReturnType<typeof useSimulation>;
   parameters: PhysicsParameters;
   configure: (config: SimulationConfig) => void;
@@ -458,6 +954,7 @@ type SharedScenarioContextValue = {
   setEnergyPrice: (value: number) => boolean;
   mathStudy: MathStudy;
   updateMathStudy: (input: StudyInput) => void;
+  restoreInitialMathStudy: () => void;
   importSimulationToStudy: () => StudyInput | string;
   applyStudyToSimulation: (target: "comparison" | "optimum") => string | null;
   importedSegmentContext: RouteSegmentOriginContext | null;

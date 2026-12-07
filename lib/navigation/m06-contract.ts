@@ -25,6 +25,8 @@ export type ConfirmedTripPlan = {
     radiusM: number;
   };
   energySource: EnergySource;
+  kind: "combustion" | "electric";
+  unit: "L" | "kWh";
   price: number;
   priceUnit: "R$/L" | "R$/kWh";
   trafficCondition: TrafficCondition;
@@ -80,6 +82,8 @@ export function buildConfirmedTripPlan({
       radiusM: vehicle.asset.radiusM,
     },
     energySource: evaluation.source,
+    kind: evaluation.kind,
+    unit: evaluation.unit,
     price: evaluation.price,
     priceUnit: evaluation.priceUnit,
     trafficCondition: evaluation.trafficCondition,

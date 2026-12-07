@@ -135,7 +135,7 @@ export function createVehicleMapLayer(
           onStatus({
             ready: true,
             contractOk,
-            message: contractOk ? `${target.title} pronto` : `${target.title} com divergência de contrato`,
+            message: contractOk ? `${target.title} pronto` : `${target.title} incompatível na visualização 3D`,
           });
           map?.triggerRepaint();
         } catch {

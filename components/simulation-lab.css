@@ -1,30 +1,351 @@
-.studio{max-width:1920px;min-height:100%;padding:var(--axis-space-24);background:var(--axis-background);color:var(--axis-text-primary)}
-.studio .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--axis-space-16);padding:5px 4px 23px}
-.studio .eyebrow,.studio .sectionhead>span{color:var(--axis-accent);letter-spacing:.08em;font-size:12px;font-weight:500}
-.studio .topbar h1{font-size:32px;line-height:40px;letter-spacing:0;margin:4px 0}
-.studio .topbar p,.studio .hint{color:var(--axis-text-secondary);font-size:13px;line-height:1.5;margin:0}
-.studio .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,320px);grid-template-areas:"viewport controls" "inspector controls";gap:var(--axis-space-16);align-items:start}
-.studio .controls{grid-area:controls}.studio .viewport{grid-area:viewport;height:min(46vw,470px);min-height:400px}.studio .inspector{grid-area:inspector}
-.studio .panel{background:var(--axis-surface);border:1px solid var(--axis-divider);border-radius:var(--axis-radius-lg)}
-.studio .panel section{padding:var(--axis-space-16);border-bottom:1px solid var(--axis-divider)}.studio .panel section:last-child{border-bottom:0}
-.studio .sectionhead h2{color:var(--axis-text-primary);font-size:20px;line-height:28px;letter-spacing:0;margin:4px 0 12px}
-.studio .viewport{position:relative;min-width:0;width:100%;border:1px solid var(--axis-divider);border-radius:var(--axis-radius-lg);background:var(--axis-surface);overflow:hidden}
-.studio .viewport canvas{display:block}.studio .viewportbadge,.studio .viewportfooter,.studio .overlay{background:var(--axis-surface);color:var(--axis-text-secondary)}
-.studio .viewportbadge{position:absolute;z-index:2;top:18px;left:18px;padding:9px 12px;border:1px solid var(--axis-divider);border-radius:7px;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--axis-text-primary)}
-.studio .viewportfooter{position:absolute;bottom:0;left:0;right:0;padding:11px 16px;display:flex;gap:20px;border-top:1px solid var(--axis-divider);font-size:9px;font-weight:800;letter-spacing:.1em}
-.studio .overlay{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid var(--axis-divider);border-radius:10px;padding:16px 22px;text-align:center;min-width:220px}
-.studio .asset-warning{position:absolute;z-index:3;top:60px;left:18px;right:18px;max-width:490px;background:var(--axis-surface);border:1px solid var(--axis-warning);border-radius:7px;padding:9px 12px;font-size:11px}
-.studio .simulation-hud{position:absolute;z-index:2;top:64px;left:16px;padding:10px 12px;border-radius:var(--axis-radius-md);background:color-mix(in srgb,var(--axis-background) 86%,transparent);color:var(--axis-text-primary);font-size:13px}
-.studio .simulation-hud>span:first-child,.studio .simulation-hud small{display:block;color:var(--axis-text-secondary);font-size:11px}.studio .simulation-hud strong{font-size:40px;line-height:46px;font-weight:500;font-variant-numeric:tabular-nums}
-.studio .fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.studio .fieldrow label,.studio .fullfield{display:block;color:var(--axis-text-secondary);font-size:11px;font-weight:700}.studio .fullfield{margin-top:10px}
-.studio input,.studio select{display:block;width:100%;margin-top:6px;padding:9px 8px;border:1px solid var(--axis-control-border);border-radius:7px;background:var(--axis-surface-elevated);color:var(--axis-text-primary);font-size:13px}
-.studio input:focus-visible,.studio select:focus-visible,.studio button:focus-visible{outline:2px solid var(--axis-accent);outline-offset:2px}
-.studio .actions,.studio .viewgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
-.studio .actions button,.studio .viewgrid button,.studio .secondary{background:var(--axis-button-secondary-background);border:1px solid var(--axis-control-border);color:var(--axis-button-secondary-foreground);border-radius:8px;padding:10px 6px;font-size:12px;font-weight:700}
-.studio .actions button.primary{background:var(--axis-button-primary-background);border-color:var(--axis-button-primary-background);color:var(--axis-button-primary-foreground)}
-.studio button:disabled{opacity:.45;cursor:not-allowed}.studio .full{width:100%;margin-top:9px}.studio .hint{font-size:11px;margin:11px 0 0}.studio .error{color:var(--axis-destructive-background);font-size:11px}
-.studio .progress{height:8px;border-radius:8px;background:var(--axis-surface-elevated);overflow:hidden}.studio .progress>div{height:100%;background:var(--axis-accent);transition:width .1s linear}
-.studio .metricgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.studio .metricgrid>div{background:var(--axis-surface-elevated);border:1px solid var(--axis-divider);padding:10px;border-radius:7px;min-width:0}.studio .metricgrid span{display:block;font-size:10px;color:var(--axis-text-secondary);margin-bottom:6px}.studio .metricgrid strong{font-size:12px;overflow-wrap:anywhere}
-.studio .energy-config a{color:var(--axis-accent)}.studio .energy-sources{margin-top:14px;color:var(--axis-text-secondary);font-size:11px}.studio .energy-sources summary{cursor:pointer;color:var(--axis-accent)}
-@media(max-width:1150px){.studio .workspace{grid-template-columns:1fr;grid-template-areas:"viewport" "controls" "inspector"}.studio .viewport{height:420px}}
-@media(max-width:750px){.studio{padding:var(--axis-space-16)}.studio .topbar{align-items:flex-start;flex-direction:column}.studio .viewport{height:300px;min-height:300px}.studio .panel{min-width:0}.studio .viewportfooter{font-size:8px}}
+.studio {
+  max-width: 1680px;
+  margin: 0 auto;
+  color: var(--axis-text-primary);
+}
+.studio .topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--axis-space-16);
+  padding: 4px 0 16px;
+}
+.studio .eyebrow,
+.studio .sectionhead > span {
+  color: var(--axis-accent);
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
+}
+.studio .topbar h1 {
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: 0;
+  margin: 4px 0;
+}
+.studio .topbar p,
+.studio .hint {
+  color: var(--axis-text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0;
+}
+.studio .workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-areas:
+    "viewport controls"
+    "inspector inspector";
+  gap: var(--axis-space-16);
+  align-items: start;
+}
+.studio .viewport-column {
+  grid-area: viewport;
+  display: grid;
+  gap: var(--axis-space-8);
+  min-width: 0;
+}
+.studio .controls {
+  grid-area: controls;
+}
+.studio .inspector {
+  grid-area: inspector;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio .inspector section {
+  border-bottom: 0;
+  border-right: 1px solid var(--axis-divider);
+}
+.studio .inspector section:last-child {
+  border-right: 0;
+}
+.studio .panel {
+  background: var(--axis-surface);
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-lg);
+}
+.studio .panel section {
+  padding: var(--axis-space-16);
+  border-bottom: 1px solid var(--axis-divider);
+}
+.studio .panel section:last-child {
+  border-bottom: 0;
+}
+.studio .sectionhead h2 {
+  color: var(--axis-text-primary);
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0;
+  margin: 4px 0 10px;
+}
+.studio .viewport {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: clamp(340px, 46vh, 480px);
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-lg);
+  background: var(--axis-surface);
+  overflow: hidden;
+}
+.studio .viewport canvas {
+  display: block;
+}
+.studio .viewportbadge,
+.studio .viewportfooter,
+.studio .overlay {
+  background: var(--axis-surface);
+  color: var(--axis-text-secondary);
+}
+.studio .viewportbadge {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+  padding: 7px 10px;
+  border: 1px solid var(--axis-divider);
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--axis-text-primary);
+}
+.studio .viewportfooter {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--axis-divider);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.studio .viewport-camera-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--axis-surface);
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-md);
+}
+.studio .viewport-camera-bar .viewgrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 0;
+}
+.studio .viewport-camera-bar .viewgrid button,
+.studio .viewport-camera-bar .secondary {
+  padding: 7px 10px;
+}
+.studio .overlay {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--axis-divider);
+  border-radius: 10px;
+  padding: 16px 22px;
+  text-align: center;
+  min-width: 220px;
+}
+.studio .asset-warning {
+  position: absolute;
+  z-index: 3;
+  top: 56px;
+  left: 14px;
+  right: 14px;
+  max-width: 490px;
+  background: var(--axis-surface);
+  border: 1px solid var(--axis-warning);
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-size: 11px;
+}
+.studio .simulation-hud {
+  position: absolute;
+  z-index: 2;
+  top: 56px;
+  left: 14px;
+  padding: 9px 12px;
+  border-radius: var(--axis-radius-md);
+  background: color-mix(in srgb, var(--axis-background) 86%, transparent);
+  color: var(--axis-text-primary);
+  font-size: 13px;
+}
+.studio .simulation-hud > span:first-child,
+.studio .simulation-hud small {
+  display: block;
+  color: var(--axis-text-secondary);
+  font-size: 11px;
+}
+.studio .simulation-hud strong {
+  font-size: 36px;
+  line-height: 42px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.studio .fieldrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.studio .fieldrow--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.studio .fieldrow label,
+.studio .fullfield {
+  display: block;
+  color: var(--axis-text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+.studio .fullfield {
+  margin-top: 8px;
+}
+.studio input,
+.studio select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px;
+  border: 1px solid var(--axis-control-border);
+  border-radius: 7px;
+  background: var(--axis-surface-elevated);
+  color: var(--axis-text-primary);
+  font-size: 13px;
+}
+.studio input:focus-visible,
+.studio select:focus-visible,
+.studio button:focus-visible {
+  outline: 2px solid var(--axis-accent);
+  outline-offset: 2px;
+}
+.studio .actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 12px;
+}
+.studio .actions button,
+.studio .viewgrid button,
+.studio .secondary {
+  background: var(--axis-button-secondary-background);
+  border: 1px solid var(--axis-control-border);
+  color: var(--axis-button-secondary-foreground);
+  border-radius: 8px;
+  padding: 9px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.studio .viewgrid button[aria-pressed="true"] {
+  border-color: var(--axis-accent);
+  color: var(--axis-accent);
+}
+.studio .actions button.primary {
+  background: var(--axis-button-primary-background);
+  border-color: var(--axis-button-primary-background);
+  color: var(--axis-button-primary-foreground);
+}
+.studio button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.studio .full {
+  width: 100%;
+  margin-top: 9px;
+}
+.studio .hint {
+  font-size: 11px;
+  margin: 10px 0 0;
+}
+.studio .error {
+  color: var(--axis-destructive-background);
+  font-size: 11px;
+  margin-top: 8px;
+}
+.studio .progress {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--axis-surface-elevated);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.studio .progress > div {
+  height: 100%;
+  background: var(--axis-accent);
+  transition: width 0.1s linear;
+}
+.studio .metricgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.studio .metricgrid > div {
+  background: var(--axis-surface-elevated);
+  border: 1px solid var(--axis-divider);
+  padding: 9px 10px;
+  border-radius: 7px;
+  min-width: 0;
+}
+.studio .metricgrid span {
+  display: block;
+  font-size: 10px;
+  color: var(--axis-text-secondary);
+  margin-bottom: 4px;
+}
+.studio .metricgrid strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.studio .energy-config a {
+  color: var(--axis-accent);
+}
+@media (max-width: 1150px) {
+  .studio .workspace {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "viewport"
+      "controls"
+      "inspector";
+  }
+  .studio .inspector {
+    grid-template-columns: 1fr;
+  }
+  .studio .inspector section {
+    border-right: 0;
+    border-bottom: 1px solid var(--axis-divider);
+  }
+  .studio .inspector section:last-child {
+    border-bottom: 0;
+  }
+}
+@media (max-width: 600px) {
+  .studio .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .studio .viewport {
+    height: 290px;
+  }
+  .studio .fieldrow--three {
+    grid-template-columns: 1fr 1fr;
+  }
+  .studio .fieldrow--three label:last-child {
+    grid-column: span 2;
+  }
+  .studio .viewportfooter {
+    font-size: 9px;
+  }
+}

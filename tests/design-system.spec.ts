@@ -232,7 +232,7 @@ test("troca de tema do Axis não remonta viewport 3D nem reinicializa simulaçã
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/simulation");
+  await page.goto("/simulation?mode=uniform");
 
   await expect(page.locator(".viewport canvas")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Tema" })).toBeEnabled();

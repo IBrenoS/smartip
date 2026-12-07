@@ -17,8 +17,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "SmartTrip — Engineering Studio",
-  description: "Laboratório virtual de engenharia automotiva e Cálculo de Uma Variável",
+  title: "SmartTrip — Otimização no Cotidiano",
+  description: "Laboratório interativo de otimização de deslocamentos e Cálculo de Uma Variável",
 };
 
 export default function RootLayout({

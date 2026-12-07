@@ -5,13 +5,12 @@ import { useRouter } from "next/navigation";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { AxisBadge, AxisButton, useAxisTheme } from "@/components/axis";
 import { useSharedScenario } from "@/components/scenario-provider";
+import type { EvaluatedRouteAlternative } from "@/components/scenario-provider";
 import { CONTINGENCY_SCENARIOS, buildLocalFallbackMapStyle, loadContingencyScenario } from "@/lib/navigation/contingency";
 import type { ContingencyScenarioId } from "@/lib/navigation/contingency";
 import { buildConfirmedTripPlan } from "@/lib/navigation/m06-contract";
 import type { OrsDirectionsResult, OrsRoute } from "@/lib/navigation/ors";
 import {
-  DEFAULT_DESTINATION,
-  DEFAULT_ORIGIN,
   SALVADOR_CENTER,
   SUGGESTED_PLACES,
   formatCoordinateLabel,
@@ -19,24 +18,20 @@ import {
   isWithinSalvadorArea,
 } from "@/lib/navigation/places";
 import type { Coordinate, SelectedPoint } from "@/lib/navigation/places";
-import { routePosition, segmentRoute } from "@/lib/navigation/segmentation";
-import type { SegmentedRoute } from "@/lib/navigation/segmentation";
-import { buildRouteStopEvents } from "@/lib/navigation/stops";
-import type { OsmTrafficSignal, RouteStopEvent } from "@/lib/navigation/stops";
-import { DEFAULT_TRAFFIC_CUSTOM, TRAFFIC_PROFILES } from "@/lib/navigation/traffic";
-import type { TrafficCondition, TrafficCustomConfig } from "@/lib/navigation/traffic";
-import { evaluateTrip } from "@/lib/navigation/trip-math";
-import type { EvaluatedTripSegment, TripEvaluation } from "@/lib/navigation/trip-math";
+import { routePosition } from "@/lib/navigation/segmentation";
+import type { OsmTrafficSignal } from "@/lib/navigation/stops";
+import { TRAFFIC_PROFILES } from "@/lib/navigation/traffic";
+import type { TrafficCondition } from "@/lib/navigation/traffic";
+import type { EvaluatedTripSegment } from "@/lib/navigation/trip-math";
 import { MARKET_PRICES } from "@/lib/scientific-market-data";
 import type { EnergySource } from "@/lib/scientific-market-data";
-import { VEHICLES, getVehicleById } from "@/lib/vehicle-catalog";
-import type { VehicleRecord } from "@/lib/vehicle-catalog";
+import { VEHICLES } from "@/lib/vehicle-catalog";
 import { createVehicleMapLayer } from "./vehicle-layer";
 import type { VehicleMapLayer } from "./vehicle-layer";
 import "./navigation-planner.css";
 
 type MaplibreModule = typeof import("maplibre-gl");
-type DrawerTab = "plan" | "segments" | "stops" | "inspect";
+type DrawerTab = "plan" | "segments" | "stops" | "explore";
 type MapPickMode = "none" | "origin" | "destination";
 
 type GeocodeCandidate = {
@@ -44,13 +39,6 @@ type GeocodeCandidate = {
   address: string;
   coordinates: Coordinate;
   osmRef: string;
-};
-
-type EvaluatedAlternative = {
-  route: OrsRoute;
-  segmented: SegmentedRoute;
-  stops: RouteStopEvent[];
-  evaluation: TripEvaluation;
 };
 
 const fmt = (value: number, digits = 2) =>
@@ -101,25 +89,13 @@ function setBuildingLayersVisible(map: MapLibreMap, visible: boolean) {
 }
 
 function createFallbackStyleIcon(): ImageData {
-  const size = 32;
+  const size = 2;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Não foi possível gerar o ícone cartográfico alternativo.");
-
-  context.fillStyle = "#526273";
-  context.beginPath();
-  context.arc(size / 2, size / 2, 12, 0, Math.PI * 2);
-  context.fill();
-  context.strokeStyle = "#ffffff";
-  context.lineWidth = 3;
-  context.stroke();
-  context.fillStyle = "#ffffff";
-  context.beginPath();
-  context.arc(size / 2, size / 2, 3, 0, Math.PI * 2);
-  context.fill();
-
+  context.clearRect(0, 0, size, size);
   return context.getImageData(0, 0, size, size);
 }
 
@@ -127,6 +103,35 @@ export function NavigationPlanner() {
   const router = useRouter();
   const { resolvedTheme } = useAxisTheme();
   const shared = useSharedScenario();
+
+  const {
+    tripPlanner,
+    tripVehicle: activeVehicle,
+    tripPrice: activePrice,
+    tripEvaluatedAlternatives: evaluatedAlternatives,
+    tripEvaluationError,
+    hasPendingEndpointChange,
+    setTripDraftEndpoints,
+    swapTripDraftEndpoints,
+    setTripResolvedRoute,
+    updateTripResolvedSignals,
+    setTripSelectedRouteIndex,
+    selectTripVehicle,
+    selectTripEnergySource,
+    setTripPrice,
+    setTripTrafficCondition,
+    setTripCustomTraffic,
+  } = shared;
+
+  const {
+    draftOrigin,
+    draftDestination,
+    energySource: activeSource,
+    trafficCondition,
+    customTraffic,
+    resolvedRoute,
+    selectedRouteIndex,
+  } = tripPlanner;
 
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -136,6 +141,8 @@ export function NavigationPlanner() {
   const signalsAbortRef = useRef<AbortController | null>(null);
   const pickModeRef = useRef<MapPickMode>("none");
   const routeRequestSeqRef = useRef(0);
+  const activeVehicleRef = useRef(activeVehicle);
+  activeVehicleRef.current = activeVehicle;
 
   const [mapReady, setMapReady] = useState(false);
   const [mapStyleVersion, setMapStyleVersion] = useState(0);
@@ -153,8 +160,12 @@ export function NavigationPlanner() {
   const [mobileExpanded, setMobileExpanded] = useState(true);
   const [activeTab, setActiveTab] = useState<DrawerTab>("plan");
 
-  const [origin, setOrigin] = useState<SelectedPoint>(DEFAULT_ORIGIN);
-  const [destination, setDestination] = useState<SelectedPoint>(DEFAULT_DESTINATION);
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth <= 900) {
+      setMobileExpanded(false);
+    }
+  }, []);
+
   const [pickMode, setPickMode] = useState<MapPickMode>("none");
   pickModeRef.current = pickMode;
 
@@ -164,67 +175,49 @@ export function NavigationPlanner() {
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searchResults, setSearchResults] = useState<GeocodeCandidate[]>([]);
 
-  // Cenário veicular / energético sincronizado com ScenarioProvider quando simulação uniforme está pronta
-  const uniformLocked = shared.motion.display.status !== "ready";
-  const [plannerVehicleId, setPlannerVehicleId] = useState<string>(shared.vehicle.id);
-  const [plannerSource, setPlannerSource] = useState<EnergySource>(shared.energySource);
-  const [plannerPrices, setPlannerPrices] = useState<Partial<Record<EnergySource, number>>>({});
-  const [priceDraft, setPriceDraft] = useState<string>(() => String(shared.price));
+  const [priceDraft, setPriceDraft] = useState<string>(() => String(activePrice));
   const [priceError, setPriceError] = useState<string | null>(null);
+  const [vehicleNotice, setVehicleNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!uniformLocked) {
-      setPlannerVehicleId(shared.vehicle.id);
-      setPlannerSource(shared.energySource);
-      setPriceDraft(String(shared.price));
-      setPriceError(null);
-    }
-  }, [uniformLocked, shared.vehicle.id, shared.energySource, shared.price]);
+    setPriceDraft(String(activePrice));
+    setPriceError(null);
+  }, [activePrice, activeSource, activeVehicle.id]);
 
-  const activeVehicle: VehicleRecord = useMemo(
-    () => (uniformLocked ? getVehicleById(plannerVehicleId) ?? shared.vehicle : shared.vehicle),
-    [uniformLocked, plannerVehicleId, shared.vehicle],
-  );
-  const activeSource: EnergySource = uniformLocked ? plannerSource : shared.energySource;
-  const activePrice: number = uniformLocked
-    ? plannerPrices[activeSource] ?? MARKET_PRICES[activeSource].value
-    : shared.price;
-
-  const [trafficCondition, setTrafficCondition] = useState<TrafficCondition>("moderate");
-  const [customTraffic, setCustomTraffic] = useState<TrafficCustomConfig>(DEFAULT_TRAFFIC_CUSTOM);
-
-  const [directions, setDirections] = useState<OrsDirectionsResult | null>(null);
-  const [selectedRouteIndex, setSelectedRouteIndex] = useState(0);
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
-  const [routeLatencyMs, setRouteLatencyMs] = useState<number | null>(null);
-  const [contingencyBanner, setContingencyBanner] = useState<string | null>(null);
-
-  const [osmSignals, setOsmSignals] = useState<OsmTrafficSignal[]>([]);
-  const [signalsNote, setSignalsNote] = useState<string | null>(null);
-
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [closeZoom, setCloseZoom] = useState(false);
   const [planNotice, setPlanNotice] = useState<string | null>(null);
 
-  const evaluatedAlternatives: EvaluatedAlternative[] = useMemo(() => {
-    if (!directions) return [];
-    return directions.routes.map((route) => {
-      const segmented = segmentRoute(route);
-      const stops = buildRouteStopEvents(segmented, osmSignals, trafficCondition, customTraffic);
-      const evaluation = evaluateTrip({
-        segmented,
-        stops,
-        profileId: activeVehicle.id,
-        source: activeSource,
-        price: activePrice,
-        condition: trafficCondition,
-        customTraffic,
-      });
-      return { route, segmented, stops, evaluation };
-    });
-  }, [directions, osmSignals, trafficCondition, customTraffic, activeVehicle.id, activeSource, activePrice]);
+  const invalidateInFlightRouteRequests = useCallback(() => {
+    routeAbortRef.current?.abort();
+    signalsAbortRef.current?.abort();
+    routeRequestSeqRef.current++;
+    setRouteLoading(false);
+    setPlaying(false);
+  }, []);
+
+  const updateDraftOrigin = useCallback(
+    (point: SelectedPoint) => {
+      invalidateInFlightRouteRequests();
+      setTripDraftEndpoints({ origin: point });
+      setRouteError(null);
+      setPlanNotice(null);
+    },
+    [invalidateInFlightRouteRequests, setTripDraftEndpoints],
+  );
+
+  const updateDraftDestination = useCallback(
+    (point: SelectedPoint) => {
+      invalidateInFlightRouteRequests();
+      setTripDraftEndpoints({ destination: point });
+      setRouteError(null);
+      setPlanNotice(null);
+    },
+    [invalidateInFlightRouteRequests, setTripDraftEndpoints],
+  );
 
   const shortestAlternativeIndex = useMemo(() => {
     if (evaluatedAlternatives.length < 2) return null;
@@ -248,49 +241,61 @@ export function NavigationPlanner() {
     return best;
   }, [evaluatedAlternatives]);
 
-  const currentAlt = evaluatedAlternatives[selectedRouteIndex] ?? evaluatedAlternatives[0] ?? null;
+  const currentAlt: EvaluatedRouteAlternative | null =
+    evaluatedAlternatives[selectedRouteIndex] ?? evaluatedAlternatives[0] ?? null;
 
+  // Distâncias de acesso viário vinculadas estritamente à origem e destino do trajeto resolvido.
   const snapDistances = useMemo(() => {
-    if (!currentAlt) return null;
+    if (!currentAlt || !resolvedRoute) return null;
     const coords = currentAlt.route.coordinates;
     return {
-      originM: haversineMeters(origin.coordinates, coords[0]),
-      destinationM: haversineMeters(destination.coordinates, coords[coords.length - 1]),
+      originM: haversineMeters(resolvedRoute.origin.coordinates, coords[0]),
+      destinationM: haversineMeters(resolvedRoute.destination.coordinates, coords[coords.length - 1]),
     };
-  }, [currentAlt, origin.coordinates, destination.coordinates]);
+  }, [currentAlt, resolvedRoute]);
 
-  const fetchSignalsForRoutes = useCallback(async (routes: readonly OrsRoute[]) => {
-    signalsAbortRef.current?.abort();
-    const controller = new AbortController();
-    signalsAbortRef.current = controller;
-    const allCoords = routes.flatMap((r) => r.coordinates);
-    if (allCoords.length < 2) return;
-    const bbox = bboxFromCoordinates(allCoords);
-    try {
-      const response = await fetch("/api/navigation/traffic-signals", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bbox }),
-        signal: controller.signal,
-      });
-      const payload: unknown = await response.json();
-      if (controller.signal.aborted) return;
-      if (payload && typeof payload === "object") {
-        const record = payload as { signals?: OsmTrafficSignal[]; note?: string };
-        setOsmSignals(Array.isArray(record.signals) ? record.signals : []);
-        setSignalsNote(typeof record.note === "string" ? record.note : null);
+  const fetchSignalsForRoutes = useCallback(
+    async (routes: readonly OrsRoute[], routeIdentityKey: string, targetSeq: number) => {
+      signalsAbortRef.current?.abort();
+      const controller = new AbortController();
+      signalsAbortRef.current = controller;
+      const allCoords = routes.flatMap((r) => r.coordinates);
+      if (allCoords.length < 2) return;
+      const bbox = bboxFromCoordinates(allCoords);
+      try {
+        const response = await fetch("/api/navigation/traffic-signals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bbox }),
+          signal: controller.signal,
+        });
+        const payload: unknown = await response.json();
+        if (controller.signal.aborted || targetSeq !== routeRequestSeqRef.current) return;
+        if (payload && typeof payload === "object") {
+          const record = payload as { signals?: OsmTrafficSignal[]; note?: string };
+          updateTripResolvedSignals(
+            routeIdentityKey,
+            Array.isArray(record.signals) ? record.signals : [],
+            typeof record.note === "string" ? record.note : null,
+          );
+        }
+      } catch {
+        if (!controller.signal.aborted && targetSeq === routeRequestSeqRef.current) {
+          updateTripResolvedSignals(
+            routeIdentityKey,
+            [],
+            "Semáforos OSM indisponíveis; utilizando paradas simuladas.",
+          );
+        }
       }
-    } catch {
-      if (!controller.signal.aborted) {
-        setOsmSignals([]);
-        setSignalsNote("Semáforos OSM indisponíveis; utilizando paradas simuladas.");
-      }
-    }
-  }, []);
+    },
+    [updateTripResolvedSignals],
+  );
 
   const queryLiveRoutes = useCallback(
     async (reqOrigin: SelectedPoint, reqDestination: SelectedPoint) => {
       routeAbortRef.current?.abort();
+      signalsAbortRef.current?.abort();
       const controller = new AbortController();
       routeAbortRef.current = controller;
       const seq = ++routeRequestSeqRef.current;
@@ -321,45 +326,61 @@ export function NavigationPlanner() {
           throw new Error(message);
         }
         const parsed = payload as OrsDirectionsResult;
-        setRouteLatencyMs(Math.round(performance.now() - started));
-        setDirections(parsed);
-        setSelectedRouteIndex(0);
+        const routeIdentityKey = `${reqOrigin.coordinates[0].toFixed(5)},${reqOrigin.coordinates[1].toFixed(5)}->${reqDestination.coordinates[0].toFixed(5)},${reqDestination.coordinates[1].toFixed(5)}#${seq}`;
+        const outcome = setTripResolvedRoute({
+          routeIdentityKey,
+          origin: reqOrigin,
+          destination: reqDestination,
+          directions: parsed,
+          osmSignals: [],
+          signalsNote: null,
+          routeLatencyMs: Math.round(performance.now() - started),
+          contingencyBanner: null,
+        });
+        if (!outcome.ok) {
+          throw new Error(outcome.error ?? "Não foi possível avaliar os trechos desta rota.");
+        }
         setProgress(0);
-        setContingencyBanner(null);
         setPlanNotice(null);
-        void fetchSignalsForRoutes(parsed.routes);
+        void fetchSignalsForRoutes(parsed.routes, routeIdentityKey, seq);
       } catch (cause) {
         if (controller.signal.aborted || seq !== routeRequestSeqRef.current) return;
-        // Preserva o último cenário válido em caso de falha de consulta (Requisito 10).
+        // Preserva o último trajeto válido identificado corretamente em caso de falha.
         setRouteError(cause instanceof Error ? cause.message : "Falha ao consultar trajetos no ORS.");
       } finally {
         if (seq === routeRequestSeqRef.current) setRouteLoading(false);
       }
     },
-    [fetchSignalsForRoutes],
+    [fetchSignalsForRoutes, setTripResolvedRoute],
   );
 
   const activateContingency = useCallback(
     (scenarioId: ContingencyScenarioId) => {
-      routeAbortRef.current?.abort();
-      routeRequestSeqRef.current++;
+      invalidateInFlightRouteRequests();
       const loaded = loadContingencyScenario(scenarioId);
-      setOrigin(loaded.summary.origin);
-      setDestination(loaded.summary.destination);
-      setDirections(loaded.directions);
-      setSelectedRouteIndex(0);
-      setProgress(0);
-      setPlaying(false);
-      setRouteError(null);
-      setRouteLatencyMs(null);
-      setOsmSignals([]);
-      setSignalsNote("Modo offline: semáforos simulados sem consulta externa ao Overpass.");
-      setContingencyBanner(
-        `Contingência offline ativa · trajeto real coletado em ${loaded.summary.fetchedDate} (${loaded.summary.attribution}).`,
+      const routeIdentityKey = `contingency:${scenarioId}#${routeRequestSeqRef.current}`;
+      const outcome = setTripResolvedRoute(
+        {
+          routeIdentityKey,
+          origin: loaded.summary.origin,
+          destination: loaded.summary.destination,
+          directions: loaded.directions,
+          osmSignals: [],
+          signalsNote: "Modo offline: semáforos simulados sem consulta externa ao Overpass.",
+          routeLatencyMs: null,
+          contingencyBanner: `Contingência offline ativa · trajeto real coletado em ${loaded.summary.fetchedDate} (${loaded.summary.attribution}).`,
+        },
+        true,
       );
+      if (!outcome.ok) {
+        setRouteError(outcome.error ?? "Falha ao carregar cenário de contingência.");
+        return;
+      }
+      setProgress(0);
+      setRouteError(null);
       setPlanNotice(null);
     },
-    [],
+    [invalidateInFlightRouteRequests, setTripResolvedRoute],
   );
 
   // Inicialização única do MapLibre + camada 3D compartilhada
@@ -389,6 +410,7 @@ export function NavigationPlanner() {
           bearing: -15,
           maxPitch: 75,
           style: initialStyle,
+          attributionControl: { compact: true },
           canvasContextAttributes: { antialias: true },
         });
         mapRef.current = instance;
@@ -413,9 +435,8 @@ export function NavigationPlanner() {
             coordinates: coords,
             source: "map",
           };
-          setRouteError(null);
-          if (mode === "origin") setOrigin(point);
-          else setDestination(point);
+          if (mode === "origin") updateDraftOrigin(point);
+          else updateDraftDestination(point);
           setPickMode("none");
         });
 
@@ -433,11 +454,13 @@ export function NavigationPlanner() {
             duration: 0,
           });
           if (!instance.getLayer("smarttrip-vehicle-3d")) {
-            const vLayer = createVehicleMapLayer(library, activeVehicle, (status) => {
+            const vLayer = createVehicleMapLayer(library, activeVehicleRef.current, (status) => {
               if (!cancelled) setVehicleMessage(status.message);
             });
             vehicleLayerRef.current = vLayer;
             instance.addLayer(vLayer.layer);
+          } else {
+            vehicleLayerRef.current?.setVehicle(activeVehicleRef.current);
           }
           setMapReady(true);
           setMapStyleVersion((v) => v + 1);
@@ -499,12 +522,12 @@ export function NavigationPlanner() {
     }
   }, [resolvedTheme, mapTileFallback]);
 
-  // Atualiza GLB apenas quando o veículo selecionado muda
+  // Atualiza GLB apenas quando o veículo do trajeto muda
   useEffect(() => {
     vehicleLayerRef.current?.setVehicle(activeVehicle);
   }, [activeVehicle]);
 
-  // Renderiza alternativas, trechos coloridos por condição de trânsito e eventos de parada no mapa
+  // Renderiza alternativas, trechos coloridos por condição de trânsito e paradas da rota resolvida
   useEffect(() => {
     const map = mapRef.current;
     const maplibre = maplibreRef.current;
@@ -540,8 +563,8 @@ export function NavigationPlanner() {
         geometry: {
           type: "Point" as const,
           coordinates: [
-            currentAlt ? currentAlt.route.coordinates[0][0] : origin.coordinates[0],
-            currentAlt ? currentAlt.route.coordinates[0][1] : origin.coordinates[1],
+            currentAlt ? currentAlt.route.coordinates[0][0] : draftOrigin.coordinates[0],
+            currentAlt ? currentAlt.route.coordinates[0][1] : draftOrigin.coordinates[1],
           ],
         },
       },
@@ -553,10 +576,10 @@ export function NavigationPlanner() {
           coordinates: [
             currentAlt
               ? currentAlt.route.coordinates[currentAlt.route.coordinates.length - 1][0]
-              : destination.coordinates[0],
+              : draftDestination.coordinates[0],
             currentAlt
               ? currentAlt.route.coordinates[currentAlt.route.coordinates.length - 1][1]
-              : destination.coordinates[1],
+              : draftDestination.coordinates[1],
           ],
         },
       },
@@ -662,13 +685,7 @@ export function NavigationPlanner() {
             source: "smarttrip-stops-src",
             paint: {
               "circle-radius": 5,
-              "circle-color": [
-                "match",
-                ["get", "kind"],
-                "osm-traffic-signal",
-                "#f59e0b",
-                "#7c3aed",
-              ],
+              "circle-color": ["match", ["get", "kind"], "osm-traffic-signal", "#f59e0b", "#7c3aed"],
               "circle-stroke-color": "#ffffff",
               "circle-stroke-width": 1.5,
             },
@@ -710,19 +727,19 @@ export function NavigationPlanner() {
     currentAlt,
     evaluatedAlternatives,
     selectedRouteIndex,
-    origin.coordinates,
-    destination.coordinates,
+    draftOrigin.coordinates,
+    draftDestination.coordinates,
     trafficCondition,
     resolvedTheme,
   ]);
 
-  // Ajusta câmera ao carregar uma nova rota
+  // Ajusta câmera ao carregar ou restaurar uma rota
   const lastFittedRouteIdRef = useRef<string | null>(null);
   useEffect(() => {
     const map = mapRef.current;
     const maplibre = maplibreRef.current;
-    if (!map || !mapReady || !maplibre || !currentAlt) return;
-    const routeSignature = `${directions?.fetchedAtIso ?? ""}:${currentAlt.route.id}`;
+    if (!map || !mapReady || !maplibre || !currentAlt || !resolvedRoute) return;
+    const routeSignature = `${resolvedRoute.routeIdentityKey}:${currentAlt.route.id}`;
     if (lastFittedRouteIdRef.current === routeSignature) return;
     lastFittedRouteIdRef.current = routeSignature;
     const bounds = currentAlt.route.coordinates.reduce(
@@ -733,7 +750,7 @@ export function NavigationPlanner() {
       ),
     );
     map.fitBounds(bounds, { padding: 70, maxZoom: 15, duration: 400 });
-  }, [mapReady, currentAlt, directions?.fetchedAtIso]);
+  }, [mapReady, currentAlt, resolvedRoute]);
 
   // Atualiza pose 3D do veículo sobre a geometria da rota ativa
   useEffect(() => {
@@ -745,7 +762,7 @@ export function NavigationPlanner() {
     vehicleLayerRef.current?.setPose(pose);
   }, [currentAlt, progress, mapStyleVersion]);
 
-  // Pré-visualização geométrica (24 s) — não é simulação temporal sincronizada (M06)
+  // Prévia visual ao longo do traçado (apenas inspeção geométrica; não representa tempo real nem simulação física)
   useEffect(() => {
     if (!playing || !currentAlt) return;
     let frame = 0;
@@ -780,52 +797,41 @@ export function NavigationPlanner() {
   }, [playing, currentAlt, closeZoom]);
 
   function handleVehicleChange(nextId: string) {
-    const target = getVehicleById(nextId);
-    if (!target) return;
-    if (!uniformLocked) {
-      shared.selectVehicle(target.id);
+    const outcome = selectTripVehicle(nextId);
+    if (!outcome.ok) {
+      setPriceError(outcome.error ?? "Não foi possível aplicar o veículo ao planejamento.");
       return;
     }
-    setPlannerVehicleId(target.id);
-    if (!target.scientificProfile.sources.includes(plannerSource)) {
-      const nextSource = target.scientificProfile.sources[0];
-      setPlannerSource(nextSource);
-      setPriceDraft(String(plannerPrices[nextSource] ?? MARKET_PRICES[nextSource].value));
-    }
     setPriceError(null);
+    setVehicleNotice(outcome.notice ?? null);
   }
 
   function handleSourceChange(nextSource: EnergySource) {
-    if (!activeVehicle.scientificProfile.sources.includes(nextSource)) return;
-    if (!uniformLocked) {
-      shared.selectEnergySource(nextSource);
+    const outcome = selectTripEnergySource(nextSource);
+    if (!outcome.ok) {
+      setPriceError(outcome.error ?? "Combustível ou energia incompatível.");
       return;
     }
-    setPlannerSource(nextSource);
-    setPriceDraft(String(plannerPrices[nextSource] ?? MARKET_PRICES[nextSource].value));
     setPriceError(null);
+    setVehicleNotice(null);
   }
 
   function handlePriceChange(raw: string) {
     setPriceDraft(raw);
     const parsed = raw.trim() === "" ? NaN : Number(raw.replace(",", "."));
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      setPriceError("Informe um preço finito e não negativo. O último valor válido foi mantido.");
+    const outcome = setTripPrice(parsed);
+    if (!outcome.ok) {
+      setPriceError(outcome.error ?? "Informe um preço finito e não negativo. O último valor válido foi mantido.");
       return;
     }
-    if (!uniformLocked) {
-      const ok = shared.setEnergyPrice(parsed);
-      setPriceError(ok ? null : shared.energyError ?? "Preço fora da faixa calculável.");
-      return;
-    }
-    setPlannerPrices((prev) => ({ ...prev, [activeSource]: parsed }));
     setPriceError(null);
   }
 
   function swapEndpoints() {
-    setOrigin(destination);
-    setDestination(origin);
+    invalidateInFlightRouteRequests();
+    swapTripDraftEndpoints();
     setRouteError(null);
+    setPlanNotice(null);
   }
 
   async function searchPlaces() {
@@ -867,11 +873,10 @@ export function NavigationPlanner() {
       source: "geocode",
       osmRef: candidate.osmRef,
     };
-    if (target === "origin") setOrigin(point);
-    else setDestination(point);
+    if (target === "origin") updateDraftOrigin(point);
+    else updateDraftDestination(point);
     setSearchResults([]);
     setSearchQuery("");
-    setRouteError(null);
   }
 
   function goToPosition(fraction: number, zoomOverride?: number) {
@@ -902,37 +907,39 @@ export function NavigationPlanner() {
   }
 
   function studySegmentInLab(seg: EvaluatedTripSegment) {
-    if (!currentAlt || !directions) return;
-    const outcome = shared.importRouteSegmentToStudy(
-      {
-        profileId: activeVehicle.id,
-        source: activeSource,
-        distanceKm: Number(seg.distanceKm.toFixed(4)),
-        referenceKmh: seg.band.comparisonKmh,
-        minKmh: seg.band.minKmh,
-        maxKmh: seg.band.maxKmh,
-        price: activePrice,
+    if (!currentAlt || !resolvedRoute) return;
+    const studyInput = {
+      profileId: activeVehicle.id,
+      source: activeSource,
+      distanceKm: Number(seg.distanceKm.toFixed(4)),
+      referenceKmh: seg.band.comparisonKmh,
+      minKmh: seg.band.minKmh,
+      maxKmh: seg.band.maxKmh,
+      price: activePrice,
+    };
+    const outcome = shared.importRouteSegmentToStudy(studyInput, {
+      routeIdentityKey: resolvedRoute.routeIdentityKey,
+      routeId: currentAlt.route.id,
+      routeLabel: currentAlt.route.label,
+      routeSource: resolvedRoute.directions.source,
+      originLabel: resolvedRoute.origin.label,
+      destinationLabel: resolvedRoute.destination.label,
+      segmentIndex: seg.index,
+      segmentCount: currentAlt.evaluation.segments.length,
+      roadName: seg.roadName,
+      waytypeLabel: seg.waytypeLabel,
+      trafficConditionLabel: TRAFFIC_PROFILES[trafficCondition].label,
+      importedInput: studyInput,
+      tripSummary: {
+        totalDistanceKm: currentAlt.evaluation.distanceKm,
+        comparisonTotalQuantity: currentAlt.evaluation.comparison.totalQuantity,
+        optimumTotalQuantity: currentAlt.evaluation.optimum.totalQuantity,
+        unit: currentAlt.evaluation.unit,
+        gridTotalComparisonKwh: currentAlt.evaluation.comparison.totalGridKwh,
+        gridTotalOptimumKwh: currentAlt.evaluation.optimum.totalGridKwh,
+        stopCount: currentAlt.evaluation.stops.length,
       },
-      {
-        routeId: currentAlt.route.id,
-        routeLabel: currentAlt.route.label,
-        routeSource: directions.source,
-        originLabel: origin.label,
-        destinationLabel: destination.label,
-        segmentIndex: seg.index,
-        segmentCount: currentAlt.evaluation.segments.length,
-        roadName: seg.roadName,
-        waytypeLabel: seg.waytypeLabel,
-        trafficConditionLabel: TRAFFIC_PROFILES[trafficCondition].label,
-        tripSummary: {
-          totalDistanceKm: currentAlt.evaluation.distanceKm,
-          comparisonTotalQuantity: currentAlt.evaluation.comparison.totalQuantity,
-          optimumTotalQuantity: currentAlt.evaluation.optimum.totalQuantity,
-          unit: currentAlt.evaluation.unit,
-          stopCount: currentAlt.evaluation.stops.length,
-        },
-      },
-    );
+    });
     if (typeof outcome === "string") {
       setPlanNotice(outcome);
       return;
@@ -940,20 +947,34 @@ export function NavigationPlanner() {
     router.push("/mathematics");
   }
 
-  function confirmPlanForM06() {
-    if (!currentAlt || !directions) return;
+  function studyRepresentativeSegmentInLab() {
+    if (!currentAlt) return;
+    const longest = currentAlt.evaluation.segments.reduce((best, seg) =>
+      seg.distanceKm > best.distanceKm ? seg : best,
+    );
+    studySegmentInLab(longest);
+  }
+
+  function confirmTripPlanAction() {
+    if (!currentAlt || !resolvedRoute) return;
+    if (hasPendingEndpointChange) {
+      setPlanNotice(
+        "Origem ou destino foram alterados. Consulte a nova rota antes de confirmar o plano da viagem.",
+      );
+      return;
+    }
     const plan = buildConfirmedTripPlan({
       planId: `plan-${Date.now()}`,
-      routeSource: directions.source,
-      origin,
-      destination,
+      routeSource: resolvedRoute.directions.source,
+      origin: resolvedRoute.origin,
+      destination: resolvedRoute.destination,
       segmented: currentAlt.segmented,
       evaluation: currentAlt.evaluation,
     });
     const warning = shared.confirmTripPlan(plan);
     setPlanNotice(
       warning ??
-        `Plano confirmado para o M06 (${plan.vehicle.title}, ${fmt(plan.geometry.orsSummaryDistanceM / 1000)} km, ${plan.segments.length} trechos e ${plan.stopEvents.length} paradas).`,
+        `Plano da viagem confirmado (${plan.vehicle.title}, ${fmt(plan.geometry.orsSummaryDistanceM / 1000)} km, ${plan.segments.length} trechos e ${plan.stopEvents.length} paradas).`,
     );
   }
 
@@ -1054,7 +1075,9 @@ export function NavigationPlanner() {
         </div>
 
         <div className="nav-planner__map-attribution-bar">
-          <span>{mapNotice} · {vehicleMessage}</span>
+          <span>
+            {mapNotice} · {vehicleMessage}
+          </span>
           <span>
             {mapTileFallback
               ? "Base de ruas indisponível sem tiles · Rotas: © openrouteservice / HeiGIT"
@@ -1066,7 +1089,7 @@ export function NavigationPlanner() {
       <aside className={`nav-planner__drawer ${mobileExpanded ? "nav-planner__drawer--expanded" : ""}`}>
         <div className="nav-planner__drawer-header">
           <div>
-            <span className="nav-planner__eyebrow">PLANEJAMENTO EM SALVADOR · M05</span>
+            <span className="nav-planner__eyebrow">PLANEJAMENTO EM SALVADOR</span>
             <h2>Trajeto e otimização</h2>
           </div>
           <AxisButton
@@ -1078,6 +1101,22 @@ export function NavigationPlanner() {
             {mobileExpanded ? "Recolher painel" : "Expandir painel"}
           </AxisButton>
         </div>
+
+        {resolvedRoute && (
+          <div
+            className={`nav-planner__route-identity ${hasPendingEndpointChange ? "nav-planner__route-identity--stale" : ""}`}
+            role="status"
+          >
+            <strong>
+              Trajeto exibido: {resolvedRoute.origin.label} → {resolvedRoute.destination.label}
+            </strong>
+            {hasPendingEndpointChange && (
+              <span>
+                Edição pendente ({draftOrigin.label} → {draftDestination.label}). Consulte a nova rota para atualizar o mapa e os cálculos.
+              </span>
+            )}
+          </div>
+        )}
 
         {evalSummary && (
           <div className="nav-planner__kpis" aria-label="Resumo energético do trajeto">
@@ -1113,7 +1152,7 @@ export function NavigationPlanner() {
               ["plan", "Planejar"],
               ["segments", `Trechos (${evalSummary?.segments.length ?? 0})`],
               ["stops", `Paradas (${evalSummary?.stops.length ?? 0})`],
-              ["inspect", "3D e M06"],
+              ["explore", "Explorar trajeto"],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -1133,53 +1172,61 @@ export function NavigationPlanner() {
           {activeTab === "plan" && (
             <div className="nav-planner__section">
               <div className="nav-planner__endpoints">
-                <label>
-                  Origem
-                  <select
-                    aria-label="Origem sugerida"
-                    value={SUGGESTED_PLACES.find((p) => p.label === origin.label)?.id ?? "custom"}
-                    onChange={(event) => {
-                      const found = SUGGESTED_PLACES.find((p) => p.id === event.target.value);
-                      if (found) setOrigin({ label: found.label, coordinates: found.coordinates, source: "suggested", osmRef: found.osmRef });
-                    }}
-                  >
-                    {SUGGESTED_PLACES.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label}
-                      </option>
-                    ))}
-                    {!SUGGESTED_PLACES.some((p) => p.label === origin.label) && (
-                      <option value="custom">{origin.label}</option>
-                    )}
-                  </select>
-                </label>
+                <div className="nav-planner__two-col">
+                  <label>
+                    Origem
+                    <select
+                      aria-label="Origem sugerida"
+                      value={SUGGESTED_PLACES.find((p) => p.label === draftOrigin.label)?.id ?? "custom"}
+                      onChange={(event) => {
+                        const found = SUGGESTED_PLACES.find((p) => p.id === event.target.value);
+                        if (found)
+                          updateDraftOrigin({
+                            label: found.label,
+                            coordinates: found.coordinates,
+                            source: "suggested",
+                            osmRef: found.osmRef,
+                          });
+                      }}
+                    >
+                      {SUGGESTED_PLACES.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.label}
+                        </option>
+                      ))}
+                      {!SUGGESTED_PLACES.some((p) => p.label === draftOrigin.label) && (
+                        <option value="custom">{draftOrigin.label}</option>
+                      )}
+                    </select>
+                  </label>
 
-                <label>
-                  Destino
-                  <select
-                    aria-label="Destino sugerido"
-                    value={SUGGESTED_PLACES.find((p) => p.label === destination.label)?.id ?? "custom"}
-                    onChange={(event) => {
-                      const found = SUGGESTED_PLACES.find((p) => p.id === event.target.value);
-                      if (found)
-                        setDestination({
-                          label: found.label,
-                          coordinates: found.coordinates,
-                          source: "suggested",
-                          osmRef: found.osmRef,
-                        });
-                    }}
-                  >
-                    {SUGGESTED_PLACES.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label}
-                      </option>
-                    ))}
-                    {!SUGGESTED_PLACES.some((p) => p.label === destination.label) && (
-                      <option value="custom">{destination.label}</option>
-                    )}
-                  </select>
-                </label>
+                  <label>
+                    Destino
+                    <select
+                      aria-label="Destino sugerido"
+                      value={SUGGESTED_PLACES.find((p) => p.label === draftDestination.label)?.id ?? "custom"}
+                      onChange={(event) => {
+                        const found = SUGGESTED_PLACES.find((p) => p.id === event.target.value);
+                        if (found)
+                          updateDraftDestination({
+                            label: found.label,
+                            coordinates: found.coordinates,
+                            source: "suggested",
+                            osmRef: found.osmRef,
+                          });
+                      }}
+                    >
+                      {SUGGESTED_PLACES.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.label}
+                        </option>
+                      ))}
+                      {!SUGGESTED_PLACES.some((p) => p.label === draftDestination.label) && (
+                        <option value="custom">{draftDestination.label}</option>
+                      )}
+                    </select>
+                  </label>
+                </div>
 
                 <div className="nav-planner__row">
                   <AxisButton variant="secondary" size="small" onClick={swapEndpoints}>
@@ -1203,7 +1250,7 @@ export function NavigationPlanner() {
 
                 <div className="nav-planner__search">
                   <label>
-                    Pesquisar local em Salvador (OSM Nominatim)
+                    Pesquisar local em Salvador
                     <div className="nav-planner__search-bar">
                       <select
                         aria-label="Aplicar busca em"
@@ -1247,8 +1294,8 @@ export function NavigationPlanner() {
                 </div>
 
                 <div className="nav-planner__actions">
-                  <AxisButton onClick={() => void queryLiveRoutes(origin, destination)}>
-                    {routeLoading ? "Atualizar consulta ORS" : "Consultar rota no ORS"}
+                  <AxisButton onClick={() => void queryLiveRoutes(draftOrigin, draftDestination)}>
+                    {routeLoading ? "Consultando rota…" : "Consultar rota no ORS"}
                   </AxisButton>
                   <select
                     aria-label="Contingência offline"
@@ -1259,7 +1306,7 @@ export function NavigationPlanner() {
                       event.target.value = "";
                     }}
                   >
-                    <option value="">Carregar contingência offline…</option>
+                    <option value="">Carregar trajeto salvo (offline)…</option>
                     {CONTINGENCY_SCENARIOS.map((sc) => (
                       <option key={sc.id} value={sc.id}>
                         {sc.title}
@@ -1273,32 +1320,28 @@ export function NavigationPlanner() {
                     {routeError}
                   </p>
                 )}
-                {contingencyBanner && (
+                {resolvedRoute?.contingencyBanner && (
                   <p className="nav-planner__notice" role="status">
-                    {contingencyBanner}
+                    {resolvedRoute.contingencyBanner}
                   </p>
                 )}
-                {directions?.singleRouteNote && (
-                  <p className="nav-planner__note">{directions.singleRouteNote}</p>
+                {resolvedRoute?.directions.singleRouteNote && (
+                  <p className="nav-planner__note">{resolvedRoute.directions.singleRouteNote}</p>
                 )}
-                {snapDistances && (
+                {snapDistances && resolvedRoute && (
                   <p className="nav-planner__note">
-                    Acesso viário ORS: origem ajustada em {fmt(snapDistances.originM, 0)} m · destino em{" "}
-                    {fmt(snapDistances.destinationM, 0)} m ({routeLatencyMs !== null ? `${routeLatencyMs} ms` : "offline"}).
+                    Acesso viário ({resolvedRoute.origin.label} → {resolvedRoute.destination.label}): origem a{" "}
+                    {fmt(snapDistances.originM, 0)} m · destino a {fmt(snapDistances.destinationM, 0)} m (
+                    {resolvedRoute.routeLatencyMs !== null ? `${resolvedRoute.routeLatencyMs} ms` : "offline"}).
                   </p>
                 )}
               </div>
 
               <div className="nav-planner__group">
-                <h3>Veículo e energia</h3>
-                {uniformLocked && (
-                  <p className="nav-planner__note">
-                    Simulação uniforme em andamento/pausada preservada; alterações aqui não interrompem a execução ativa.
-                  </p>
-                )}
+                <h3>Veículo e combustível</h3>
                 <div className="nav-planner__two-col">
                   <label>
-                    Veículo do catálogo
+                    Modelo do veículo
                     <select
                       aria-label="Veículo do trajeto"
                       value={activeVehicle.id}
@@ -1314,7 +1357,7 @@ export function NavigationPlanner() {
                   <label>
                     Combustível ou energia
                     <select
-                      aria-label="Fonte energética do trajeto"
+                      aria-label="Combustível ou energia do trajeto"
                       value={activeSource}
                       onChange={(e) => handleSourceChange(e.target.value as EnergySource)}
                     >
@@ -1327,7 +1370,7 @@ export function NavigationPlanner() {
                   </label>
                 </div>
                 <label>
-                  Preço unitário ({MARKET_PRICES[activeSource].unit} · referência cadastrada, não é cotação em tempo real)
+                  Preço unitário ({MARKET_PRICES[activeSource].unit} · referência em Salvador)
                   <input
                     type="number"
                     step="0.01"
@@ -1337,11 +1380,20 @@ export function NavigationPlanner() {
                     onChange={(e) => handlePriceChange(e.target.value)}
                   />
                 </label>
-                {priceError && <p className="nav-planner__error">{priceError}</p>}
+                {vehicleNotice && (
+                  <p className="nav-planner__note" role="status">
+                    {vehicleNotice}
+                  </p>
+                )}
+                {(priceError || tripEvaluationError) && (
+                  <p className="nav-planner__error" role="alert">
+                    {priceError ?? tripEvaluationError}
+                  </p>
+                )}
               </div>
 
               <div className="nav-planner__group">
-                <h3>Condição simulada de trânsito</h3>
+                <h3>Condição de trânsito simulada</h3>
                 <div className="nav-planner__traffic-pills" role="radiogroup" aria-label="Condição simulada de trânsito">
                   {(["free", "moderate", "intense"] as const).map((cond) => (
                     <button
@@ -1350,7 +1402,7 @@ export function NavigationPlanner() {
                       role="radio"
                       aria-checked={trafficCondition === cond}
                       className={`nav-planner__pill ${trafficCondition === cond ? "nav-planner__pill--active" : ""}`}
-                      onClick={() => setTrafficCondition(cond)}
+                      onClick={() => setTripTrafficCondition(cond)}
                     >
                       <i className="nav-planner__swatch" style={{ background: TRAFFIC_PROFILES[cond].mapColor }} />
                       {TRAFFIC_PROFILES[cond].shortLabel}
@@ -1360,7 +1412,7 @@ export function NavigationPlanner() {
                 <p className="nav-planner__note">{TRAFFIC_PROFILES[trafficCondition].description}</p>
 
                 <details className="nav-planner__details-box">
-                  <summary>Configuração complementar de trânsito e paradas</summary>
+                  <summary>Ajuste complementar de velocidades e paradas</summary>
                   <div className="nav-planner__two-col">
                     <label>
                       Ajuste de velocidade (km/h)
@@ -1370,7 +1422,7 @@ export function NavigationPlanner() {
                         max="20"
                         value={customTraffic.speedOffsetKmh}
                         onChange={(e) =>
-                          setCustomTraffic((prev) => ({ ...prev, speedOffsetKmh: Number(e.target.value) || 0 }))
+                          setTripCustomTraffic({ ...customTraffic, speedOffsetKmh: Number(e.target.value) || 0 })
                         }
                       />
                     </label>
@@ -1382,7 +1434,10 @@ export function NavigationPlanner() {
                         max="10"
                         value={customTraffic.extraStopCount}
                         onChange={(e) =>
-                          setCustomTraffic((prev) => ({ ...prev, extraStopCount: Math.max(0, Number(e.target.value) || 0) }))
+                          setTripCustomTraffic({
+                            ...customTraffic,
+                            extraStopCount: Math.max(0, Number(e.target.value) || 0),
+                          })
                         }
                       />
                     </label>
@@ -1395,7 +1450,10 @@ export function NavigationPlanner() {
                       max="300"
                       value={customTraffic.extraStopWaitS}
                       onChange={(e) =>
-                        setCustomTraffic((prev) => ({ ...prev, extraStopWaitS: Math.max(0, Number(e.target.value) || 0) }))
+                        setTripCustomTraffic({
+                          ...customTraffic,
+                          extraStopWaitS: Math.max(0, Number(e.target.value) || 0),
+                        })
                       }
                     />
                   </label>
@@ -1404,7 +1462,7 @@ export function NavigationPlanner() {
 
               {evaluatedAlternatives.length > 0 && (
                 <div className="nav-planner__group">
-                  <h3>Rotas analisadas ({evaluatedAlternatives.length})</h3>
+                  <h3>Alternativas de trajeto ({evaluatedAlternatives.length})</h3>
                   <div className="nav-planner__alternatives">
                     {evaluatedAlternatives.map((alt, idx) => {
                       const isShortest = shortestAlternativeIndex === idx;
@@ -1415,7 +1473,7 @@ export function NavigationPlanner() {
                           type="button"
                           className={`nav-planner__alt-card ${idx === selectedRouteIndex ? "nav-planner__alt-card--active" : ""}`}
                           onClick={() => {
-                            setSelectedRouteIndex(idx);
+                            setTripSelectedRouteIndex(idx);
                             setProgress(0);
                             setPlaying(false);
                           }}
@@ -1429,6 +1487,7 @@ export function NavigationPlanner() {
                           </div>
                           <div className="nav-planner__alt-metrics">
                             <span>{fmt(alt.evaluation.distanceKm)} km</span>
+                            <span>{fmt(alt.evaluation.optimum.totalDurationH * 60, 1)} min</span>
                             <span>
                               Ótimo: {fmt(alt.evaluation.optimum.totalQuantity)} {alt.evaluation.unit}
                             </span>
@@ -1443,30 +1502,17 @@ export function NavigationPlanner() {
 
               {evalSummary && (
                 <div className="nav-planner__group">
-                  <h3>Composição comparativa do deslocamento</h3>
+                  <h3>Resultado da viagem e cálculos</h3>
                   <dl className="nav-planner__breakdown">
                     <div>
-                      <dt>Duração estimada pelo ORS</dt>
-                      <dd>{fmtMin(evalSummary.orsEstimatedDurationS)}</dd>
-                    </div>
-                    <div>
-                      <dt>SmartTrip · comparação</dt>
+                      <dt>Duração estimada (ORS · viagem original · otimizada)</dt>
                       <dd>
-                        {fmt(evalSummary.comparison.totalDurationH * 60, 1)} min (mov.{" "}
-                        {fmt(evalSummary.comparison.movingDurationH * 60, 1)} + parado{" "}
-                        {fmt(evalSummary.comparison.stopDurationH * 60, 1)} min)
+                        {fmtMin(evalSummary.orsEstimatedDurationS)} · {fmt(evalSummary.comparison.totalDurationH * 60, 1)} min →{" "}
+                        {fmt(evalSummary.optimum.totalDurationH * 60, 1)} min
                       </dd>
                     </div>
                     <div>
-                      <dt>SmartTrip · otimizado</dt>
-                      <dd>
-                        {fmt(evalSummary.optimum.totalDurationH * 60, 1)} min (mov.{" "}
-                        {fmt(evalSummary.optimum.movingDurationH * 60, 1)} + parado{" "}
-                        {fmt(evalSummary.optimum.stopDurationH * 60, 1)} min)
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Consumo em movimento (comp. → ótimo)</dt>
+                      <dt>Consumo em movimento (viagem original → otimizada)</dt>
                       <dd>
                         {fmt(evalSummary.comparison.movingQuantity)} → {fmt(evalSummary.optimum.movingQuantity)}{" "}
                         {evalSummary.unit}
@@ -1481,7 +1527,7 @@ export function NavigationPlanner() {
                     </div>
                     {evalSummary.kind === "electric" && evalSummary.optimum.totalGridKwh !== null && (
                       <div>
-                        <dt>Energia da rede (com η recarga)</dt>
+                        <dt>Energia da rede (com η de recarga)</dt>
                         <dd>
                           {fmt(evalSummary.comparison.totalGridKwh ?? 0)} → {fmt(evalSummary.optimum.totalGridKwh)} kWh
                         </dd>
@@ -1498,11 +1544,22 @@ export function NavigationPlanner() {
                       </dd>
                     </div>
                   </dl>
-                  <ul className="nav-planner__hypotheses">
-                    {evalSummary.assumptions.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
+                  <div className="nav-planner__actions">
+                    <AxisButton onClick={studyRepresentativeSegmentInLab}>
+                      Entender os cálculos no laboratório
+                    </AxisButton>
+                    <AxisButton variant="secondary" onClick={() => setActiveTab("segments")}>
+                      Escolher trecho ({evalSummary.segments.length})
+                    </AxisButton>
+                  </div>
+                  <details className="nav-planner__details-box">
+                    <summary>Hipóteses e limites do cálculo</summary>
+                    <ul className="nav-planner__hypotheses">
+                      {evalSummary.assumptions.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </details>
                 </div>
               )}
             </div>
@@ -1531,7 +1588,7 @@ export function NavigationPlanner() {
                             <dd>{fmt(seg.distanceKm, 3)} km</dd>
                           </div>
                           <div>
-                            <dt>Faixa / Comparação</dt>
+                            <dt>Faixa simulada / original</dt>
                             <dd>
                               {seg.band.minKmh}–{seg.band.maxKmh} ({seg.band.comparisonKmh} km/h)
                             </dd>
@@ -1543,7 +1600,7 @@ export function NavigationPlanner() {
                             </dd>
                           </div>
                           <div>
-                            <dt>Consumo (comp. → ótimo)</dt>
+                            <dt>Consumo (original → ótimo)</dt>
                             <dd>
                               {fmt(seg.comparison.quantity, 3)} → {fmt(seg.optimum.quantity, 3)} {evalSummary.unit}
                             </dd>
@@ -1557,14 +1614,14 @@ export function NavigationPlanner() {
                   </div>
                 </>
               ) : (
-                <p className="nav-planner__note">Consulte uma rota ou carregue uma contingência para visualizar os trechos.</p>
+                <p className="nav-planner__note">Consulte uma rota ou carregue um trajeto salvo para visualizar os trechos.</p>
               )}
             </div>
           )}
 
           {activeTab === "stops" && (
             <div className="nav-planner__section">
-              {signalsNote && <p className="nav-planner__note">{signalsNote}</p>}
+              {resolvedRoute?.signalsNote && <p className="nav-planner__note">{resolvedRoute.signalsNote}</p>}
               {evalSummary ? (
                 <>
                   <h3>Eventos de parada ({evalSummary.stops.length})</h3>
@@ -1593,7 +1650,7 @@ export function NavigationPlanner() {
                   )}
                   <h3>Instruções viárias ORS</h3>
                   <ol className="nav-planner__steps">
-                    {currentAlt.route.segments
+                    {currentAlt?.route.segments
                       .flatMap((s) => s.steps)
                       .map((step, i) => (
                         <li key={i}>
@@ -1613,14 +1670,14 @@ export function NavigationPlanner() {
             </div>
           )}
 
-          {activeTab === "inspect" && (
+          {activeTab === "explore" && (
             <div className="nav-planner__section">
               {currentAlt ? (
                 <>
-                  <h3>Inspeção 3D na geometria da rota</h3>
+                  <h3>Explorar trajeto em 3D</h3>
                   <p className="nav-planner__note">
-                    Pré-visualização geométrica do {activeVehicle.title}. A animação comprime o percurso em 24 s e não é
-                    simulação temporal sincronizada (pertence ao M06).
+                    Inspeção espacial do {activeVehicle.title} sobre a geometria da rota. Esta prévia visual não
+                    representa escala real de tempo nem simulação física sincronizada.
                   </p>
                   <div className="nav-planner__row">
                     <AxisButton variant="secondary" size="small" onClick={() => goToPosition(0)}>
@@ -1645,7 +1702,7 @@ export function NavigationPlanner() {
                         setPlaying((p) => !p);
                       }}
                     >
-                      {playing ? "Pausar prévia" : "Percorrer prévia"}
+                      {playing ? "Pausar prévia" : "Percorrer prévia visual"}
                     </AxisButton>
                     <AxisButton
                       variant="secondary"
@@ -1660,7 +1717,7 @@ export function NavigationPlanner() {
                     </AxisButton>
                   </div>
                   <label>
-                    Posição geométrica · {fmt(progress * 100, 0)}%
+                    Posição no traçado · {fmt(progress * 100, 0)}%
                     <input
                       type="range"
                       min="0"
@@ -1670,12 +1727,18 @@ export function NavigationPlanner() {
                     />
                   </label>
                   <div className="nav-planner__group">
-                    <h3>Contrato de viagem para M06</h3>
+                    <h3>Plano da viagem</h3>
                     <p className="nav-planner__note">
-                      Confirma geometria, distâncias acumuladas, velocidades, paradas, consumos e custos independentemente
-                      do relógio de execução.
+                      Registra esta rota, velocidades por trecho, paradas, consumo e custo como viagem confirmada na sessão.
                     </p>
-                    <AxisButton onClick={confirmPlanForM06}>Confirmar plano para M06</AxisButton>
+                    <AxisButton disabled={hasPendingEndpointChange} onClick={confirmTripPlanAction}>
+                      Confirmar plano da viagem
+                    </AxisButton>
+                    {hasPendingEndpointChange && (
+                      <p className="nav-planner__error" role="status">
+                        Origem ou destino alterados. Consulte a nova rota antes de confirmar o plano da viagem.
+                      </p>
+                    )}
                     {planNotice && (
                       <p className="nav-planner__notice" role="status">
                         {planNotice}
@@ -1683,15 +1746,15 @@ export function NavigationPlanner() {
                     )}
                     {shared.confirmedTripPlan && (
                       <p className="nav-planner__note">
-                        Último plano confirmado: {shared.confirmedTripPlan.vehicle.title} ·{" "}
-                        {fmt(shared.confirmedTripPlan.geometry.orsSummaryDistanceM / 1000)} km ·{" "}
-                        {shared.confirmedTripPlan.segments.length} trecho(s).
+                        Último plano confirmado: {shared.confirmedTripPlan.origin.label} →{" "}
+                        {shared.confirmedTripPlan.destination.label} · {shared.confirmedTripPlan.vehicle.title} ·{" "}
+                        {fmt(shared.confirmedTripPlan.geometry.orsSummaryDistanceM / 1000)} km.
                       </p>
                     )}
                   </div>
                 </>
               ) : (
-                <p className="nav-planner__note">Consulte uma rota para posicionar o veículo e confirmar o plano M06.</p>
+                <p className="nav-planner__note">Consulte uma rota para posicionar o veículo e confirmar o plano da viagem.</p>
               )}
             </div>
           )}

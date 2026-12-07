@@ -1,20 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AxisButton, AxisSelect, AxisScientificNumberInput } from "@/components/axis";
+import { AxisBadge, AxisButton, AxisSelect, AxisScientificNumberInput } from "@/components/axis";
 import { useSharedScenario } from "@/components/scenario-provider";
 import { MathGraph, curveGroups, curveUnit, formatValue, interpretation, money, time } from "@/components/math-graph";
 import type { Curve } from "@/components/math-graph";
-import { MathResolution } from "@/components/math-resolution";
-import { COMMERCIAL_PROFILES, MARKET_PRICES } from "@/lib/scientific-market-data";
+import {
+  MathConclusionStep,
+  MathDerivation,
+  MathExtremesProof,
+  MathVariablesAndObjective,
+} from "@/components/math-resolution";
+import { COMMERCIAL_PROFILES, FUEL_BLEND, FUEL_ENERGY_KWH_L, MARKET_PRICES } from "@/lib/scientific-market-data";
 import type { EnergySource } from "@/lib/scientific-market-data";
-import { evaluateStudy, INITIAL_STUDY_INPUT } from "@/lib/math-study";
+import { INITIAL_STUDY_INPUT } from "@/lib/math-study";
 import type { StudyInput } from "@/lib/math-study";
 import { VEHICLES, getVehicleById } from "@/lib/vehicle-catalog";
 
 type Field = "distance" | "reference" | "min" | "max" | "price";
+type EditedHintKey = Field | "profile" | "source" | null;
+type EnlargeMode = "none" | "graph" | "resolution";
 type Draft = Record<Field, string> & { profileId: string; source: EnergySource };
+
 const toDraft = (input: StudyInput): Draft => ({
   profileId: input.profileId,
   source: input.source,
@@ -36,17 +44,37 @@ const parseDraft = (draft: Draft): StudyInput => ({
 });
 function validateFields(input: StudyInput): Partial<Record<Field, string>> {
   const errors: Partial<Record<Field, string>> = {};
-  if (!Number.isFinite(input.distanceKm) || input.distanceKm < 0) errors.distance = "Informe uma distância finita e não negativa.";
+  if (!Number.isFinite(input.distanceKm) || input.distanceKm < 0)
+    errors.distance = "Informe uma distância finita e não negativa.";
   if (!Number.isFinite(input.minKmh) || input.minKmh <= 0) errors.min = "Informe uma velocidade mínima positiva.";
   if (!Number.isFinite(input.maxKmh) || input.maxKmh <= 0) errors.max = "Informe uma velocidade máxima positiva.";
-  if (!Number.isFinite(input.referenceKmh) || input.referenceKmh <= 0) errors.reference = "Informe uma velocidade de comparação positiva.";
-  if (!errors.min && !errors.max && input.minKmh > input.maxKmh) errors.max = "A velocidade mínima não pode superar a máxima.";
-  if (!errors.reference && !errors.min && !errors.max && (input.referenceKmh < input.minKmh || input.referenceKmh > input.maxKmh))
+  if (!Number.isFinite(input.referenceKmh) || input.referenceKmh <= 0)
+    errors.reference = "Informe uma velocidade de comparação positiva.";
+  if (!errors.min && !errors.max && input.minKmh > input.maxKmh)
+    errors.max = "A velocidade mínima não pode superar a máxima.";
+  if (
+    !errors.reference &&
+    !errors.min &&
+    !errors.max &&
+    (input.referenceKmh < input.minKmh || input.referenceKmh > input.maxKmh)
+  )
     errors.reference = "A velocidade de comparação deve estar dentro da faixa analisada.";
   if (!Number.isFinite(input.price) || input.price < 0) errors.price = "Informe um preço finito e não negativo.";
   return errors;
 }
 const pct = (value: number | null) => (value === null ? "Indisponível" : `${formatValue(value, 2)}%`);
+
+function sameStudyInput(a: StudyInput, b: StudyInput): boolean {
+  return (
+    a.profileId === b.profileId &&
+    a.source === b.source &&
+    Math.abs(a.distanceKm - b.distanceKm) <= 1e-9 &&
+    Math.abs(a.referenceKmh - b.referenceKmh) <= 1e-9 &&
+    Math.abs(a.minKmh - b.minKmh) <= 1e-9 &&
+    Math.abs(a.maxKmh - b.maxKmh) <= 1e-9 &&
+    Math.abs(a.price - b.price) <= 1e-9
+  );
+}
 
 export function MathematicsLab() {
   const shared = useSharedScenario();
@@ -55,10 +83,25 @@ export function MathematicsLab() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
   const [validationNotice, setValidationNotice] = useState<string | null>(null);
   const [compatibilityNotice, setCompatibilityNotice] = useState<string | null>(null);
-  const [presetNotice, setPresetNotice] = useState<string | null>(null);
-  const [transferNotice, setTransferNotice] = useState<string | null>(null);
-  const [importNotice, setImportNotice] = useState<string | null>(null);
+  const [lastEdited, setLastEdited] = useState<EditedHintKey>(null);
+  const [enlargeMode, setEnlargeMode] = useState<EnlargeMode>("none");
   const [curve, setCurve] = useState<Curve>("total");
+
+  useEffect(() => {
+    setDraft(toDraft(shared.mathStudy.input));
+    setFieldErrors({});
+    setValidationNotice(null);
+  }, [shared.mathStudy.input]);
+
+  useEffect(() => {
+    if (enlargeMode === "none") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setEnlargeMode("none");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [enlargeMode]);
+
   const result = shared.mathStudy.result;
   const confirmed = shared.mathStudy.input;
   const editingProfile = COMMERCIAL_PROFILES.find((item) => item.id === draft.profileId) ?? COMMERCIAL_PROFILES[0];
@@ -70,15 +113,16 @@ export function MathematicsLab() {
   const solution = constantQ && !pointInterval ? "Toda a faixa admissível" : `${formatValue(result.minimum.speedKmh, 2)} km/h`;
   const atBoundary = result.minimum.speedKmh === result.interval.minKmh || result.minimum.speedKmh === result.interval.maxKmh;
 
-  function apply(candidate: Draft) {
+  function apply(candidate: Draft, editedKey: EditedHintKey = null) {
     setDraft(candidate);
-    setPresetNotice(null);
-    setTransferNotice(null);
+    setLastEdited(editedKey);
     const parsed = parseDraft(candidate);
     const errors = validateFields(parsed);
     setFieldErrors(errors);
     if (Object.keys(errors).length) {
-      setValidationNotice("O resultado exibido pertence ao último cenário confirmado. Corrija os campos indicados para atualizar o estudo.");
+      setValidationNotice(
+        "O resultado exibido pertence ao último cenário confirmado. Corrija os campos indicados para atualizar o estudo.",
+      );
       return;
     }
     try {
@@ -88,80 +132,101 @@ export function MathematicsLab() {
       const message = cause instanceof Error ? cause.message : "Não foi possível validar o cenário.";
       if (/preço|custo/i.test(message) || (/resultados energéticos/i.test(message) && parsed.price !== confirmed.price))
         setFieldErrors({ price: "Este preço produz resultado fora da faixa numérica calculável." });
-      else if (/distância/i.test(message)) setFieldErrors({ distance: "Esta distância produz resultado fora da faixa numérica calculável." });
-      setValidationNotice(cause instanceof RangeError ? `Resultado fora da faixa numérica calculável: ${message}. O cenário confirmado foi mantido.` : message);
+      else if (/distância/i.test(message))
+        setFieldErrors({ distance: "Esta distância produz resultado fora da faixa numérica calculável." });
+      setValidationNotice(
+        cause instanceof RangeError
+          ? `Resultado fora da faixa numérica calculável: ${message}. O cenário confirmado foi mantido.`
+          : message,
+      );
     }
-  }
-
-  function preset(which: "interior" | "lower" | "upper") {
-    if (Object.keys(validateFields(parseDraft(draft))).length || validationNotice) {
-      setPresetNotice("Corrija ou restaure as entradas em edição antes de aplicar um experimento demonstrativo. Nenhum valor foi descartado.");
-      return;
-    }
-    if (confirmed.distanceKm === 0) {
-      setPresetNotice("Com distância zero, Q é constante: não há mínimo isolado no interior ou nas fronteiras. Defina distância positiva.");
-      return;
-    }
-    const critical = result.critical.mathematicalSpeedKmh;
-    if (critical === null || !Number.isFinite(critical) || critical <= 0) {
-      setPresetNotice("Este modelo não possui ponto crítico positivo para construir a faixa didática.");
-      return;
-    }
-    const minKmh = Number((critical * (which === "lower" ? 1.15 : 0.6)).toPrecision(5));
-    const maxKmh = Number((critical * (which === "upper" ? 0.85 : 1.5)).toPrecision(5));
-    const referenceKmh = which === "lower" ? maxKmh : which === "upper" ? minKmh : Math.max(minKmh, Math.min(maxKmh, confirmed.referenceKmh));
-    const candidate = { ...confirmed, minKmh, maxKmh, referenceKmh };
-    try {
-      evaluateStudy(candidate);
-      apply(toDraft(candidate));
-    } catch (cause) {
-      setPresetNotice(`A faixa demonstrativa não é calculável: ${cause instanceof Error ? cause.message : "limite numérico"}`);
-    }
-  }
-
-  function importSimulation() {
-    const imported = shared.importSimulationToStudy();
-    if (typeof imported === "string") {
-      setImportNotice(imported);
-      return;
-    }
-    setDraft(toDraft(imported));
-    setFieldErrors({});
-    setValidationNotice(null);
-    setPresetNotice(null);
-    setTransferNotice(null);
-    setImportNotice("Configuração compatível da simulação importada para o estudo confirmado.");
-  }
-
-  function transfer(target: "comparison" | "optimum") {
-    const message = shared.applyStudyToSimulation(target);
-    if (message) {
-      setTransferNotice(message);
-      return;
-    }
-    setTransferNotice(null);
-    router.push("/simulation");
   }
 
   const segmentOrigin = shared.importedSegmentContext;
   const confirmedPlan = shared.confirmedTripPlan;
+  const hasActiveTrip = Boolean(segmentOrigin || confirmedPlan || shared.tripPlanner.resolvedRoute);
+  const isSegmentVariation = useMemo(() => {
+    if (!segmentOrigin) return false;
+    return !sameStudyInput(confirmed, segmentOrigin.importedInput);
+  }, [confirmed, segmentOrigin]);
+
+  const contextualEditNote = useMemo(() => {
+    if (validationNotice) return null;
+    if (lastEdited === "price") {
+      return result.price === 0
+        ? "Preço igual a zero anula a curva de custo K(v), mas não altera q(v), Q(v) nem a velocidade ótima energética."
+        : "Alterar o preço p ajusta apenas a curva de custo K(v) = p·Q(v); consumo Q(v) e velocidade ótima v* permanecem inalterados.";
+    }
+    if (lastEdited === "distance") {
+      return result.distanceKm === 0
+        ? "Com distância d = 0, Q(v) = 0 em toda a faixa; q(v) continua dependente de v."
+        : "Alterar a distância d escala proporcionalmente Q(v) = d·q(v) e T(v), sem deslocar o ponto crítico v_c = ∛(c/(2b)).";
+    }
+    if (lastEdited === "reference") {
+      return "Alterar a velocidade de comparação muda o consumo original e a economia, sem modificar a curva Q(v) nem o ponto ótimo.";
+    }
+    if (lastEdited === "min" || lastEdited === "max") {
+      return result.critical.admissibleSpeedKmh === null && result.critical.mathematicalSpeedKmh !== null
+        ? `O ponto crítico matemático (${formatValue(result.critical.mathematicalSpeedKmh, 2)} km/h) ficou fora do intervalo; a restrição desloca o mínimo absoluto para a fronteira.`
+        : "A alteração da faixa admissível mantém o ponto crítico interior quando ele permanece dentro de [v_min, v_max].";
+    }
+    return null;
+  }, [lastEdited, result, validationNotice]);
 
   return (
-    <div className="math-lab">
+    <div className={`math-lab ${enlargeMode !== "none" ? `math-lab--enlarged-${enlargeMode}` : ""}`}>
       <header className="math-lab__header">
-        <p className="math-lab__eyebrow">SMARTTRIP / MATEMÁTICA</p>
-        <h1>Laboratório matemático</h1>
-        <p>
-          Para {confirmedProfile.name}, com {MARKET_PRICES[confirmed.source].label.toLowerCase()}, encontre a velocidade que minimiza o consumo em{" "}
-          {formatValue(confirmed.distanceKm)} km, entre {formatValue(confirmed.minKmh, 2)} e {formatValue(confirmed.maxKmh, 2)} km/h. Compare com{" "}
-          {formatValue(confirmed.referenceKmh, 2)} km/h.
-        </p>
+        <div className="math-lab__header-copy">
+          <p className="math-lab__eyebrow">SMARTTRIP / MATEMÁTICA</p>
+          <h1>Laboratório matemático</h1>
+          <p>
+            Lousa interativa para resolver e comprovar, com Cálculo de Uma Variável, a velocidade de menor consumo energético.
+          </p>
+        </div>
+        <div className="math-lab__classroom-actions" role="group" aria-label="Modo de demonstração em sala de aula">
+          <AxisButton
+            variant={enlargeMode === "graph" ? "primary" : "secondary"}
+            size="small"
+            onClick={() => setEnlargeMode((m) => (m === "graph" ? "none" : "graph"))}
+          >
+            {enlargeMode === "graph" ? "Reduzir gráfico" : "Ampliar gráfico"}
+          </AxisButton>
+          <AxisButton
+            variant={enlargeMode === "resolution" ? "primary" : "secondary"}
+            size="small"
+            onClick={() => setEnlargeMode((m) => (m === "resolution" ? "none" : "resolution"))}
+          >
+            {enlargeMode === "resolution" ? "Reduzir resolução" : "Ampliar resolução"}
+          </AxisButton>
+          {hasActiveTrip && (
+            <AxisButton
+              variant="ghost"
+              size="small"
+              onClick={() => {
+                shared.setSimulationMode("planner");
+                router.push("/simulation");
+              }}
+            >
+              Voltar à viagem
+            </AxisButton>
+          )}
+        </div>
       </header>
+
       {(segmentOrigin || confirmedPlan) && (
         <section className="math-lab__route-origin" aria-label="Origem na rota e composição da viagem">
           {segmentOrigin && (
             <div className="math-lab__route-origin-card">
-              <span className="math-lab__eyebrow">ORIGEM DO TRECHO NA ROTA</span>
+              <div className="math-lab__route-origin-head">
+                <span className="math-lab__eyebrow">
+                  {isSegmentVariation ? "VARIAÇÃO DO TRECHO ORIGINAL" : "ORIGEM DO TRECHO NA ROTA"}
+                </span>
+                {isSegmentVariation && (
+                  <AxisBadge tone="warning" showDot={false}>
+                    Parâmetros modificados
+                  </AxisBadge>
+                )}
+              </div>
               <strong>
                 Trecho {segmentOrigin.segmentIndex + 1} de {segmentOrigin.segmentCount} · {segmentOrigin.roadName} (
                 {segmentOrigin.waytypeLabel})
@@ -171,73 +236,76 @@ export function MathematicsLab() {
                 {segmentOrigin.trafficConditionLabel}.
               </p>
               <p>
-                A resolução A–G abaixo modela <strong>somente este trecho isolado</strong> sob hipótese de velocidade
-                uniforme. Uma viagem com múltiplos trechos e velocidades não equivale a uma única função uniforme sem
-                hipótese simplificadora; a otimização contínua de velocidade (v* por derivadas neste trecho) é distinta
-                da seleção discreta entre rotas alternativas.
+                {isSegmentVariation
+                  ? "Os parâmetros do estudo foram alterados em relação ao trecho importado. Estes cálculos representam uma variação exploratória e não alteram os resultados confirmados da viagem completa."
+                  : "Este estudo modela somente este trecho isolado sob hipótese de velocidade uniforme. Uma viagem composta por múltiplos trechos não equivale a uma única função uniforme sem declarar essa hipótese simplificadora."}
               </p>
+              <div className="math-lab__route-origin-actions">
+                <AxisButton
+                  variant="secondary"
+                  size="small"
+                  onClick={() => {
+                    shared.setSimulationMode("planner");
+                    router.push("/simulation");
+                  }}
+                >
+                  Voltar à viagem
+                </AxisButton>
+                {isSegmentVariation && (
+                  <AxisButton
+                    variant="ghost"
+                    size="small"
+                    onClick={() => {
+                      apply(toDraft(segmentOrigin.importedInput), null);
+                    }}
+                  >
+                    Restaurar trecho original
+                  </AxisButton>
+                )}
+              </div>
             </div>
           )}
+
           {(segmentOrigin?.tripSummary || confirmedPlan) && (
             <div className="math-lab__route-origin-card">
-              <span className="math-lab__eyebrow">COMPOSIÇÃO MATEMÁTICA DA VIAGEM</span>
+              <span className="math-lab__eyebrow">COMPOSIÇÃO ENERGÉTICA DA VIAGEM COMPLETA</span>
               <strong>Q_viagem = Σ dᵢ · q(vᵢ) + Σ c · t_parado</strong>
               {segmentOrigin?.tripSummary ? (
                 <p>
-                  Rota completa ({formatValue(segmentOrigin.tripSummary.totalDistanceKm)} km,{" "}
-                  {segmentOrigin.tripSummary.stopCount} parada(s)): consumo comparado{" "}
+                  Viagem completa ({formatValue(segmentOrigin.tripSummary.totalDistanceKm)} km,{" "}
+                  {segmentOrigin.tripSummary.stopCount} parada(s)): consumo original{" "}
                   {formatValue(segmentOrigin.tripSummary.comparisonTotalQuantity, 3)}{" "}
                   {segmentOrigin.tripSummary.unit} → otimizado por trechos{" "}
-                  {formatValue(segmentOrigin.tripSummary.optimumTotalQuantity, 3)} {segmentOrigin.tripSummary.unit}.
+                  {formatValue(segmentOrigin.tripSummary.optimumTotalQuantity, 3)}{" "}
+                  {segmentOrigin.tripSummary.unit}.
+                  {segmentOrigin.tripSummary.gridTotalOptimumKwh !== null &&
+                    ` Energia na rede: ${formatValue(segmentOrigin.tripSummary.gridTotalComparisonKwh ?? 0, 3)} → ${formatValue(segmentOrigin.tripSummary.gridTotalOptimumKwh, 3)} kWh.`}
                 </p>
               ) : confirmedPlan ? (
                 <p>
-                  Plano confirmado ({confirmedPlan.origin.label} → {confirmedPlan.destination.label},{" "}
+                  Plano da viagem confirmado ({confirmedPlan.origin.label} → {confirmedPlan.destination.label},{" "}
                   {formatValue(confirmedPlan.geometry.orsSummaryDistanceM / 1000)} km,{" "}
                   {confirmedPlan.segments.length} trecho(s), {confirmedPlan.stopEvents.length} parada(s)): consumo{" "}
                   {formatValue(confirmedPlan.comparison.totalQuantity, 3)} →{" "}
-                  {formatValue(confirmedPlan.optimum.totalQuantity, 3)} {result.unit}.
+                  {formatValue(confirmedPlan.optimum.totalQuantity, 3)} {confirmedPlan.unit}.
+                  {confirmedPlan.kind === "electric" &&
+                    confirmedPlan.optimum.totalGridKwh !== null &&
+                    ` Energia na rede: ${formatValue(confirmedPlan.comparison.totalGridKwh ?? 0, 3)} → ${formatValue(confirmedPlan.optimum.totalGridKwh, 3)} kWh.`}
                 </p>
               ) : null}
             </div>
           )}
         </section>
       )}
+
       <div className="math-lab__workspace">
-        <section className="math-lab__section math-lab__solution" aria-labelledby="math-solution-title">
-          <div className="math-lab__section-heading"><span>02 / SOLUÇÃO</span><h2 id="math-solution-title">Menor consumo possível</h2></div>
-          <div className="math-lab__solution-main">
-            <div>
-              <span>VELOCIDADE ÓTIMA ENERGÉTICA</span>
-              <strong>{solution}</strong>
-              <p>
-                {constantQ
-                  ? pointInterval
-                    ? "Única velocidade admissível; Q é constante no domínio, sem ótimo isolado."
-                    : "Q é constante na faixa; não há mínimo isolado."
-                  : pointInterval
-                    ? "Única velocidade admissível; mínimo e máximo restritos ao conjunto."
-                    : atBoundary
-                      ? `Solução na fronteira ${result.minimum.speedKmh === result.interval.minKmh ? "inferior" : "superior"} da faixa.`
-                      : "Ponto crítico interior e mínimo absoluto."}
-              </p>
-            </div>
-            <div>
-              <span>CONSUMO MÍNIMO</span>
-              <strong>{formatValue(result.minimum.totalQuantity, 4)} {result.unit}</strong>
-              <p>Consumo total Q na faixa admissível</p>
-            </div>
-            <div>
-              <span>ECONOMIA FRENTE À COMPARAÇÃO</span>
-              <strong>{formatValue(result.savings.absolute, 4)} {result.unit}</strong>
-              <p>{pct(result.savings.percent)} do consumo original</p>
-            </div>
+        <aside className="math-lab__section math-lab__config" aria-labelledby="math-config-title">
+          <div className="math-lab__section-heading">
+            <span>PARÂMETROS</span>
+            <h2 id="math-config-title">Condições do estudo</h2>
           </div>
-        </section>
-        <section className="math-lab__section math-lab__config" aria-labelledby="math-config-title">
-          <div className="math-lab__section-heading"><span>01 / EXPERIMENTO</span><h2 id="math-config-title">Condições do estudo</h2></div>
           <p className="math-lab__fine">
-            Entradas em edição. Os resultados mostram sempre o último cenário confirmado. Distância altera consumo total e tempo; preço altera custo; comparação altera economia; a faixa pode restringir o ótimo; veículo e fonte alteram coeficientes.
+            Alterações válidas recalculam o estudo automaticamente; entradas inválidas preservam o último resultado confirmado.
           </p>
           <div className="math-lab__fields">
             <AxisSelect
@@ -253,28 +321,41 @@ export function MathematicsLab() {
                   const compatible = next.scientificProfile.sources.includes(draft.source);
                   const source = compatible ? draft.source : next.scientificProfile.sources[0];
                   setCompatibilityNotice(
-                    compatible ? null : `Fonte em edição alterada para ${MARKET_PRICES[source].label}, compatível com este modelo.`,
+                    compatible
+                      ? null
+                      : `Combustível ou energia em edição alterado para ${MARKET_PRICES[source].label}, compatível com este modelo.`,
                   );
-                  apply({ ...draft, profileId: next.id, source, price: compatible ? draft.price : String(MARKET_PRICES[source].value) });
+                  apply(
+                    {
+                      ...draft,
+                      profileId: next.id,
+                      source,
+                      price: compatible ? draft.price : String(MARKET_PRICES[source].value),
+                    },
+                    "profile",
+                  );
                 }
               }}
             />
             <AxisSelect
               label="Combustível ou energia"
               value={draft.source}
-              options={editingProfile.sources.map((source) => ({ value: source, label: MARKET_PRICES[source].label }))}
+              options={editingProfile.sources.map((source) => ({
+                value: source,
+                label: MARKET_PRICES[source].label,
+              }))}
               onChange={(event) => {
                 const source = event.target.value as EnergySource;
                 setCompatibilityNotice(null);
-                apply({ ...draft, source, price: String(MARKET_PRICES[source].value) });
+                apply({ ...draft, source, price: String(MARKET_PRICES[source].value) }, "source");
               }}
             />
             {(
               [
-                ["distance", "Distância da viagem", "km", "Percurso total; zero é um caso didático."],
-                ["reference", "Velocidade de comparação", "km/h", "Cenário original para calcular a economia."],
-                ["min", "Velocidade mínima", "km/h", "Início da faixa analisada."],
-                ["max", "Velocidade máxima", "km/h", "Fim da faixa analisada."],
+                ["distance", "Distância da viagem", "km", "Comprimento do trecho analisado."],
+                ["reference", "Velocidade de comparação", "km/h", "Referência para calcular economia."],
+                ["min", "Velocidade mínima", "km/h", "Fronteira inferior do intervalo."],
+                ["max", "Velocidade máxima", "km/h", "Fronteira superior do intervalo."],
               ] as const
             ).map(([field, label, unit, hint]) => (
               <AxisScientificNumberInput
@@ -286,10 +367,14 @@ export function MathematicsLab() {
                 value={draft[field]}
                 min={field === "distance" ? 0 : 0.001}
                 step="any"
-                onChange={(event) => apply({ ...draft, [field]: event.target.value })}
+                onChange={(event) => apply({ ...draft, [field]: event.target.value }, field)}
               />
             ))}
           </div>
+          <p className="math-lab__fine" style={{ marginTop: 8 }}>
+            Ajuste a faixa [mínima, máxima] para demonstrar naturalmente mínimos interiores ou restritos às fronteiras.
+          </p>
+
           <details className="math-lab__price">
             <summary>Preço e origem dos dados</summary>
             <AxisScientificNumberInput
@@ -300,124 +385,271 @@ export function MathematicsLab() {
               value={draft.price}
               min={0}
               step="any"
-              onChange={(event) => apply({ ...draft, price: event.target.value })}
+              onChange={(event) => apply({ ...draft, price: event.target.value }, "price")}
             />
             <p className="math-lab__fine">
               Preço em edição: {draft.price === String(MARKET_PRICES[draft.source].value) ? "referência cadastrada" : "personalizado"}.{" "}
-              {MARKET_PRICES[draft.source].location} · {MARKET_PRICES[draft.source].period}. {MARKET_PRICES[draft.source].excludes ?? "Não é consulta em tempo real."}{" "}
-              <a href={MARKET_PRICES[draft.source].citation} target="_blank" rel="noreferrer">Fonte</a>.
+              {MARKET_PRICES[draft.source].location} · {MARKET_PRICES[draft.source].period}.{" "}
+              {MARKET_PRICES[draft.source].excludes ?? "Não é consulta em tempo real."}{" "}
+              <a href={MARKET_PRICES[draft.source].citation} target="_blank" rel="noreferrer">
+                Fonte
+              </a>
+              .
             </p>
-            <AxisButton variant="ghost" onClick={() => apply({ ...draft, price: String(MARKET_PRICES[draft.source].value) })}>
+            <AxisButton
+              variant="ghost"
+              onClick={() => apply({ ...draft, price: String(MARKET_PRICES[draft.source].value) }, "price")}
+            >
               Restaurar preço de referência
             </AxisButton>
           </details>
-          {validationNotice && <p className="math-lab__error" role="status">{validationNotice}</p>}
-          {compatibilityNotice && <p className="math-lab__notice" role="status">{compatibilityNotice}</p>}
-          <div className="math-lab__presets">
-            <strong>Experimentos demonstrativos</strong>
-            <div>
-              <AxisButton variant="secondary" onClick={() => preset("interior")}>Mínimo no interior</AxisButton>
-              <AxisButton variant="ghost" onClick={() => preset("lower")}>Mínimo na fronteira inferior</AxisButton>
-              <AxisButton variant="ghost" onClick={() => preset("upper")}>Mínimo na fronteira superior</AxisButton>
-              <AxisButton
-                variant="ghost"
-                onClick={() => {
-                  apply(toDraft(INITIAL_STUDY_INPUT));
-                  setCompatibilityNotice(null);
-                }}
-              >
-                Restaurar cenário inicial
-              </AxisButton>
-            </div>
-            <small>As faixas preservam veículo, fonte, distância e preço confirmados.</small>
-            {presetNotice && <p className="math-lab__notice" role="status">{presetNotice}</p>}
-          </div>
-          <div className="math-lab__transfer">
-            <strong>Entre ambientes</strong>
-            <AxisButton variant="secondary" onClick={importSimulation}>Importar configuração da simulação</AxisButton>
-            {importNotice && <p className="math-lab__notice" role="status">{importNotice}</p>}
-            {shared.catalogNotice && <p className="math-lab__notice" role="status">{shared.catalogNotice}</p>}
-            <p className="math-lab__fine">
-              {`${confirmedProfile.name} possui um GLB correspondente no catálogo; para Dolphin e Hilux a geometria é aproximada. A transferência ativa o asset e o raio de roda correspondentes após validação (ativo atual: ${shared.vehicle.title}).`}
+
+          {validationNotice && (
+            <p className="math-lab__error" role="status">
+              {validationNotice}
             </p>
+          )}
+          {compatibilityNotice && (
+            <p className="math-lab__notice" role="status">
+              {compatibilityNotice}
+            </p>
+          )}
+          {contextualEditNote && (
+            <p className="math-lab__context-note" role="status">
+              {contextualEditNote}
+            </p>
+          )}
+
+          <div className="math-lab__transfer">
+            <AxisButton
+              variant="secondary"
+              onClick={() => {
+                shared.restoreInitialMathStudy();
+                setCompatibilityNotice(null);
+                setLastEdited(null);
+              }}
+            >
+              Restaurar valores iniciais
+            </AxisButton>
           </div>
-        </section>
-        <section className="math-lab__section math-lab__graph-section" aria-labelledby="math-graph-title">
-          <div className="math-lab__section-heading"><span>03 / COMPORTAMENTO</span><h2 id="math-graph-title">Leia as funções</h2></div>
-          <div className="math-lab__chart-panel">
-            <div className="math-lab__chart-top">
+        </aside>
+
+        <div className="math-lab__blackboard">
+          <section className="math-lab__section math-lab__statement" aria-labelledby="math-statement-title">
+            <div className="math-lab__section-heading">
+              <span>01 / ENUNCIADO DO PROBLEMA</span>
+              <h2 id="math-statement-title">Problema de otimização</h2>
+            </div>
+            <p className="math-lab__statement-text">
+              Para <strong>{confirmedProfile.name}</strong>, utilizando{" "}
+              <strong>{MARKET_PRICES[confirmed.source].label.toLowerCase()}</strong>, qual velocidade constante{" "}
+              <var>v</var> dentro do intervalo [{formatValue(confirmed.minKmh, 2)}, {formatValue(confirmed.maxKmh, 2)}] km/h
+              minimiza o consumo total em <strong>{formatValue(confirmed.distanceKm)} km</strong>, e qual a economia obtida frente à referência de{" "}
+              <strong>{formatValue(confirmed.referenceKmh, 2)} km/h</strong>?
+            </p>
+            <div className="math-lab__solution-main">
               <div>
-                <strong>{curveLabel}</strong>
-                <p>Eixo vertical: {curveUnit(result, curve)} · faixa: {formatValue(result.interval.minKmh, 2)}–{formatValue(result.interval.maxKmh, 2)} km/h</p>
+                <span>VELOCIDADE ÓTIMA ENERGÉTICA</span>
+                <strong>{solution}</strong>
+                <p>
+                  {constantQ
+                    ? pointInterval
+                      ? "Única velocidade admissível; Q é constante no domínio, sem ótimo isolado."
+                      : "Q é constante na faixa; não há mínimo isolado."
+                    : pointInterval
+                      ? "Única velocidade admissível; mínimo e máximo restritos ao conjunto."
+                      : atBoundary
+                        ? `Mínimo absoluto na fronteira ${result.minimum.speedKmh === result.interval.minKmh ? "inferior" : "superior"} da faixa.`
+                        : "Ponto crítico interior e mínimo absoluto."}
+                </p>
+              </div>
+              <div>
+                <span>CONSUMO MÍNIMO</span>
+                <strong>
+                  {formatValue(result.minimum.totalQuantity, 4)} {result.unit}
+                </strong>
+                <p>Consumo total Q(v*) na faixa admissível</p>
+              </div>
+              <div>
+                <span>ECONOMIA FRENTE À COMPARAÇÃO</span>
+                <strong>
+                  {formatValue(result.savings.absolute, 4)} {result.unit}
+                </strong>
+                <p>{pct(result.savings.percent)} do consumo original</p>
               </div>
             </div>
-            <div className="math-lab__curve-groups" role="group" aria-label="Grupos de funções">
-              {curveGroups.map((group) => (
-                <button key={group.label} type="button" aria-pressed={activeGroup.label === group.label} onClick={() => setCurve(group.options[0].id)}>
-                  {group.label}
-                </button>
-              ))}
+          </section>
+
+          <section className="math-lab__section math-lab__variables" aria-labelledby="math-variables-title">
+            <div className="math-lab__section-heading">
+              <span>02 / VARIÁVEIS, FUNÇÃO OBJETIVO E RESTRIÇÕES</span>
+              <h2 id="math-variables-title">Formulação e construção do modelo</h2>
             </div>
-            <div className="math-lab__curve-options" role="group" aria-label={`Funções de ${activeGroup.label}`}>
-              {activeGroup.options.map((option) => (
-                <button key={option.id} type="button" aria-pressed={curve === option.id} onClick={() => setCurve(option.id)}>
-                  {option.label}
-                </button>
-              ))}
+            <MathVariablesAndObjective result={result} model={confirmedProfile.name} />
+          </section>
+
+          <section className="math-lab__section math-lab__graph-section" aria-labelledby="math-graph-title">
+            <div className="math-lab__section-heading math-lab__section-heading--with-action">
+              <div>
+                <span>03 / GRÁFICO INTERATIVO</span>
+                <h2 id="math-graph-title">Interpretação gráfica</h2>
+              </div>
+              <AxisButton
+                variant="secondary"
+                size="small"
+                onClick={() => setEnlargeMode((m) => (m === "graph" ? "none" : "graph"))}
+              >
+                {enlargeMode === "graph" ? "Fechar ampliação (Esc)" : "Ampliar gráfico"}
+              </AxisButton>
             </div>
-            <MathGraph result={result} curve={curve} />
-          </div>
-          <p className="math-lab__behavior">{interpretation(result, curve)}</p>
-        </section>
-        <section className="math-lab__section math-lab__comparison" aria-labelledby="math-comparison-title">
-          <div className="math-lab__section-heading"><span>04 / COMPARAÇÃO</span><h2 id="math-comparison-title">Cenário original e otimizado</h2></div>
-          <div className="math-lab__result-grid">
-            <div>
-              <span>Consumo · comparação → ótimo</span>
-              <strong>{formatValue(result.reference.totalQuantity, 4)} → {formatValue(result.minimum.totalQuantity, 4)} {result.unit}</strong>
+            <div className="math-lab__chart-panel">
+              <div className="math-lab__chart-top">
+                <div>
+                  <strong>{curveLabel}</strong>
+                  <p>
+                    Eixo vertical: {curveUnit(result, curve)} · faixa: {formatValue(result.interval.minKmh, 2)}–
+                    {formatValue(result.interval.maxKmh, 2)} km/h
+                  </p>
+                </div>
+              </div>
+              <div className="math-lab__curve-groups" role="group" aria-label="Grupos de funções">
+                {curveGroups.map((group) => (
+                  <button
+                    key={group.label}
+                    type="button"
+                    aria-pressed={activeGroup.label === group.label}
+                    onClick={() => setCurve(group.options[0].id)}
+                  >
+                    {group.label}
+                  </button>
+                ))}
+              </div>
+              <div className="math-lab__curve-options" role="group" aria-label={`Funções de ${activeGroup.label}`}>
+                {activeGroup.options.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={curve === option.id}
+                    onClick={() => setCurve(option.id)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <MathGraph result={result} curve={curve} enlarged={enlargeMode === "graph"} />
             </div>
-            <div>
-              <span>Custo · comparação → ótimo</span>
-              <strong>R$ {money(result.reference.cost)} → R$ {money(result.minimum.cost)}</strong>
-              <small>Economia R$ {money(result.savings.financialAbsolute)} · {pct(result.savings.financialPercent)}</small>
+            <p className="math-lab__behavior">{interpretation(result, curve)}</p>
+          </section>
+
+          <section className="math-lab__section math-lab__development" aria-labelledby="math-development-title">
+            <div className="math-lab__section-heading math-lab__section-heading--with-action">
+              <div>
+                <span>04 / DESENVOLVIMENTO MATEMÁTICO</span>
+                <h2 id="math-development-title">Derivada e ponto crítico</h2>
+              </div>
+              <AxisButton
+                variant="secondary"
+                size="small"
+                onClick={() => setEnlargeMode((m) => (m === "resolution" ? "none" : "resolution"))}
+              >
+                {enlargeMode === "resolution" ? "Fechar ampliação (Esc)" : "Ampliar resolução"}
+              </AxisButton>
             </div>
-            <div>
-              <span>Tempo · comparação → ótimo</span>
-              <strong>{time(result.reference.durationH)} → {time(result.minimum.durationH)}</strong>
-              <small>
-                {result.minimum.durationH === result.reference.durationH
-                  ? "Sem diferença"
-                  : `${result.minimum.durationH > result.reference.durationH ? "Aumento" : "Redução"}: ${time(Math.abs(result.minimum.durationH - result.reference.durationH))}`}
-              </small>
+            <MathDerivation result={result} />
+          </section>
+
+          <section className="math-lab__section math-lab__extremes-section" aria-labelledby="math-extremes-title">
+            <div className="math-lab__section-heading">
+              <span>05 / COMPROVAÇÃO DOS EXTREMOS</span>
+              <h2 id="math-extremes-title">Segunda derivada e candidatos absolutos</h2>
             </div>
-          </div>
-          <p className="math-lab__conclusion">
-            {constantQ
-              ? `Para ${confirmedProfile.name}, todas as velocidades admissíveis produzem ${formatValue(result.minimum.totalQuantity, 4)} ${result.unit} de consumo total; não há ótimo isolado de Q.`
-              : `Para ${confirmedProfile.name}, percorrer ${formatValue(result.distanceKm)} km a ${solution} reduz o consumo estimado em ${formatValue(result.savings.absolute, 4)} ${result.unit} frente à comparação em ${formatValue(result.reference.speedKmh, 2)} km/h.`}{" "}
-            {result.minimum.durationH === result.reference.durationH
-              ? "O tempo permanece igual."
-              : `O tempo ${result.minimum.durationH > result.reference.durationH ? "aumenta" : "diminui"} em ${time(Math.abs(result.minimum.durationH - result.reference.durationH))}.`}
-          </p>
-          <p className="math-lab__fine">
-            Preço confirmado {result.price === MARKET_PRICES[confirmed.source].value ? "de referência" : "personalizado"}: R$ {money(result.price)} {result.priceUnit}. Fonte da referência cadastrada: {MARKET_PRICES[confirmed.source].location} · {MARKET_PRICES[confirmed.source].period}; não é preço em tempo real.{" "}
-            {result.chargeEfficiency === null ? "" : "No elétrico, o custo inclui a eficiência de recarga; o consumo Q é da bateria."}
-          </p>
-          <div className="math-lab__transfer-actions">
-            <AxisButton variant="secondary" onClick={() => transfer("comparison")}>Aplicar comparação à simulação</AxisButton>
-            <AxisButton variant="ghost" onClick={() => transfer("optimum")}>Aplicar condição ótima à simulação</AxisButton>
-          </div>
-          {transferNotice && <p className="math-lab__notice" role="status">{transferNotice}</p>}
-        </section>
+            <MathExtremesProof result={result} />
+          </section>
+
+          <section className="math-lab__section math-lab__comparison" aria-labelledby="math-answer-title">
+            <div className="math-lab__section-heading">
+              <span>06 / RESPOSTA AO PROBLEMA</span>
+              <h2 id="math-answer-title">Comparação e conclusão</h2>
+            </div>
+            <div className="math-lab__result-grid">
+              <div>
+                <span>Consumo · original → ótimo</span>
+                <strong>
+                  {formatValue(result.reference.totalQuantity, 4)} → {formatValue(result.minimum.totalQuantity, 4)}{" "}
+                  {result.unit}
+                </strong>
+              </div>
+              <div>
+                <span>Custo · original → ótimo</span>
+                <strong>
+                  R$ {money(result.reference.cost)} → R$ {money(result.minimum.cost)}
+                </strong>
+                <small>
+                  Economia R$ {money(result.savings.financialAbsolute)} · {pct(result.savings.financialPercent)}
+                </small>
+              </div>
+              <div>
+                <span>Tempo · original → ótimo</span>
+                <strong>
+                  {time(result.reference.durationH)} → {time(result.minimum.durationH)}
+                </strong>
+                <small>
+                  {result.minimum.durationH === result.reference.durationH
+                    ? "Sem diferença"
+                    : `${result.minimum.durationH > result.reference.durationH ? "Aumento" : "Redução"}: ${time(Math.abs(result.minimum.durationH - result.reference.durationH))}`}
+                </small>
+              </div>
+            </div>
+            <MathConclusionStep result={result} />
+          </section>
+
+          <section className="math-lab__section math-lab__about" aria-labelledby="math-about-title">
+            <div className="math-lab__section-heading">
+              <span>SOBRE OS CÁLCULOS</span>
+              <h2 id="math-about-title">Fundamentação física, hipóteses e limites</h2>
+            </div>
+            <div className="math-lab__about-grid">
+              <article>
+                <h3>Origens físicas dos coeficientes</h3>
+                <p>
+                  Em q(v) = a + bv² + c/v, a parcela <strong>a</strong> representa a resistência ao rolamento (proporcional a C<sub>rr</sub>·m·g),{" "}
+                  <strong>bv²</strong> modela a resistência aerodinâmica do ar (½·ρ·C<sub>d</sub>·A·v²) e <strong>c/v</strong> distribui pela distância a carga basal do motor em marcha lenta (L/h) ou potência auxiliar elétrica (kW).
+                </p>
+              </article>
+              <article>
+                <h3>Bateria versus rede elétrica</h3>
+                <p>
+                  Para veículos elétricos, q(v) e Q(v) medem a energia retirada da bateria em kWh. O custo financeiro K(v) = p·Q(v)/η<sub>recarga</sub> incorpora a eficiência de recarga na tomada para refletir a energia efetivamente faturada da rede.
+                </p>
+              </article>
+              <article>
+                <h3>Trecho isolado versus viagem completa</h3>
+                <p>
+                  Uma viagem urbana em Salvador combina múltiplos trechos com classes viárias distintas e eventos de parada (Q<sub>parada</sub> = c·t<sub>parado</sub>). A função uniforme q(v) aplica-se a um trecho homogêneo de cada vez; a viagem completa resulta da soma Q<sub>viagem</sub> = Σ d<sub>i</sub>·q(v<sub>i</sub>) + Σ c·t<sub>parado</sub>.
+                </p>
+              </article>
+              <article>
+                <h3>Hipóteses da defesa acadêmica</h3>
+                <ul>
+                  {result.assumptions.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                  <li>
+                    Parâmetros comerciais ({confirmedProfile.name}) e preços cadastrados ({MARKET_PRICES[confirmed.source].location},{" "}
+                    {MARKET_PRICES[confirmed.source].period}) são referências didáticas não calibradas em pista; ciclos PBEV servem apenas como contexto.
+                  </li>
+                  {confirmed.source !== "electricity" && confirmed.source !== "ethanol" && (
+                    <li>
+                      Mistura {FUEL_BLEND[confirmed.source].label}: {FUEL_BLEND[confirmed.source].renewableVolumeFraction * 100}% renovável em volume (poder energético estimado de{" "}
+                      {formatValue(FUEL_ENERGY_KWH_L[confirmed.source].value, 2)} kWh/L).
+                    </li>
+                  )}
+                </ul>
+              </article>
+            </div>
+          </section>
+        </div>
       </div>
-      <section className="math-lab__section math-lab__resolution" aria-labelledby="math-resolution-title">
-        <div className="math-lab__section-heading"><span>05 / RESOLUÇÃO</span><h2 id="math-resolution-title">Da função ao extremo absoluto</h2></div>
-        <MathResolution result={result} model={confirmedProfile.name} />
-        <details className="math-lab__details">
-          <summary>Hipóteses e fundamentação física completas</summary>
-          <ul>{result.assumptions.map((item) => <li key={item}>{item}</li>)}</ul>
-        </details>
-      </section>
     </div>
   );
 }

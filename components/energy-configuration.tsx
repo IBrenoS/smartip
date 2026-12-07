@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useSharedScenario } from "./scenario-provider";
-import { FUEL_BLEND, FUEL_ENERGY_KWH_L, MARKET_PRICES } from "@/lib/scientific-market-data";
+import { MARKET_PRICES } from "@/lib/scientific-market-data";
 import { VEHICLES } from "@/lib/vehicle-catalog";
 
 export function EnergyConfiguration() {
@@ -33,14 +33,11 @@ export function EnergyConfiguration() {
   }
 
   return (
-    <section className="energy-config" aria-label="Veículo e fonte energética">
+    <section className="energy-config" aria-label="Veículo e combustível ou energia">
       <div className="sectionhead">
         <span>02 / VEÍCULO E ENERGIA</span>
-        <h2>Veículo e fonte</h2>
+        <h2>Veículo e combustível</h2>
       </div>
-      <p className="hint">
-        A seleção define conjuntamente o modelo 3D, o raio das rodas e o perfil físico-energético. Dolphin e Hilux usam representações aproximadas identificadas no catálogo.
-      </p>
       <label className="fullfield">
         Veículo da simulação
         <select
@@ -53,85 +50,65 @@ export function EnergyConfiguration() {
           }}
         >
           {VEHICLES.map((item) => (
-            <option key={item.id} value={item.id}>{item.title} · {item.scientificProfile.powertrain}{item.visualFidelity === "approximate" ? " · 3D aproximado" : ""}</option>
+            <option key={item.id} value={item.id}>
+              {item.title} · {item.scientificProfile.powertrain}
+            </option>
           ))}
         </select>
       </label>
-      {(error || energyError) && <p className="error" role="alert">{error || energyError}</p>}
-      {energyNotice && <p className="hint" role="status">{energyNotice}</p>}
-      <label className="fullfield">
-        Combustível ou energia
-        <select
-          aria-label="Combustível ou energia"
-          value={energySource}
-          disabled={!editable}
-          onChange={(event) => {
-            selectEnergySource(event.target.value as typeof energySource);
-            setError(null);
-          }}
-        >
-          {energyProfile.sources.map((source) => (
-            <option key={source} value={source}>{MARKET_PRICES[source].label}</option>
-          ))}
-        </select>
-      </label>
-      <label className="fullfield">
-        Preço ({MARKET_PRICES[energySource].unit})
-        <input
-          aria-label="Preço energético"
-          type="number"
-          min="0"
-          step="any"
-          value={draftPrice}
-          disabled={!editable}
-          onChange={(event) => setDraftPrice(event.target.value)}
-          onBlur={applyPrice}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") event.currentTarget.blur();
-          }}
-        />
-      </label>
-      <p className="hint">
-        Preço de referência: {MARKET_PRICES[energySource].location}, {MARKET_PRICES[energySource].period}.{" "}
-        <a href={MARKET_PRICES[energySource].citation} target="_blank" rel="noreferrer">Fonte</a>. {MARKET_PRICES[energySource].excludes}
-      </p>
-      <p className="hint">
-        Parâmetros físicos e energéticos internos são estimativas de demonstração; o modelo 3D não constitui calibração comercial. PBEV descreve ciclos de ensaio.
-      </p>
-      {energySource !== "electricity" && energySource !== "ethanol" && (
-        <p className="hint">
-          Mistura {FUEL_BLEND[energySource].label}: {FUEL_BLEND[energySource].renewableVolumeFraction * 100}% renovável em volume.{" "}
-          <a href={FUEL_BLEND[energySource].citation} target="_blank" rel="noreferrer">Composição ANP</a>.
+      <div className="fieldrow" style={{ marginTop: 10 }}>
+        <label>
+          Combustível ou energia
+          <select
+            aria-label="Combustível ou energia"
+            value={energySource}
+            disabled={!editable}
+            onChange={(event) => {
+              selectEnergySource(event.target.value as typeof energySource);
+              setError(null);
+            }}
+          >
+            {energyProfile.sources.map((source) => (
+              <option key={source} value={source}>
+                {MARKET_PRICES[source].label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Preço ({MARKET_PRICES[energySource].unit})
+          <input
+            aria-label="Preço energético"
+            type="number"
+            min="0"
+            step="any"
+            value={draftPrice}
+            disabled={!editable}
+            onChange={(event) => setDraftPrice(event.target.value)}
+            onBlur={applyPrice}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+          />
+        </label>
+      </div>
+      {(error || energyError) && (
+        <p className="error" role="alert">
+          {error || energyError}
         </p>
       )}
-      {energyProfile.pbev[energySource] && (
-        <p className="hint">
-          Referência de ciclo: cidade {energyProfile.pbev[energySource].urban} e estrada {energyProfile.pbev[energySource].highway}{" "}
-          {energyProfile.pbev[energySource].unit}.{" "}
-          <a href={energyProfile.pbev[energySource].citation} target="_blank" rel="noreferrer">Fonte PBEV</a>
+      {energyNotice && (
+        <p className="hint" role="status">
+          {energyNotice}
         </p>
       )}
-      <details className="energy-sources">
-        <summary>Origem e limites dos parâmetros</summary>
-        <ul>
-          {Object.entries(energyProfile.evidence).map(([key, item]) => (
-            <li key={key}>
-              <strong>{key}</strong>: {item.value} {item.unit} · {item.classification === "estimated" ? "estimado" : "oficial"}. {item.method}
-            </li>
-          ))}
-          <li>Eficiência: {energyProfile.energy.efficiency.value} · estimada. {energyProfile.energy.efficiency.method}</li>
-          <li>
-            {energyProfile.energy.kind === "electric" ? "Potência auxiliar" : "Consumo basal"}:{" "}
-            {energyProfile.energy.kind === "electric" ? energyProfile.energy.auxiliaryKw.value : energyProfile.energy.basalLh.value} · estimado.
-          </li>
-          {energyProfile.energy.kind === "electric" && (
-            <li>Eficiência de recarga: {energyProfile.energy.chargeEfficiency.value} · estimada.</li>
-          )}
-          {energySource !== "electricity" && (
-            <li>Conteúdo energético: {FUEL_ENERGY_KWH_L[energySource].value} kWh/L · estimado. {FUEL_ENERGY_KWH_L[energySource].method}</li>
-          )}
-        </ul>
-      </details>
+      <p className="hint">
+        Referência: {MARKET_PRICES[energySource].location} ({MARKET_PRICES[energySource].period}).{" "}
+        <a href={MARKET_PRICES[energySource].citation} target="_blank" rel="noreferrer">
+          Fonte
+        </a>
+        . Parâmetros físicos internos são estimativas didáticas.
+      </p>
     </section>
   );
 }

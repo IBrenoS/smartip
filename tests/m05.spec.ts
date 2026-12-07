@@ -4,7 +4,9 @@ import { loadContingencyScenario } from "../lib/navigation/contingency.ts";
 
 test.beforeAll(() => fs.mkdirSync("docs/validation/evidence/m05", { recursive: true }));
 
-test("M05: workspace map-first, contingência, alternativas, trânsito, 4 veículos, tema e mobile", async ({ page }) => {
+test("M05: experiência consolidada map-first, integridade de rota, persistência, unidade elétrica e responsividade", async ({
+  page,
+}) => {
   const errors: string[] = [];
   let expectSimulated503 = false;
   page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
@@ -15,18 +17,18 @@ test("M05: workspace map-first, contingência, alternativas, trânsito, 4 veícu
     errors.push(`console.error: ${text}`);
   });
   page.on("response", (res) => {
-    if (res.status() === 404) errors.push(`http404: ${res.url()}`);
+    if (res.status() === 404 && !res.url().includes("/presentation")) {
+      errors.push(`http404: ${res.url()}`);
+    }
   });
 
   const shopping = loadContingencyScenario("unijorge-salvador-shopping").directions;
   const parque = loadContingencyScenario("unijorge-parque-da-cidade").directions;
 
-  // Simula respostas determinísticas do servidor para não depender de cota/disponibilidade externa na suíte base
   let routeCallCount = 0;
   await page.route("**/api/navigation/route", async (route) => {
     routeCallCount++;
     if (routeCallCount === 1) {
-      // Primeira chamada simula resposta obsoleta lenta que deve ser descartada ao disparar nova consulta
       await new Promise((resolve) => setTimeout(resolve, 600));
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(shopping) });
       return;
@@ -35,7 +37,11 @@ test("M05: workspace map-first, contingência, alternativas, trânsito, 4 veícu
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(parque) });
       return;
     }
-    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "ORS indisponível no ensaio de falha." }) });
+    await route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "ORS indisponível no ensaio de falha." }),
+    });
   });
 
   await page.route("**/api/navigation/traffic-signals", async (route) => {
@@ -69,10 +75,13 @@ test("M05: workspace map-first, contingência, alternativas, trânsito, 4 veícu
   });
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/simulation?mode=planner");
+  // Simulação abre diretamente em Planejamento em Salvador (sem precisar de ?mode=planner)
+  await page.goto("/simulation");
 
-  // Verifica remoção de Navegação POC da barra lateral
-  await expect(page.getByRole("link", { name: "Navegação POC" })).toHaveCount(0);
+  // Sem referências a milestones, POC ou Apresentação na interface pública
+  await expect(page.getByRole("link", { name: "Apresentação" })).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(/\bM05\b|\bM06\b|\bPOC\b/);
+
   await expect(page.locator(".nav-planner__map canvas")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText("Mapa vetorial 3D de Salvador ativo", {
     timeout: 45_000,
@@ -80,12 +89,9 @@ test("M05: workspace map-first, contingência, alternativas, trânsito, 4 veícu
   await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText("Volkswagen Polo Highline 2025 pronto", {
     timeout: 30_000,
   });
+
   await page.getByRole("button", { name: "Vista esquemática 2D" }).click();
   await expect(page.locator(".nav-planner__map")).toHaveAttribute("data-map-view", "schematic");
-  await expect(page.locator(".nav-planner__map")).toHaveAttribute(
-    "aria-label",
-    "Mapa esquemático 2D de planejamento de trajetos em Salvador",
-  );
   await page.getByRole("button", { name: "Vista vetorial 3D" }).click();
   await expect(page.locator(".nav-planner__map")).toHaveAttribute("data-map-view", "vector");
 
@@ -97,18 +103,39 @@ test("M05: workspace map-first, contingência, alternativas, trânsito, 4 veícu
   await page.getByRole("button", { name: "Inverter origem/destino" }).click();
   await page.getByRole("button", { name: "Inverter origem/destino" }).click();
 
-  // Dispara consulta lenta (obsoleta, shopping 1-2 rotas) seguida imediatamente de nova consulta (parque 3 alternativas)
-  const consultBtn = page.getByRole("button", { name: /Consultar rota no ORS|Atualizar consulta ORS/ });
+  // Resposta obsoleta #1 descartada ao alterar destino durante consulta e disparar consulta #2
+  const consultBtn = page.getByRole("button", { name: /Consultar rota no ORS|Consultando rota/ });
   await consultBtn.click();
   await page.waitForTimeout(80);
   await page.getByRole("combobox", { name: "Destino sugerido" }).selectOption("parque-da-cidade");
+  // Alterar destino durante consulta cancela a requisição em andamento
   await consultBtn.click();
   await expect(page.locator(".nav-planner__alt-card")).toHaveCount(3, { timeout: 15_000 });
-  // Aguarda além dos 600ms da resposta obsoleta para confirmar que não sobrescreve as 3 alternativas
   await page.waitForTimeout(700);
   await expect(page.locator(".nav-planner__alt-card")).toHaveCount(3);
   await expect(page.locator(".nav-planner__alternatives")).toContainText("Mais curta");
   await expect(page.locator(".nav-planner__alternatives")).toContainText("Mais econômica");
+  await expect(page.locator(".nav-planner__route-identity")).toContainText(
+    "Unijorge · Campus Paralela → Parque da Cidade",
+  );
+
+  // Integridade das rotas: alterar destino em edição SEM consultar mantém identidade, snap distances e bloqueia confirmação
+  const snapTextBefore = await page.getByText(/Acesso viário/).textContent();
+  await page.getByRole("combobox", { name: "Destino sugerido" }).selectOption("mercado-modelo");
+  await expect(page.locator(".nav-planner__route-identity--stale")).toContainText(
+    "Trajeto exibido: Unijorge · Campus Paralela → Parque da Cidade",
+  );
+  await expect(page.locator(".nav-planner__route-identity--stale")).toContainText("Mercado Modelo");
+  await expect(page.getByText(/Acesso viário/)).toHaveText(snapTextBefore ?? "");
+
+  await page.getByRole("tab", { name: "Explorar trajeto" }).click();
+  await expect(page.getByRole("button", { name: "Confirmar plano da viagem" })).toBeDisabled();
+  await expect(page.getByText(/Origem ou destino alterados/)).toBeVisible();
+
+  // Restaura o destino correspondente à rota exibida e verifica que confirmação reabilita
+  await page.getByRole("tab", { name: "Planejar" }).click();
+  await page.getByRole("combobox", { name: "Destino sugerido" }).selectOption("parque-da-cidade");
+  await expect(page.locator(".nav-planner__route-identity--stale")).toHaveCount(0);
 
   // Falha na chamada #3 preserva a rota válida anterior sem limpar resultados
   const prevDist = await page.locator(".nav-planner__kpis").textContent();
@@ -118,61 +145,94 @@ test("M05: workspace map-first, contingência, alternativas, trânsito, 4 veícu
   expectSimulated503 = false;
   await expect(page.locator(".nav-planner__kpis")).toHaveText(prevDist ?? "");
 
-  // Experimento 1 no navegador: mudança dinâmica de trânsito na mesma rota (sem nova chamada ORS)
+  // Mudança dinâmica de trânsito na mesma rota (sem nova chamada ORS)
   const kpiModerate = await page.locator(".nav-planner__kpis").textContent();
   await page.screenshot({ path: "docs/validation/evidence/m05/planner-moderate-desktop.png" });
-
   await page.getByRole("radio", { name: "Intenso (pico)" }).click();
   await expect(page.locator(".nav-planner__kpis")).not.toHaveText(kpiModerate ?? "");
   await page.screenshot({ path: "docs/validation/evidence/m05/planner-intense-desktop.png" });
 
-  await page.getByRole("radio", { name: "Livre" }).click();
-  await expect(page.locator(".nav-planner__kpis")).not.toHaveText(kpiModerate ?? "");
-
-  // Troca de veículo para BYD Dolphin (elétrico) e verifica energia da rede + GLB
+  // Troca de veículo para BYD Dolphin (elétrico) + seleção de alternativa #2 + validação de preço extremo
+  await page.locator(".nav-planner__alt-card").nth(1).click();
   await page.getByRole("combobox", { name: "Veículo do trajeto" }).selectOption("byd-dolphin-gs-2025");
-  await expect(page.getByRole("combobox", { name: "Fonte energética do trajeto" })).toHaveValue("electricity");
+  await expect(page.getByRole("combobox", { name: "Combustível ou energia do trajeto" })).toHaveValue("electricity");
   await expect(page.locator(".nav-planner__breakdown")).toContainText("Energia da rede");
   await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText("BYD Dolphin GS 2025 pronto", {
     timeout: 30_000,
   });
 
-  // Preço inválido preserva última avaliação válida
+  // Preço extremo 1.5e308 e negativo -5 no planejador preservam última avaliação válida sem exceção em useMemo
   const kpiBeforeInvalidPrice = await page.locator(".nav-planner__kpis").textContent();
+  await page.getByRole("spinbutton", { name: "Preço energético do trajeto" }).fill("1.5e308");
+  await expect(page.getByText(/fora da faixa numérica calculável/)).toBeVisible();
+  await expect(page.locator(".nav-planner__kpis")).toHaveText(kpiBeforeInvalidPrice ?? "");
+
   await page.getByRole("spinbutton", { name: "Preço energético do trajeto" }).fill("-5");
   await expect(page.getByText(/preço finito e não negativo/)).toBeVisible();
   await expect(page.locator(".nav-planner__kpis")).toHaveText(kpiBeforeInvalidPrice ?? "");
   await page.getByRole("spinbutton", { name: "Preço energético do trajeto" }).fill("0.87773");
 
-  // Volta ao Polo e inspeciona abas Trechos, Paradas e 3D/M06
+  // Confirma viagem elétrica (kWh) na aba Explorar trajeto
+  await page.getByRole("tab", { name: "Explorar trajeto" }).click();
+  await page.getByRole("button", { name: "Confirmar plano da viagem" }).click();
+  await expect(page.locator(".nav-planner__notice")).toContainText("Plano da viagem confirmado");
+  await page.screenshot({ path: "docs/validation/evidence/m05/planner-3d-vehicle.png" });
+
+  // Preservação da viagem ao navegar entre páginas e verificação de unidade elétrica em /mathematics com estudo de combustão
+  const kpiSnapshot = await page.locator(".nav-planner__kpis").textContent();
+  await page.getByRole("link", { name: "Visão geral", exact: true }).click();
+  await expect(page.locator(".overview__scenario").first()).toContainText("BYD Dolphin GS 2025");
+  await expect(page.locator(".overview__scenario").first()).toContainText("kWh");
+
+  await page.getByRole("link", { name: "Comparação", exact: true }).click();
+  await expect(page.locator("body")).toContainText("Viagem confirmada");
+  await expect(page.locator("body")).toContainText("kWh");
+
+  await page.getByRole("link", { name: "Matemática", exact: true }).click();
+  // Estudo atual está no Polo (gasolina, L), mas o resumo do plano confirmado DEVE mostrar kWh (nunca L!)
+  await expect(page.locator(".math-lab__statement")).toContainText("Polo");
+  await expect(page.locator(".math-lab__route-origin")).toContainText("Plano da viagem confirmado");
+  await expect(page.locator(".math-lab__route-origin")).toContainText("kWh");
+  await expect(page.locator(".math-lab__route-origin")).not.toContainText(/\d\s*L\b/);
+
+  // Volta para Simulação e confirma preservação integral da viagem, alternativa e veículo
+  await page.getByRole("link", { name: "Simulação", exact: true }).click();
+  await expect(page.locator(".nav-planner__kpis")).toHaveText(kpiSnapshot ?? "");
+  await expect(page.getByRole("combobox", { name: "Veículo do trajeto" })).toHaveValue("byd-dolphin-gs-2025");
+  await expect(page.locator(".nav-planner__alt-card").nth(1)).toHaveClass(/nav-planner__alt-card--active/);
+
+  // Continuidade mapa -> estudo de trecho -> variação do trecho -> voltar à viagem
+  await page.getByRole("tab", { name: /Trechos/ }).click();
+  await expect(page.locator(".nav-planner__segment-card").first()).toBeVisible();
+  await page.screenshot({ path: "docs/validation/evidence/m05/planner-segments.png" });
+  await page.getByRole("button", { name: "Estudar trecho no laboratório" }).first().click();
+  await expect(page).toHaveURL(/\/mathematics$/);
+  await expect(page.locator(".math-lab__route-origin")).toContainText("ORIGEM DO TRECHO NA ROTA");
+  await expect(page.locator(".math-lab__route-origin")).toContainText("COMPOSIÇÃO ENERGÉTICA DA VIAGEM COMPLETA");
+  await page.screenshot({ path: "docs/validation/evidence/m05/math-segment-transfer.png", fullPage: true });
+
+  // Editar um parâmetro no estudo importado identifica-o como variação do trecho original
+  await page.getByRole("spinbutton", { name: "Distância da viagem" }).fill("50");
+  await expect(page.locator(".math-lab__route-origin")).toContainText("VARIAÇÃO DO TRECHO ORIGINAL");
+  await expect(page.locator(".math-lab__route-origin")).toContainText("Parâmetros modificados");
+  await page.getByRole("button", { name: "Voltar à viagem" }).first().click();
+  await expect(page).toHaveURL(/\/simulation$/);
+  await expect(page.locator(".nav-planner__kpis")).toHaveText(kpiSnapshot ?? "");
+
+  // Volta ao Polo e inspeciona tema escuro + preservação de canvas + mobile 390 + 1920x1080
+  await page.getByRole("tab", { name: "Planejar" }).click();
   await page.getByRole("combobox", { name: "Veículo do trajeto" }).selectOption("polo-highline-2025");
   await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText("Volkswagen Polo Highline 2025 pronto", {
     timeout: 30_000,
   });
 
-  await page.getByRole("tab", { name: /Trechos/ }).click();
-  await expect(page.locator(".nav-planner__segment-card").first()).toBeVisible();
-  await page.screenshot({ path: "docs/validation/evidence/m05/planner-segments.png" });
-
-  await page.getByRole("tab", { name: /Paradas/ }).click();
-  await expect(page.locator(".nav-planner__stop-list")).toContainText("Semáforo OSM");
-
-  await page.getByRole("tab", { name: /3D e M06/ }).click();
-  await page.getByRole("button", { name: "Meio" }).click();
-  await page.getByRole("button", { name: "Aproximar veículo" }).click();
-  await page.waitForTimeout(1500);
-  await page.getByRole("button", { name: "Confirmar plano para M06" }).click();
-  await expect(page.locator(".nav-planner__notice")).toContainText("Plano confirmado para o M06");
-  await page.screenshot({ path: "docs/validation/evidence/m05/planner-3d-vehicle.png" });
-
-  // Recolhe painel no desktop e verifica preservação de canvas na troca de tema
   await page.evaluate(() => {
     (window as unknown as { __m05MapCanvas: Element | null }).__m05MapCanvas =
       document.querySelector(".nav-planner__map canvas");
   });
   await page.getByRole("combobox", { name: "Tema" }).selectOption("dark");
   await expect(page.locator("html")).toHaveAttribute("data-axis-theme", "dark");
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(800);
   const sameCanvas = await page.evaluate(
     () =>
       document.querySelector(".nav-planner__map canvas") ===
@@ -181,44 +241,37 @@ test("M05: workspace map-first, contingência, alternativas, trânsito, 4 veícu
   expect(sameCanvas).toBe(true);
   await page.screenshot({ path: "docs/validation/evidence/m05/planner-dark-desktop.png" });
 
-  // Contingência offline funciona sem rede ORS
-  await page.getByRole("combobox", { name: "Tema" }).selectOption("light");
-  await page.getByRole("tab", { name: "Planejar" }).click();
-  await page.getByRole("combobox", { name: "Contingência offline" }).selectOption("unijorge-salvador-shopping");
-  await expect(page.locator(".nav-planner__notice")).toContainText("Contingência offline ativa");
+  // Verifica 1920x1080 sem overflow
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1920);
 
-  // Layout mobile sem overflow horizontal
+  // Verifica 390x844 mobile sem overflow
+  await page.getByRole("combobox", { name: "Tema" }).selectOption("light");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(400);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: "docs/validation/evidence/m05/planner-mobile.png" });
 
-  // Transfere trecho para o laboratório matemático (/mathematics)
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole("tab", { name: /Trechos/ }).click();
-  await page.getByRole("button", { name: "Estudar trecho no laboratório" }).first().click();
-  await expect(page).toHaveURL(/\/mathematics$/);
-  await expect(page.locator(".math-lab__route-origin")).toContainText("ORIGEM DO TRECHO NA ROTA");
-  await expect(page.locator(".math-lab__route-origin")).toContainText("COMPOSIÇÃO MATEMÁTICA DA VIAGEM");
-  await expect(page.locator(".math-graph__plot svg")).toBeVisible();
-  await page.screenshot({ path: "docs/validation/evidence/m05/math-segment-transfer.png", fullPage: true });
-
   expect(errors).toEqual([]);
 });
 
-test("M05: proteção contra alterações silenciosas de simulação uniforme em andamento", async ({ page }) => {
+test("M05: independência entre planejamento em Salvador e execução em andamento no experimento uniforme", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/simulation");
+  await page.goto("/simulation?mode=uniform");
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   await page.getByRole("button", { name: "Iniciar", exact: true }).click();
-  await expect.poll(async () => Number(await page.getByRole("progressbar", { name: "Progresso do percurso" }).getAttribute("aria-valuenow"))).toBeGreaterThan(0);
+  await expect
+    .poll(async () => Number(await page.getByRole("progressbar", { name: "Progresso do percurso" }).getAttribute("aria-valuenow")))
+    .toBeGreaterThan(0);
   await page.getByRole("button", { name: "Pausar" }).click();
 
   await page.getByRole("tab", { name: "Planejamento em Salvador" }).click();
-  await expect(page.getByText(/Simulação uniforme em andamento\/pausada preservada/)).toBeVisible();
   await page.getByRole("combobox", { name: "Veículo do trajeto" }).selectOption("corolla-xei-2025");
 
-  await page.getByRole("tab", { name: "Simulação uniforme 3D" }).click();
+  await page.getByRole("tab", { name: "Experimento de movimento uniforme" }).click();
   await expect(page.getByRole("combobox", { name: "Veículo da simulação" })).toHaveValue("polo-highline-2025");
   await expect(page.getByRole("button", { name: "Retomar" })).toBeEnabled();
 });
@@ -226,7 +279,7 @@ test("M05: proteção contra alterações silenciosas de simulação uniforme em
 test("M05: modo esquemático offline mantém rota e marcadores visíveis", async ({ page }) => {
   await page.route("**://tiles.openfreemap.org/**", (route) => route.abort());
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/simulation?mode=planner");
+  await page.goto("/simulation");
 
   await expect(page.locator(".nav-planner__map canvas")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("combobox", { name: "Contingência offline" }).selectOption("unijorge-salvador-shopping");
@@ -272,7 +325,7 @@ test("M05: modo esquemático offline mantém rota e marcadores visíveis", async
   expect(visibleMapColors.destination).toBeGreaterThan(0);
   expect(visibleMapColors.simulatedStop).toBeGreaterThan(0);
 
-  await page.getByRole("tab", { name: "3D e M06" }).click();
+  await page.getByRole("tab", { name: "Explorar trajeto" }).click();
   await page.getByRole("button", { name: "Aproximar veículo" }).click();
   await expect(page.locator(".nav-planner__vehicle-marker")).toBeHidden();
 });

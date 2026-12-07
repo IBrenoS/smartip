@@ -26,14 +26,31 @@ export function EnergyResults() {
         <span>ENERGIA E CUSTO</span>
         <h2>Estimativa do percurso</h2>
       </div>
-      <p className="hint">{vehicle.title} ({energyProfile.powertrain}) · {MARKET_PRICES[energySource].label} · parâmetros estimados, sem calibração comercial.</p>
+      <p className="hint">
+        {vehicle.title} ({energyProfile.powertrain}) · {MARKET_PRICES[energySource].label} · velocidade constante.
+      </p>
       <div className="metricgrid">
-        <div><span>Consumo previsto</span><strong>{fmt(energyResult.consumedQuantity, 5)} {energyResult.unit}</strong></div>
-        <div><span>Consumo acumulado</span><strong>{fmt(energyResult.consumedQuantity * ratio, 5)} {energyResult.unit}</strong></div>
-        <div><span>Custo previsto</span><strong>R$ {fmt(energyResult.totalCost, 2)}</strong></div>
-        <div><span>Custo acumulado</span><strong>R$ {fmt(energyResult.totalCost * ratio, 2)}</strong></div>
+        <div>
+          <span>Consumo previsto</span>
+          <strong>
+            {fmt(energyResult.consumedQuantity, 5)} {energyResult.unit}
+          </strong>
+        </div>
+        <div>
+          <span>Consumo acumulado</span>
+          <strong>
+            {fmt(energyResult.consumedQuantity * ratio, 5)} {energyResult.unit}
+          </strong>
+        </div>
+        <div>
+          <span>Custo previsto</span>
+          <strong>R$ {fmt(energyResult.totalCost, 2)}</strong>
+        </div>
+        <div>
+          <span>Custo acumulado</span>
+          <strong>R$ {fmt(energyResult.totalCost * ratio, 2)}</strong>
+        </div>
       </div>
-      <p className="hint">PBEV refere-se a ciclos urbanos e rodoviários; estes valores são do modelo simplificado a velocidade constante.</p>
     </section>
   );
 }

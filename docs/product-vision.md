@@ -1,26 +1,21 @@
 # SmartTrip — visão do produto
 
-**SmartTrip — Laboratório interativo de otimização de deslocamentos.** Projeto de Cálculo de Uma Variável, tema Otimização no Cotidiano. O problema central é escolher como ir de um ponto a outro com o menor consumo de combustível ou energia, considerando trajetos, velocidades e condições de trânsito. Engenharia física e 3D apoiam a resolução matemática.
+**SmartTrip — Laboratório interativo de otimização de deslocamentos.** Projeto de Cálculo de Uma Variável, tema Otimização no Cotidiano. O problema central é: como realizar uma viagem entre dois pontos de Salvador consumindo a menor quantidade possível de combustível ou energia, considerando diferentes trajetos, velocidades e condições de trânsito? Engenharia física e visualização 3D apoiam a resolução matemática.
 
-## Estado verificado no M01
+## Estado consolidado (M01–M05)
 
-A aplicação ativa é a da raiz. Existem: visualização do hatchback GLB experimental; simulação cinemática de velocidade constante em pista plana, com reprodução, pausa, reinício, escala temporal, pista e rodas sincronizadas; seleção de perfis energéticos comerciais **estimados**, fonte compatível e preço; cálculo de consumo e custo com o mesmo cenário. O GLB não representa nenhum dos veículos comerciais. Axis fornece identidade e temas claro/escuro. Não existem navegação urbana, condições dinâmicas de trânsito, otimização executável, comparação de cenários nem apresentação acadêmica funcional.
-
-## Estado no M04
-
-M02 e M03 foram homologados; funções, derivadas, gráficos, resolução A–G e estudos confirmados continuam ativos. M04 associa os quatro perfis comerciais a assets próprios por ID estável. Polo e Corolla possuem modelos inspirados nas versões 2025; Dolphin e Hilux usam blockouts aproximados identificados. A seleção visual é separada do estudo confirmado e da simulação em andamento. Não há navegação urbana, trânsito dinâmico, comparação de cenários ou apresentação acadêmica concluída.
+M01–M04 estão homologados e M05 permanece **Em validação**, após consolidação acadêmica, funcional e visual dos cinco ambientes principais. A experiência utiliza `Planejamento em Salvador` como fluxo principal da rota `/simulation` (mantendo o experimento de movimento uniforme em pista reta de forma complementar até a conclusão de M06), organiza o catálogo visual em `/vehicles` com os quatro GLBs e seis fontes energéticas, apresenta `/mathematics` como lousa digital interativa em seis etapas com ampliação para sala de aula, e removeu a rota preparatória `/presentation`.
 
 ## Ambientes
 
-| Ambiente | Estado em M01 | Próximo responsável |
+| Ambiente | Rota | Papel consolidado |
 | --- | --- | --- |
-| Visão geral | Disponível | M01 |
-| Veículos | GLB experimental e informações essenciais | M04 para catálogo definitivo |
-| Simulação | Cinemática e estimativa energética em percurso uniforme | M06 para integração com trajetos |
-| Matemática | Estado preparatório | M02 e M03 |
-| Comparação | Estado preparatório | M07 |
-| Apresentação | Estado preparatório | M08 |
+| Visão geral | `/` | Compreender o problema cotidiano, o propósito do SmartTrip e os resultados dos cenários ativos |
+| Veículos | `/vehicles` | Explorar os quatro modelos 3D, verificar combustíveis compatíveis e aplicá-los à viagem ou ao estudo |
+| Simulação | `/simulation` | Planejar e analisar uma viagem em Salvador (com experimento complementar de movimento uniforme) |
+| Matemática | `/mathematics` | Compreender e comprovar a solução ótima na lousa digital interativa (funções, derivadas, extremos e gráficos) |
+| Comparação | `/comparison` | Observar benefícios, custos e compensações de tempo do cenário ativo; escopo completo de múltiplos cenários planejado em M07 |
 
 ## Regras científicas
 
-Parâmetros internos devem manter origem, unidade, método e limites. Dados oficiais de ciclo PBEV são referências contextuais, não calibração do modelo de velocidade constante. Massa, coeficientes, área frontal, eficiência e consumo basal dos perfis são estimativas; geometria do GLB não mede essas grandezas. Litros e kWh exigem base comum explícita para comparação. Os cálculos devem alimentar simulação, gráficos e demonstração de uma fonte única, conforme [fundamentações física](physical-foundation.md) e [matemática](mathematical-foundation.md). A cobertura dos seis conteúdos está em [requisitos acadêmicos](academic-requirements.md); o sequenciamento está no [roadmap](development-roadmap.md).
+Parâmetros internos mantêm origem, unidade, método e limites. Dados oficiais de ciclo PBEV são referências contextuais, não calibração do modelo de velocidade constante. Massa, coeficientes, área frontal, eficiência e consumo basal dos perfis são estimativas; a geometria do GLB não mede essas grandezas. Litros e kWh exigem bases separadas para comparação (e em veículos elétricos distingue-se energia consumida da bateria da energia faturada na rede). Classes viárias `waytype` do OpenRouteService (0–10) são categorias estruturais com faixas de velocidade simuladas por condição de trânsito, não limites legais de velocidade. Os cálculos alimentam simulação, gráficos e demonstração de uma fonte única, conforme [fundamentação física](physical-foundation.md) e [fundamentação matemática](mathematical-foundation.md). A cobertura dos seis conteúdos está em [requisitos acadêmicos](academic-requirements.md); o sequenciamento está no [roadmap](development-roadmap.md).

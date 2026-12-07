@@ -1,12 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three";
 import type { Object3D } from "three";
-import { AxisButton, AxisCameraToolbar, AxisScientificViewport, AxisSurface, useAxisTheme } from "@/components/axis";
+import { AxisBadge, AxisButton, AxisCameraToolbar, AxisScientificViewport, AxisSurface, useAxisTheme } from "@/components/axis";
 import { useSharedScenario } from "@/components/scenario-provider";
 import type { AssetMetrics } from "@/lib/asset";
 import { VEHICLES } from "@/lib/vehicle-catalog";
@@ -34,23 +35,19 @@ const cameraItems = [
   { id: "top", label: "Superior" },
 ] as const;
 const categoryLabels: Record<VehicleCategory, string> = {
-  hatchback: "Hatch compacto", sedan: "Sedã", pickup: "Picape",
+  hatchback: "Hatch compacto",
+  sedan: "Sedã",
+  pickup: "Picape",
 };
-
-function formatMetric(value: number, digits: number, unit = "") {
-  return `${value.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}${unit ? ` ${unit}` : ""}`;
-}
-
-function SpecificationRow({ label, value }: { label: string; value: string }) {
-  return <div className="vehicle-studio__spec-row"><dt>{label}</dt><dd>{value}</dd></div>;
-}
 
 function Catalog({ activeId, onSelect }: { activeId: string; onSelect: (vehicle: VehicleRecord) => void }) {
   return (
     <section className="vehicle-studio__catalog" aria-labelledby="vehicle-catalog-title">
       <div className="vehicle-studio__catalog-head">
-        <h2 id="vehicle-catalog-title" className="axis-text-heading-3">Catálogo de veículos</h2>
-        <span className="axis-text-caption">Quatro modelos 3D · dois inspirados · dois aproximados</span>
+        <h2 id="vehicle-catalog-title" className="axis-text-heading-3">
+          Escolha um veículo
+        </h2>
+        <span className="axis-text-caption">Quatro modelos disponíveis para viagem e estudo matemático</span>
       </div>
       <div className="vehicle-studio__catalog-grid">
         {VEHICLES.map((item) => {
@@ -62,15 +59,30 @@ function Catalog({ activeId, onSelect }: { activeId: string; onSelect: (vehicle:
               padding="sm"
               className={`vehicle-studio__catalog-item ${isSelected ? "vehicle-studio__catalog-item--selected" : ""}`}
             >
-              <div className="vehicle-studio__catalog-visual" aria-hidden="true">
-                {item.visualFidelity === "approximate" ? "REPRESENTAÇÃO APROXIMADA" : "MODELO 3D INSPIRADO"}
+              <div className="vehicle-studio__catalog-visual">
+                <Image
+                  src={`/images/vehicles/${item.id}.png`}
+                  alt={`Miniatura 3D de ${item.title}`}
+                  width={280}
+                  height={160}
+                />
               </div>
-              <h3 className="axis-text-label">{item.title}</h3>
-              <p className="axis-text-caption">
-                {categoryLabels[item.category]} · {item.scientificProfile.sources.map((s) => MARKET_PRICES[s].label).join(" / ")}
-              </p>
-              <AxisButton size="small" variant="ghost" aria-current={isSelected ? "true" : undefined} onClick={() => onSelect(item)}>
-                {isSelected ? "Selecionado para explorar" : "Explorar modelo"}
+              <div className="vehicle-studio__catalog-copy">
+                <h3 className="axis-text-label">{item.title}</h3>
+                <p className="axis-text-caption">
+                  {categoryLabels[item.category]} · {item.scientificProfile.powertrain}
+                </p>
+                <p className="axis-text-caption">
+                  {item.scientificProfile.sources.map((s) => MARKET_PRICES[s].label).join(" · ")}
+                </p>
+              </div>
+              <AxisButton
+                size="small"
+                variant={isSelected ? "secondary" : "ghost"}
+                aria-current={isSelected ? "true" : undefined}
+                onClick={() => onSelect(item)}
+              >
+                {isSelected ? "Selecionado" : "Explorar modelo"}
               </AxisButton>
             </AxisSurface>
           );
@@ -81,7 +93,13 @@ function Catalog({ activeId, onSelect }: { activeId: string; onSelect: (vehicle:
 }
 
 export function VehicleStudio() {
-  const { selectedVehicle: vehicle, selectCatalogVehicle, applySelectedToStudy, applySelectedToSimulation, catalogNotice } = useSharedScenario();
+  const {
+    selectedVehicle: vehicle,
+    selectCatalogVehicle,
+    applySelectedToStudy,
+    applySelectedToTrip,
+    catalogNotice,
+  } = useSharedScenario();
   const router = useRouter();
   const loadedUrl = vehicle.asset.url;
   const previewSimulation = useMemo(() => ({ current: createSimulation(vehicle.defaultSimulationConfig) }), [vehicle]);
@@ -158,20 +176,21 @@ export function VehicleStudio() {
     camera.invalidate();
   }
 
-  const dimensions = load.status === "ready" ? load.metrics?.dimensions : null;
-  const wheelbase = load.status === "ready" ? load.metrics?.wheelbase : null;
-  const radius = load.status === "ready" ? load.metrics?.radii.Wheel_FL : null;
-
   return (
     <div className="vehicle-studio">
       <header className="vehicle-studio__heading">
         <div>
           <p className="axis-text-caption vehicle-studio__eyebrow">SMARTTRIP / VEÍCULOS</p>
           <h1 className="axis-text-heading-1">Veículos</h1>
-          <p className="axis-text-body-small">Explore quatro veículos e escolha explicitamente onde usar o modelo selecionado.</p>
+          <p className="axis-text-body-small">
+            Explore os quatro veículos em 3D, consulte seus combustíveis compatíveis e escolha onde utilizá-los.
+          </p>
         </div>
-        <Link href="/simulation" className="axis-button axis-button--secondary axis-button--medium">Ver simulação ativa</Link>
+        <Link href="/simulation" className="axis-button axis-button--secondary axis-button--medium">
+          Ir para planejamento da viagem
+        </Link>
       </header>
+
       <div className="vehicle-studio__layout">
         <div className="vehicle-studio__main">
           <AxisScientificViewport
@@ -191,21 +210,45 @@ export function VehicleStudio() {
                   }}
                 />
                 <div className="vehicle-studio__zoom">
-                  <AxisButton size="small" variant="secondary" aria-label="Aproximar câmera" onClick={() => zoom(0.8)} disabled={!camera?.controls || load.status !== "ready"}>+</AxisButton>
-                  <AxisButton size="small" variant="secondary" aria-label="Afastar câmera" onClick={() => zoom(1.25)} disabled={!camera?.controls || load.status !== "ready"}>−</AxisButton>
+                  <AxisButton
+                    size="small"
+                    variant="secondary"
+                    aria-label="Aproximar câmera"
+                    onClick={() => zoom(0.8)}
+                    disabled={!camera?.controls || load.status !== "ready"}
+                  >
+                    +
+                  </AxisButton>
+                  <AxisButton
+                    size="small"
+                    variant="secondary"
+                    aria-label="Afastar câmera"
+                    onClick={() => zoom(1.25)}
+                    disabled={!camera?.controls || load.status !== "ready"}
+                  >
+                    −
+                  </AxisButton>
                 </div>
               </div>
             }
-            footerLeft="Escala métrica · +X frente · +Y cima"
-            footerRight={`GLB ${vehicle.asset.checkpoint} · v${vehicle.asset.version}`}
+            footerLeft="Arraste para orbitar · role para ampliar"
+            footerRight={
+              vehicle.visualFidelity === "approximate"
+                ? "Ilustração 3D aproximada de categoria"
+                : "Modelo 3D ilustrativo inspirado na versão 2025"
+            }
           >
-            <div className="vehicle-studio__scene" role="img" aria-label={`${vehicle.title} em 3D; arraste para orbitar e use a rolagem para ampliar`}>
+            <div
+              className="vehicle-studio__scene"
+              role="img"
+              aria-label={`${vehicle.title} em 3D; arraste para orbitar e use a rolagem para ampliar`}
+            >
               {load.status !== "ready" && (
                 <div className="vehicle-studio__load" role="status">
                   {load.status === "loading"
                     ? "Carregando modelo 3D…"
                     : load.status === "incompatible"
-                      ? "Asset incompatível com o contrato veicular."
+                      ? "Não foi possível validar a visualização deste modelo 3D."
                       : `Falha ao carregar o modelo: ${load.error ?? "erro desconhecido"}`}
                   {load.status === "error" && (
                     <AxisButton
@@ -233,37 +276,81 @@ export function VehicleStudio() {
               </Canvas>
             </div>
           </AxisScientificViewport>
+
           <Catalog activeId={vehicle.id} onSelect={select} />
         </div>
+
         <AxisSurface as="aside" radius="lg" padding="md" className="vehicle-studio__details">
           <p className="axis-text-caption vehicle-studio__eyebrow">VEÍCULO SELECIONADO</p>
-          <h2 className="axis-text-heading-3">{vehicle.title}</h2>
-          <p className="axis-text-caption">{vehicle.manufacturer} · {vehicle.model} · {vehicle.trim} · {vehicle.modelYear} · {categoryLabels[vehicle.category]}</p>
-          <p className="axis-text-body-small">{vehicle.visualReference}</p>
-          <p className="axis-text-caption">Fontes compatíveis: {vehicle.scientificProfile.sources.map((source) => MARKET_PRICES[source].label).join(" · ")}</p>
-          <div className="vehicle-studio__actions">
-            <AxisButton variant="primary" onClick={() => { if (!applySelectedToStudy()) router.push("/mathematics"); }}>Usar no estudo matemático</AxisButton>
-            <AxisButton variant="secondary" onClick={() => { if (!applySelectedToSimulation()) router.push("/simulation"); }}>Usar na simulação</AxisButton>
+          <h2 className="axis-text-heading-2">{vehicle.title}</h2>
+
+          <dl className="vehicle-studio__meta">
+            <div>
+              <dt>Fabricante e modelo</dt>
+              <dd>
+                {vehicle.manufacturer} {vehicle.model}
+              </dd>
+            </div>
+            <div>
+              <dt>Versão</dt>
+              <dd>{vehicle.trim}</dd>
+            </div>
+            <div>
+              <dt>Ano</dt>
+              <dd>{vehicle.modelYear}</dd>
+            </div>
+            <div>
+              <dt>Categoria</dt>
+              <dd>{categoryLabels[vehicle.category]}</dd>
+            </div>
+            <div>
+              <dt>Motorização</dt>
+              <dd>{vehicle.scientificProfile.powertrain}</dd>
+            </div>
+          </dl>
+
+          <div className="vehicle-studio__fuels">
+            <span className="axis-text-caption">Combustíveis ou energia compatíveis</span>
+            <div className="vehicle-studio__fuel-badges">
+              {vehicle.scientificProfile.sources.map((source) => (
+                <AxisBadge key={source} tone="accent" showDot={false}>
+                  {MARKET_PRICES[source].label}
+                </AxisBadge>
+              ))}
+            </div>
           </div>
-          {catalogNotice && <p className="axis-text-caption" role="status">{catalogNotice}</p>}
-          <details className="vehicle-studio__section">
-            <summary className="axis-text-label">Dados complementares do asset</summary>
-            <p className="axis-text-caption">Dimensões medidas diretamente no GLB carregado.</p>
-            <dl>
-              <SpecificationRow label="Comprimento" value={dimensions ? formatMetric(dimensions[0], 3, "m") : "Indisponível"} />
-              <SpecificationRow label="Largura total" value={dimensions ? formatMetric(dimensions[2], 3, "m") : "Indisponível"} />
-              <SpecificationRow label="Altura" value={dimensions ? formatMetric(dimensions[1], 3, "m") : "Indisponível"} />
-              <SpecificationRow label="Entre-eixos" value={wheelbase ? formatMetric(wheelbase, 3, "m") : "Indisponível"} />
-              <SpecificationRow label="Raio das rodas" value={radius ? formatMetric(radius, 5, "m") : "Indisponível"} />
-            </dl>
-          </details>
-          <details className="vehicle-studio__section">
-            <summary className="axis-text-label">Origem e limites</summary>
-            <p className="axis-text-caption">
-              Geometria: contrato {vehicle.asset.contractId} ({vehicle.asset.checkpoint}), versão {vehicle.asset.version}, SHA-256 {vehicle.asset.contract.glb_sha256.slice(0, 12)}…. Física e energia: {vehicle.scientificSummary}
+
+          <div className="vehicle-studio__actions">
+            <AxisButton
+              variant="primary"
+              onClick={() => {
+                if (!applySelectedToTrip()) router.push("/simulation");
+              }}
+            >
+              Usar na viagem
+            </AxisButton>
+            <AxisButton
+              variant="secondary"
+              onClick={() => {
+                if (!applySelectedToStudy()) router.push("/mathematics");
+              }}
+            >
+              Usar no estudo matemático
+            </AxisButton>
+          </div>
+
+          {catalogNotice && (
+            <p className="axis-text-caption vehicle-studio__notice" role="status">
+              {catalogNotice}
             </p>
-            <p className="axis-text-caption">Licença do asset: {vehicle.asset.license}</p>
-          </details>
+          )}
+
+          <div className="vehicle-studio__transparency">
+            <h3 className="axis-text-label">Sobre os modelos e estimativas</h3>
+            <p className="axis-text-caption">
+              As visualizações 3D são representações próprias do projeto: Polo e Corolla são inspirados nas versões brasileiras de 2025, enquanto Dolphin e Hilux utilizam formas aproximadas de categoria. Os cálculos de consumo e custo utilizam parâmetros didáticos estimados, sem calibração em pista ou medição oficial de fabricante.
+            </p>
+          </div>
         </AxisSurface>
       </div>
     </div>

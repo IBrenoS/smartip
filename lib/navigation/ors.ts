@@ -3,17 +3,26 @@ import { isValidCoordinate } from "./places.ts";
 
 export type OrsWaytypeCode = number;
 
+/**
+ * Classificação oficial `extra_info.waytype` do OpenRouteService (códigos 0 a 10 derivados de tags OSM `highway`).
+ * Representa a categoria estrutural da via no provedor de rotas, não limites legais de velocidade do CTB.
+ */
 export const WAYTYPE_LABELS: Readonly<Record<number, string>> = {
-  0: "Via não classificada",
-  1: "Via arterial / expressa",
-  2: "Via coletora / principal",
-  3: "Via local / interna",
-  4: "Caminho / acesso restrito",
-  5: "Trilha / acesso não pavimentado",
+  0: "Via não classificada (ORS Unknown)",
+  1: "Via expressa ou arterial principal (ORS State Road)",
+  2: "Via principal ou coletora (ORS Road)",
+  3: "Rua ou via local (ORS Street)",
+  4: "Caminho (ORS Path)",
+  5: "Via não pavimentada (ORS Track)",
+  6: "Ciclovia (ORS Cycleway)",
+  7: "Via de pedestres (ORS Footway)",
+  8: "Escadaria (ORS Steps)",
+  9: "Travessia por balsa (ORS Ferry)",
+  10: "Via em obras (ORS Construction)",
 };
 
 export function waytypeLabel(code: number): string {
-  return WAYTYPE_LABELS[code] ?? `Via (${code})`;
+  return WAYTYPE_LABELS[code] ?? `Classe viária ORS (${code})`;
 }
 
 export type OrsStep = {

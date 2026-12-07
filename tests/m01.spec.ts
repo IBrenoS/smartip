@@ -2,22 +2,35 @@ import { expect, test } from "@playwright/test";
 
 const evidence = "docs/validation/evidence/m01";
 
-test("M01: navegação, GLB, perfil, fonte, preço, reprodução e cenário compartilhado", async ({ page }) => {
+test("M01: navegação consolidada (5 ambientes), GLB, perfil, fonte, preço, reprodução e cenário compartilhado", async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
   await page.goto("/");
-  for (const [label, route] of [["Visão geral", "/"], ["Veículos", "/vehicles"], ["Simulação", "/simulation"], ["Matemática", "/mathematics"], ["Comparação", "/comparison"], ["Apresentação", "/presentation"]] as const) {
+  for (const [label, route] of [
+    ["Visão geral", "/"],
+    ["Veículos", "/vehicles"],
+    ["Simulação", "/simulation"],
+    ["Matemática", "/mathematics"],
+    ["Comparação", "/comparison"],
+  ] as const) {
     await expect(page.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", route);
   }
+  await expect(page.getByRole("link", { name: "Apresentação", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Física", exact: true })).toHaveCount(0);
+
   await page.goto("/vehicles");
   await expect(page.locator(".vehicle-studio__scene canvas")).toBeVisible();
   await expect(page.locator(".vehicle-studio__load")).toHaveCount(0, { timeout: 30_000 });
-  await expect(page.getByText("GLB VE-04B-R2 · v1.0.0", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Ver simulação ativa" }).click();
-  await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
-  await page.goto("/simulation?diagnostics=1");
+  await expect(page.locator("body")).not.toContainText(/SHA-256|VE-04B-R2|contrato/i);
+  await page.getByRole("link", { name: "Ir para planejamento da viagem" }).click();
+  await expect(page).toHaveURL(/\/simulation$/);
+
+  await page.goto("/simulation?mode=uniform&diagnostics=1");
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   expect(await page.evaluate(() => window.__smarttrip)).toBeUndefined();
   await expect(page.getByRole("textbox", { name: "URL do GLB" })).toHaveCount(0);
@@ -32,7 +45,9 @@ test("M01: navegação, GLB, perfil, fonte, preço, reprodução e cenário comp
   await page.getByRole("spinbutton", { name: "Preço energético" }).blur();
   await expect(page.locator(".energy-results")).not.toHaveText(before ?? "");
   await page.getByRole("button", { name: "Iniciar", exact: true }).click();
-  await expect.poll(async () => Number(await page.getByRole("progressbar", { name: "Progresso do percurso" }).getAttribute("aria-valuenow"))).toBeGreaterThan(0);
+  await expect
+    .poll(async () => Number(await page.getByRole("progressbar", { name: "Progresso do percurso" }).getAttribute("aria-valuenow")))
+    .toBeGreaterThan(0);
   await page.getByRole("button", { name: "Pausar" }).click();
   const paused = await page.getByRole("progressbar", { name: "Progresso do percurso" }).getAttribute("aria-valuenow");
   await page.waitForTimeout(250);
@@ -47,7 +62,7 @@ test("M01: navegação, GLB, perfil, fonte, preço, reprodução e cenário comp
 });
 
 test("M01: temas e visual renderizado em desktop e mobile", async ({ page }) => {
-  await page.goto("/simulation");
+  await page.goto("/simulation?mode=uniform");
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   for (const theme of ["light", "dark"] as const) {
     await page.getByRole("combobox", { name: "Tema" }).selectOption(theme);
@@ -71,7 +86,7 @@ test("M01: temas e visual renderizado em desktop e mobile", async ({ page }) => 
 test("M01: rejeita preço extremo e entradas inválidas sem perder o cenário válido", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/simulation");
+  await page.goto("/simulation?mode=uniform");
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   await page.getByRole("combobox", { name: "Veículo da simulação" }).selectOption("polo-highline-2025");
   await expect(page.getByRole("combobox", { name: "Combustível ou energia" })).toHaveValue("gasoline-c");

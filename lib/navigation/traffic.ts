@@ -16,7 +16,8 @@ export const TRAFFIC_PROFILES: Readonly<Record<TrafficCondition, TrafficProfile>
     id: "free",
     label: "Trânsito livre (simulado)",
     shortLabel: "Livre",
-    description: "Escoamento fluido nos corredores; paradas restritas aos semáforos cadastrados com espera reduzida.",
+    description:
+      "Escoamento fluido simulado para classes viárias ORS; paradas restritas aos semáforos com espera reduzida (não representa limite legal nem tráfego ao vivo).",
     mapColor: "#08766b",
     signalWaitS: 12,
     congestionStopSpacingM: null,
@@ -26,7 +27,8 @@ export const TRAFFIC_PROFILES: Readonly<Record<TrafficCondition, TrafficProfile>
     id: "moderate",
     label: "Trânsito moderado (simulado)",
     shortLabel: "Moderado",
-    description: "Faixas de velocidade reduzidas em vias coletoras/arteriais, espera média semafórica e retenções pontuais.",
+    description:
+      "Faixas simuladas reduzidas por classe viária ORS, espera média semafórica e retenções pontuais (não representa limite legal nem tráfego ao vivo).",
     mapColor: "#d97706",
     signalWaitS: 28,
     congestionStopSpacingM: 3200,
@@ -36,7 +38,8 @@ export const TRAFFIC_PROFILES: Readonly<Record<TrafficCondition, TrafficProfile>
     id: "intense",
     label: "Trânsito intenso · pico (simulado)",
     shortLabel: "Intenso (pico)",
-    description: "Simulação de horário de pico com velocidades baixas, maior espera semafórica e paradas adicionais por congestionamento.",
+    description:
+      "Cenário simulado de pico com velocidades reduzidas por classe viária ORS, maior espera semafórica e paradas adicionais por retenção.",
     mapColor: "#dc2626",
     signalWaitS: 50,
     congestionStopSpacingM: 1600,

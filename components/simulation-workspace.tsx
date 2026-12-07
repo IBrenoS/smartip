@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { AxisButton } from "@/components/axis";
+import { useSharedScenario } from "@/components/scenario-provider";
 import Studio from "@/components/studio";
 import "./simulation-workspace.css";
 
@@ -14,31 +15,29 @@ const NavigationPlanner = dynamic(
   },
 );
 
-export type SimulationMode = "uniform" | "planner";
+export type { SimulationMode } from "@/components/scenario-provider";
 
 export function SimulationWorkspace() {
-  const [mode, setMode] = useState<SimulationMode>("uniform");
+  const { simulationMode: mode, setSimulationMode: setMode } = useSharedScenario();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "planner") {
+    const requested = params.get("mode");
+    if (requested === "uniform") {
+      setMode("uniform");
+    } else if (requested === "planner") {
       setMode("planner");
     }
-  }, []);
+  }, [setMode]);
 
   return (
     <div className={`sim-workspace ${mode === "planner" ? "sim-workspace--planner" : ""}`}>
       <div className="sim-workspace__modebar" role="region" aria-label="Modo do ambiente de simulação">
-        <div className="sim-workspace__modebar-buttons" role="tablist" aria-label="Alternar entre simulação uniforme e planejamento em Salvador">
-          <AxisButton
-            role="tab"
-            aria-selected={mode === "uniform"}
-            variant={mode === "uniform" ? "primary" : "secondary"}
-            size="small"
-            onClick={() => setMode("uniform")}
-          >
-            Simulação uniforme 3D
-          </AxisButton>
+        <div
+          className="sim-workspace__modebar-buttons"
+          role="tablist"
+          aria-label="Alternar entre planejamento em Salvador e experimento de movimento uniforme"
+        >
           <AxisButton
             role="tab"
             aria-selected={mode === "planner"}
@@ -48,11 +47,20 @@ export function SimulationWorkspace() {
           >
             Planejamento em Salvador
           </AxisButton>
+          <AxisButton
+            role="tab"
+            aria-selected={mode === "uniform"}
+            variant={mode === "uniform" ? "primary" : "secondary"}
+            size="small"
+            onClick={() => setMode("uniform")}
+          >
+            Experimento de movimento uniforme
+          </AxisButton>
         </div>
         <span className="sim-workspace__modebar-note">
           {mode === "planner"
-            ? "Navegação geográfica real e otimização por trecho (M05); simulação uniforme mantida até M06."
-            : "Simulação cinemática em pista uniforme (M01–M04) mantida temporariamente até M06."}
+            ? "Planejamento de viagem em Salvador com rotas reais, trânsito simulado e otimização por trecho."
+            : "Experimento complementar em pista reta com velocidade constante."}
         </span>
       </div>
       {mode === "planner" ? <NavigationPlanner /> : <Studio />}
