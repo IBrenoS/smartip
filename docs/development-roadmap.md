@@ -8,7 +8,7 @@
 | M02 | Motor matemático e otimização | M01 | Homologado |
 | M03 | Laboratório matemático interativo | M02 | Homologado |
 | M04 | Catálogo e representação veicular | M01, M03 | Em validação |
-| M05 | Navegação e modelagem de trajetos | M01, M02 | Pendente |
+| M05 | Navegação e modelagem de trajetos | M01, M02 | Em validação |
 | M06 | Simulação 3D integrada | M02, M04, M05 | Pendente |
 | M07 | Comparação e análise de cenários | M02 a M06 | Pendente |
 | M08 | Homologação e apresentação acadêmica | M01 a M07 | Pendente |
@@ -31,7 +31,7 @@
 
 ## M05 — Navegação e modelagem de trajetos
 
-**Objetivo:** representar trajetos entre pontos e condições de circulação. **Tarefas:** M05.01 definir dados de rota e origem; M05.02 modelar segmentos, velocidades e trânsito; M05.03 integrar objetivo matemático; M05.04 testar cenários e ausência de dados. **Aceitação:** distâncias, tempos e hipóteses rastreáveis por trecho, contínuos com cenário, cálculos e resultados; sem simular trânsito real inexistente. **Dependências:** M01, M02. **Status:** Pendente.
+**Objetivo:** representar trajetos entre pontos e condições de circulação. **Tarefas:** M05.01 definir dados de rota e origem; M05.02 modelar segmentos, velocidades e trânsito; M05.03 integrar objetivo matemático; M05.04 testar cenários e ausência de dados. **Aceitação:** distâncias, tempos e hipóteses rastreáveis por trecho, contínuos com cenário, cálculos e resultados; sem simular trânsito real inexistente. **Dependências:** M01, M02. **Status:** Em validação, aguardando homologação; [relatório M05](validation/milestone-M05.md).
 
 ## M06 — Simulação 3D integrada
 

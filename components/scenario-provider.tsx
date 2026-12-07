@@ -13,6 +13,27 @@ import type { CommercialProfile, EnergySource } from "@/lib/scientific-market-da
 import { calculateEnergy } from "@/lib/energy";
 import { evaluateStudy, INITIAL_STUDY_INPUT } from "@/lib/math-study";
 import type { MathStudy, StudyInput } from "@/lib/math-study";
+import type { ConfirmedTripPlan } from "@/lib/navigation/m06-contract";
+
+export type RouteSegmentOriginContext = {
+  routeId: string;
+  routeLabel: string;
+  routeSource: "ors-live" | "offline-contingency";
+  originLabel: string;
+  destinationLabel: string;
+  segmentIndex: number;
+  segmentCount: number;
+  roadName: string;
+  waytypeLabel: string;
+  trafficConditionLabel: string;
+  tripSummary: {
+    totalDistanceKm: number;
+    comparisonTotalQuantity: number;
+    optimumTotalQuantity: number;
+    unit: "L" | "kWh";
+    stopCount: number;
+  };
+};
 
 function validateCandidate(
   parameters: PhysicsParameters,
@@ -40,10 +61,40 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     input: INITIAL_STUDY_INPUT,
     result: evaluateStudy(INITIAL_STUDY_INPUT),
   }));
+  const [importedSegmentContext, setImportedSegmentContext] = useState<RouteSegmentOriginContext | null>(null);
+  const [confirmedTripPlan, setConfirmedTripPlan] = useState<ConfirmedTripPlan | null>(null);
+
   const updateMathStudy = useCallback((input: StudyInput) => {
     const result = evaluateStudy(input);
     setMathStudy((current) => ({ ...current, input, result }));
+    setImportedSegmentContext(null);
   }, []);
+
+  const importRouteSegmentToStudy = useCallback(
+    (input: StudyInput, context: RouteSegmentOriginContext): StudyInput | string => {
+      try {
+        const result = evaluateStudy(input);
+        setMathStudy((current) => ({ ...current, input, result }));
+        setImportedSegmentContext(context);
+        return input;
+      } catch (cause) {
+        return validationMessage(cause);
+      }
+    },
+    [],
+  );
+
+  const confirmTripPlan = useCallback(
+    (plan: ConfirmedTripPlan): string | null => {
+      if (motion.display.status === "running" || motion.display.status === "paused") {
+        setConfirmedTripPlan(plan);
+        return "Plano de viagem confirmado para o M06. A execução uniforme em andamento foi preservada.";
+      }
+      setConfirmedTripPlan(plan);
+      return null;
+    },
+    [motion.display.status],
+  );
 
   const [id, setId] = useState("session-initial");
   const [vehicleId, setVehicleId] = useState<string>(DEFAULT_VEHICLE.id);
@@ -213,6 +264,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     try {
       const result = evaluateStudy(candidate);
       setMathStudy((current) => ({ ...current, input: candidate, result }));
+      setImportedSegmentContext(null);
       return candidate;
     } catch (cause) {
       return validationMessage(cause);
@@ -281,6 +333,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     try {
       const result = evaluateStudy(candidate);
       setMathStudy((current) => ({ ...current, input: candidate, result }));
+      setImportedSegmentContext(null);
       setCatalogNotice(source === mathStudy.input.source
         ? `${selectedVehicle.title} aplicado ao estudo matemático confirmado.`
         : `${selectedVehicle.title} aplicado ao estudo; fonte alterada para ${MARKET_PRICES[source].label}.`);
@@ -336,6 +389,10 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       updateMathStudy,
       importSimulationToStudy,
       applyStudyToSimulation,
+      importedSegmentContext,
+      importRouteSegmentToStudy,
+      confirmedTripPlan,
+      confirmTripPlan,
     }),
     [
       id,
@@ -365,6 +422,10 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       updateMathStudy,
       importSimulationToStudy,
       applyStudyToSimulation,
+      importedSegmentContext,
+      importRouteSegmentToStudy,
+      confirmedTripPlan,
+      confirmTripPlan,
     ],
   );
 
@@ -399,6 +460,10 @@ type SharedScenarioContextValue = {
   updateMathStudy: (input: StudyInput) => void;
   importSimulationToStudy: () => StudyInput | string;
   applyStudyToSimulation: (target: "comparison" | "optimum") => string | null;
+  importedSegmentContext: RouteSegmentOriginContext | null;
+  importRouteSegmentToStudy: (input: StudyInput, context: RouteSegmentOriginContext) => StudyInput | string;
+  confirmedTripPlan: ConfirmedTripPlan | null;
+  confirmTripPlan: (plan: ConfirmedTripPlan) => string | null;
 };
 
 const SharedScenarioContext = createContext<SharedScenarioContextValue | null>(null);

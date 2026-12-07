@@ -1,0 +1,39 @@
+.sim-workspace {
+  display: grid;
+  gap: 12px;
+}
+.sim-workspace__modebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-md);
+  background: var(--axis-surface);
+}
+.sim-workspace__modebar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sim-workspace__modebar-note {
+  font-size: 0.76rem;
+  color: var(--axis-text-secondary);
+}
+.sim-workspace__loading {
+  padding: 24px;
+  border: 1px solid var(--axis-divider);
+  border-radius: var(--axis-radius-lg);
+  background: var(--axis-surface);
+  color: var(--axis-text-secondary);
+}
+@media (max-width: 600px) {
+  .sim-workspace__modebar {
+    padding: 8px;
+  }
+  .sim-workspace__modebar-note {
+    font-size: 0.72rem;
+  }
+}

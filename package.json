@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "description": "Laboratório interativo de otimização de deslocamentos",
   "scripts": {
-    "test": "npm run test:math && npm run test:axis && npm run test:catalog && npm run test:browser",
+    "test": "npm run test:math && npm run test:axis && npm run test:catalog && npm run test:navigation && npm run test:browser",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:math": "node --experimental-strip-types --test tests/kinematics.test.ts tests/physics.test.ts tests/energy.test.ts tests/optimization.test.ts",
     "test:catalog": "node --experimental-strip-types --test tests/vehicle-catalog.test.ts",
+    "test:navigation": "node --experimental-strip-types --test tests/navigation-m05.test.ts",
     "test:glb": "node --experimental-strip-types scripts/validate-glb.mjs",
     "test:axis": "node --experimental-strip-types --test tests/axis.test.ts",
     "test:browser": "playwright test"

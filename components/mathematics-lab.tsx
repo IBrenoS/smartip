@@ -143,6 +143,9 @@ export function MathematicsLab() {
     router.push("/simulation");
   }
 
+  const segmentOrigin = shared.importedSegmentContext;
+  const confirmedPlan = shared.confirmedTripPlan;
+
   return (
     <div className="math-lab">
       <header className="math-lab__header">
@@ -154,6 +157,52 @@ export function MathematicsLab() {
           {formatValue(confirmed.referenceKmh, 2)} km/h.
         </p>
       </header>
+      {(segmentOrigin || confirmedPlan) && (
+        <section className="math-lab__route-origin" aria-label="Origem na rota e composição da viagem">
+          {segmentOrigin && (
+            <div className="math-lab__route-origin-card">
+              <span className="math-lab__eyebrow">ORIGEM DO TRECHO NA ROTA</span>
+              <strong>
+                Trecho {segmentOrigin.segmentIndex + 1} de {segmentOrigin.segmentCount} · {segmentOrigin.roadName} (
+                {segmentOrigin.waytypeLabel})
+              </strong>
+              <p>
+                {segmentOrigin.routeLabel}: {segmentOrigin.originLabel} → {segmentOrigin.destinationLabel} ·{" "}
+                {segmentOrigin.trafficConditionLabel}.
+              </p>
+              <p>
+                A resolução A–G abaixo modela <strong>somente este trecho isolado</strong> sob hipótese de velocidade
+                uniforme. Uma viagem com múltiplos trechos e velocidades não equivale a uma única função uniforme sem
+                hipótese simplificadora; a otimização contínua de velocidade (v* por derivadas neste trecho) é distinta
+                da seleção discreta entre rotas alternativas.
+              </p>
+            </div>
+          )}
+          {(segmentOrigin?.tripSummary || confirmedPlan) && (
+            <div className="math-lab__route-origin-card">
+              <span className="math-lab__eyebrow">COMPOSIÇÃO MATEMÁTICA DA VIAGEM</span>
+              <strong>Q_viagem = Σ dᵢ · q(vᵢ) + Σ c · t_parado</strong>
+              {segmentOrigin?.tripSummary ? (
+                <p>
+                  Rota completa ({formatValue(segmentOrigin.tripSummary.totalDistanceKm)} km,{" "}
+                  {segmentOrigin.tripSummary.stopCount} parada(s)): consumo comparado{" "}
+                  {formatValue(segmentOrigin.tripSummary.comparisonTotalQuantity, 3)}{" "}
+                  {segmentOrigin.tripSummary.unit} → otimizado por trechos{" "}
+                  {formatValue(segmentOrigin.tripSummary.optimumTotalQuantity, 3)} {segmentOrigin.tripSummary.unit}.
+                </p>
+              ) : confirmedPlan ? (
+                <p>
+                  Plano confirmado ({confirmedPlan.origin.label} → {confirmedPlan.destination.label},{" "}
+                  {formatValue(confirmedPlan.geometry.orsSummaryDistanceM / 1000)} km,{" "}
+                  {confirmedPlan.segments.length} trecho(s), {confirmedPlan.stopEvents.length} parada(s)): consumo{" "}
+                  {formatValue(confirmedPlan.comparison.totalQuantity, 3)} →{" "}
+                  {formatValue(confirmedPlan.optimum.totalQuantity, 3)} {result.unit}.
+                </p>
+              ) : null}
+            </div>
+          )}
+        </section>
+      )}
       <div className="math-lab__workspace">
         <section className="math-lab__section math-lab__solution" aria-labelledby="math-solution-title">
           <div className="math-lab__section-heading"><span>02 / SOLUÇÃO</span><h2 id="math-solution-title">Menor consumo possível</h2></div>

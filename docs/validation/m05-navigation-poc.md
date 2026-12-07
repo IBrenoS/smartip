@@ -60,7 +60,7 @@
 
 ## 5. Integração matemática experimental
 
-Com a distância real retornada pelo ORS (`8,53 km` / `8,5338 km`), o modelo `POLO_HIGHLINE_2025` e a fonte `Gasolina C comum` (`R$ 6,19/L`), `evaluateStudy` produziu sem alterações nas equações homologadas:
+Com a distância real retornada pelo ORS (`8,53 km` / `8,5338 km`), o modelo `POLO_HIGHLINE_2025` e a fonte `Gasolina C comum` (`R$ 6,32/L`, referência cadastrada em `MARKET_PRICES`), `evaluateStudy` produziu sem alterações nas equações homologadas:
 
 | Grandeza | Valor observado | Observação |
 | --- | --- | --- |
