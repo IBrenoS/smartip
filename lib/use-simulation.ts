@@ -7,15 +7,12 @@ import {
   resumeSimulation,
   startSimulation,
   tickSimulation,
-  WHEEL_RADIUS_M,
 } from "./kinematics";
 import type { SimulationConfig, SimulationState } from "./kinematics";
+import { DEFAULT_VEHICLE } from "./vehicle-catalog";
 
 export const initialConfig: SimulationConfig = {
-  speedKmh: 36,
-  totalDistanceM: 100,
-  timeScale: 1,
-  radiusM: WHEEL_RADIUS_M,
+  ...DEFAULT_VEHICLE.defaultSimulationConfig,
 };
 
 export function useSimulation() {
@@ -30,6 +27,13 @@ export function useSimulation() {
   const configure = useCallback(
     (config: SimulationConfig) => {
       if (simulation.current.status !== "ready") return;
+      simulation.current = createSimulation(config);
+      publish();
+    },
+    [publish],
+  );
+  const replaceConfig = useCallback(
+    (config: SimulationConfig) => {
       simulation.current = createSimulation(config);
       publish();
     },
@@ -57,5 +61,5 @@ export function useSimulation() {
   const tick = useCallback((nowMs: number) => {
     simulation.current = tickSimulation(simulation.current, nowMs);
   }, []);
-  return { simulation, display, configure, start, pause, resume, reset, tick };
+  return { simulation, display, configure, replaceConfig, start, pause, resume, reset, tick };
 }

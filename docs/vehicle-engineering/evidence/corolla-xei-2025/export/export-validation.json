@@ -1,0 +1,153 @@
+{
+  "asset_id": "corolla-xei-2025",
+  "checkpoint": "VE-06-COR-B-R2",
+  "blender_version": "5.3.0",
+  "exporter_generator": "Khronos glTF Blender I/O v5.3.43",
+  "exporter_settings": {
+    "export_format": "GLB",
+    "use_selection": false,
+    "export_yup": true,
+    "export_apply": true,
+    "export_materials": "EXPORT",
+    "export_normals": true,
+    "export_texcoords": false,
+    "export_tangents": false,
+    "export_cameras": false,
+    "export_lights": false,
+    "export_animations": false,
+    "export_draco_mesh_compression_enable": false,
+    "export_meshopt_compression_enable": false,
+    "export_use_gltfpack": false,
+    "export_extras": false
+  },
+  "glb_sha256": "71F83A30EF1CAA6B1292F137F86564C8C96ECE14050AA5C0B34F6A9ABF11B264",
+  "glb_size_bytes": 1702820,
+  "reimport_tests": [
+    {
+      "id": "R01",
+      "name": "Dimensoes reimportadas vs vehicle.blend",
+      "status": "PASS",
+      "actual": {
+        "body_m": [
+          4.437499,
+          1.778836,
+          1.296477
+        ],
+        "no_mirrors_m": [
+          4.629787,
+          1.780222,
+          1.455266
+        ],
+        "with_mirrors_m": [
+          4.629787,
+          2.059333,
+          1.455266
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "name": "Entre-eixos 2,700 m",
+      "status": "PASS",
+      "actual": {
+        "left_m": 2.7,
+        "right_m": 2.7
+      }
+    },
+    {
+      "id": "R03",
+      "name": "Raios, larguras e contato Z=0 dos pneus",
+      "status": "PASS",
+      "actual": {
+        "Wheel_FL": {
+          "radius_x_m": 0.3234,
+          "radius_z_m": 0.3234,
+          "width_m": 0.215,
+          "z_min_m": 0.0
+        },
+        "Wheel_FR": {
+          "radius_x_m": 0.3234,
+          "radius_z_m": 0.3234,
+          "width_m": 0.215,
+          "z_min_m": 0.0
+        },
+        "Wheel_RL": {
+          "radius_x_m": 0.3234,
+          "radius_z_m": 0.3234,
+          "width_m": 0.215,
+          "z_min_m": 0.0
+        },
+        "Wheel_RR": {
+          "radius_x_m": 0.3234,
+          "radius_z_m": 0.3234,
+          "width_m": 0.215,
+          "z_min_m": 0.0
+        }
+      }
+    },
+    {
+      "id": "R04",
+      "name": "Hierarquia Vehicle_Root, pincas fixas e orcamento GLB",
+      "status": "PASS",
+      "actual": {
+        "roots": [
+          "Vehicle_Root"
+        ],
+        "size_bytes": 1702820,
+        "cameras": 0
+      }
+    },
+    {
+      "id": "R05",
+      "name": "Rotacao independente 90/360 graus das 4 rodas e pincas estacionarias",
+      "status": "PASS",
+      "actual": {
+        "Wheel_FL": {
+          "own_moved": true,
+          "others_unchanged": true,
+          "max_drift_m": 0.0
+        },
+        "Wheel_FR": {
+          "own_moved": true,
+          "others_unchanged": true,
+          "max_drift_m": 0.0
+        },
+        "Wheel_RL": {
+          "own_moved": true,
+          "others_unchanged": true,
+          "max_drift_m": 0.0
+        },
+        "Wheel_RR": {
+          "own_moved": true,
+          "others_unchanged": true,
+          "max_drift_m": 0.0
+        }
+      }
+    },
+    {
+      "id": "R06",
+      "name": "Integridade de malha e orcamento geometrico reimportado",
+      "status": "PASS",
+      "actual": {
+        "reimported_polygons": 86828,
+        "reimported_triangles": 86828,
+        "glb_triangles": 86828,
+        "materials": 15,
+        "degenerate_faces": 0,
+        "zero_edges": 0
+      }
+    },
+    {
+      "id": "R07",
+      "name": "Reprodutibilidade deterministica de SHA-256 em duas exportacoes consecutivas",
+      "status": "PASS",
+      "actual": {
+        "hash_1": "71F83A30EF1CAA6B1292F137F86564C8C96ECE14050AA5C0B34F6A9ABF11B264",
+        "hash_2": "71F83A30EF1CAA6B1292F137F86564C8C96ECE14050AA5C0B34F6A9ABF11B264"
+      }
+    }
+  ],
+  "passed": 7,
+  "failed": 0,
+  "reproducible_sha256_match": true
+}

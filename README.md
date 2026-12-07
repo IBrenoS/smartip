@@ -1,6 +1,6 @@
 # SmartTrip
 
-Laboratório interativo de otimização de deslocamentos, projeto de Cálculo de Uma Variável. A aplicação da raiz apresenta um protótipo GLB experimental, simulação de movimento uniforme, estimativas de consumo e custo e um laboratório de otimização matemática em validação. Trajetos urbanos e trânsito dinâmico estão planejados, conforme [roadmap](docs/development-roadmap.md).
+Laboratório interativo de otimização de deslocamentos, projeto de Cálculo de Uma Variável. A aplicação integra os modelos 3D homologados do Volkswagen Polo Highline 2025 (`polo-highline-2025`) e do Toyota Corolla XEi 2025 (`corolla-xei-2025`), simulação de movimento uniforme, estimativas de consumo e custo e o laboratório de otimização matemática. Trajetos urbanos e trânsito dinâmico estão planejados, conforme [roadmap](docs/development-roadmap.md).
 
 ## Executar
 
@@ -10,7 +10,7 @@ Requer Node.js 24. Com dependências instaladas por `npm ci`:
 npm run dev
 ```
 
-Acesse `http://localhost:3000`. Ambientes: Visão geral, Veículos, Simulação, Matemática, Comparação e Apresentação. Matemática contém o laboratório M03 em validação; Comparação e Apresentação continuam preparatórios. O [guia de requisitos acadêmicos](docs/academic-requirements.md) distingue o que ainda precisa ser comprovado.
+Acesse `http://localhost:3000`. Ambientes: Visão geral, Veículos, Simulação, Matemática, Comparação e Apresentação. Matemática contém o laboratório M03; Comparação e Apresentação continuam preparatórios. O [guia de requisitos acadêmicos](docs/academic-requirements.md) distingue o que ainda precisa ser comprovado.
 
 ## Validar
 
@@ -19,12 +19,15 @@ npm run typecheck
 npm run build
 npm run test:math
 npm run test:axis
+npm run test:catalog
 npm run test:browser
 node scripts/validate-glb.mjs
 ```
 
-Playwright usa Chrome e `next start` na porta 3215. Relatórios gerados ficam em `test-results/`; evidências atuais do M01 ficam em `docs/validation/evidence/m01/` e são ignoradas pelo Git. `?diagnostics=1` expõe `window.__smarttrip` somente em desenvolvimento para inspeção automatizada; a interface e o motor não dependem dela.
+Playwright usa Chrome e `next start` na porta 3215. Relatórios gerados ficam em `test-results/`; evidências de validação ficam em `docs/validation/evidence/`. `?diagnostics=1` expõe `window.__smarttrip` somente em desenvolvimento para inspeção automatizada; a interface e o motor não dependem dela.
 
 ## Contratos
 
-`lib/kinematics.ts`, `lib/physics.ts` e `lib/energy.ts` contêm motores puros. `components/scenario-provider.tsx` mantém o cenário da sessão; `components/vehicle.tsx` representa a rotação de rodas; `components/studio.tsx` compõe a simulação. [Contrato do asset](assets/asset-contract.json), [GLB ativo](public/smarttrip-vehicle.glb) e [modelo editável](assets/smarttrip-spk03.blend) são fontes distintas. `assets/smarttrip_spk03.py` usa `assets/smarttrip-spk02.blend` e exige `--output-dir` isolado para reproduzir a exportação histórica; não substitua o GLB ativo sem nova validação. [Dados científicos e de mercado](lib/scientific-market-data.ts) são um snapshot local com proveniência; preços não são atualizados automaticamente. Veja [modelo energético](docs/architecture/energy-model.md) e [padrão veicular](docs/vehicle-standard.md).
+`lib/kinematics.ts`, `lib/physics.ts` e `lib/energy.ts` contêm motores puros. `lib/vehicle-catalog.ts` associa os contratos e GLBs homologados em `assets/vehicles/<id>/` e `public/vehicles/<id>.glb` aos perfis comerciais em `lib/scientific-market-data.ts`. `components/scenario-provider.tsx` mantém o cenário compartilhado da sessão; `components/vehicle.tsx` representa a rotação de rodas pelo raio homologado; `components/studio.tsx` compõe a simulação.
+
+Os arquivos `assets/asset-contract.json`, `public/smarttrip-vehicle.glb`, `assets/smarttrip-spk03.blend` e `assets/smarttrip_spk03.py` permanecem preservados exclusivamente como registro histórico do protótipo experimental inicial, sem uso na experiência ativa. Veja [modelo energético](docs/architecture/energy-model.md) e [padrão veicular](docs/vehicle-standard.md).

@@ -1,6 +1,4 @@
-import contract from "../assets/asset-contract.json" with { type: "json" };
-
-export const WHEEL_RADIUS_M = contract.dimensions_m.wheel_radius_m;
+export const WHEEL_RADIUS_M = 0.32;
 const TAU = 2 * Math.PI;
 
 function finiteNonnegative(value: number, name: string): void {

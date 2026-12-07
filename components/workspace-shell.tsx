@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { AxisButton, AxisWorkspaceSidebar, AxisWorkspaceTopbar, useAxisTheme } from "@/components/axis";
 import { useSharedScenario } from "@/components/scenario-provider";
 import { WorkspaceIcon } from "@/components/workspace-icons";
-import { COMMERCIAL_PROFILES } from "@/lib/scientific-market-data";
+import { COMMERCIAL_PROFILES, MARKET_PRICES } from "@/lib/scientific-market-data";
 import "./workspace.css";
 
 const NAV_ITEMS = [
@@ -21,7 +21,7 @@ const SIDEBAR_KEY = "smarttrip-sidebar-collapsed";
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { label, mathStudy } = useSharedScenario();
+  const { vehicle, energySource, mathStudy } = useSharedScenario();
   const { preference, setPreference, hydrated } = useAxisTheme();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -38,18 +38,23 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   }
 
   const activeId = NAV_ITEMS.find((item) => item.href === pathname)?.id ?? "";
+  const studyProfileName = COMMERCIAL_PROFILES.find((item) => item.id === mathStudy.result.profileId)?.name ?? mathStudy.result.profileId;
   return (
     <div className="smarttrip-shell">
       <AxisWorkspaceTopbar
         brandSubtitle="OTIMIZAÇÃO NO COTIDIANO"
-        scenarioSummary={pathname === "/mathematics" ? `Estudo matemático · ${COMMERCIAL_PROFILES.find((item) => item.id === mathStudy.result.profileId)?.name ?? mathStudy.result.profileId} · GLB experimental na simulação` : `Cenário da simulação · ${label}`}
-        actions={<>
+        scenarioSummary={
+          pathname === "/mathematics"
+            ? `Estudo matemático · ${studyProfileName} · Simulação: ${vehicle.title}`
+            : `Cenário da simulação · ${vehicle.title} · ${MARKET_PRICES[energySource].label}`
+        }
+        actions={
           <label className="smarttrip-theme-control axis-text-label">Tema
             <select aria-label="Tema" value={preference} disabled={!hydrated} onChange={(event) => setPreference(event.target.value as "light" | "dark" | "system")}>
               <option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option>
             </select>
           </label>
-        </>}
+        }
       />
       <div className="smarttrip-shell__body">
         <div className="smarttrip-shell__nav">

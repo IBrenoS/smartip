@@ -1,0 +1,933 @@
+{
+  "blender_version": "5.2.1 LTS",
+  "scene_name": "Polo_Highline_2025",
+  "unit_system": "METRIC",
+  "unit_scale": 1.0,
+  "bounds_m": {
+    "body_xyz": [
+      4.074,
+      1.751,
+      1.31787
+    ],
+    "body_min_max_x": [
+      -1.974,
+      2.1
+    ],
+    "no_mirrors_xyz": [
+      4.074,
+      1.751,
+      1.47087
+    ],
+    "with_mirrors_xyz": [
+      4.074,
+      1.964,
+      1.47087
+    ],
+    "front_overhang_approx_m": 0.817,
+    "rear_overhang_approx_m": 0.691,
+    "body_bbox_center_x_m": 0.063
+  },
+  "dimensional_checks": [
+    {
+      "id": "D01",
+      "label": "Comprimento total",
+      "target_m": 4.074,
+      "actual_m": 4.074,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D02",
+      "label": "Largura sem retrovisores",
+      "target_m": 1.751,
+      "actual_m": 1.751,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D03",
+      "label": "Largura com retrovisores",
+      "target_m": 1.964,
+      "actual_m": 1.964,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D04",
+      "label": "Altura até o teto",
+      "target_m": 1.471,
+      "actual_m": 1.470868,
+      "abs_deviation_m": 0.000132,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D05",
+      "label": "Entre-eixos esquerdo (FL-RL)",
+      "target_m": 2.566,
+      "actual_m": 2.566,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.002,
+      "status": "PASS"
+    },
+    {
+      "id": "D06",
+      "label": "Entre-eixos direito (FR-RR)",
+      "target_m": 2.566,
+      "actual_m": 2.566,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.002,
+      "status": "PASS"
+    },
+    {
+      "id": "D07",
+      "label": "Bitola dianteira",
+      "target_m": 1.524,
+      "actual_m": 1.524,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.002,
+      "status": "PASS"
+    },
+    {
+      "id": "D08",
+      "label": "Bitola traseira",
+      "target_m": 1.506,
+      "actual_m": 1.506,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.002,
+      "status": "PASS"
+    },
+    {
+      "id": "D09",
+      "label": "Vão livre representativo (Vehicle_Body Z_min)",
+      "target_m": 0.153,
+      "actual_m": 0.153,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.01,
+      "status": "PASS"
+    },
+    {
+      "id": "D10_Wheel_FL",
+      "label": "Raio Wheel_FL_Tire",
+      "target_m": 0.31045,
+      "actual_m": 0.31045,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D11_Wheel_FL",
+      "label": "Largura Wheel_FL_Tire",
+      "target_m": 0.195,
+      "actual_m": 0.195,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.003,
+      "status": "PASS"
+    },
+    {
+      "id": "D12_Wheel_FL",
+      "label": "Contato solo Wheel_FL_Tire (Z_min)",
+      "target_m": 0.0,
+      "actual_m": 0.0,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D10_Wheel_FR",
+      "label": "Raio Wheel_FR_Tire",
+      "target_m": 0.31045,
+      "actual_m": 0.31045,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D11_Wheel_FR",
+      "label": "Largura Wheel_FR_Tire",
+      "target_m": 0.195,
+      "actual_m": 0.195,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.003,
+      "status": "PASS"
+    },
+    {
+      "id": "D12_Wheel_FR",
+      "label": "Contato solo Wheel_FR_Tire (Z_min)",
+      "target_m": 0.0,
+      "actual_m": 0.0,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D10_Wheel_RL",
+      "label": "Raio Wheel_RL_Tire",
+      "target_m": 0.31045,
+      "actual_m": 0.31045,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D11_Wheel_RL",
+      "label": "Largura Wheel_RL_Tire",
+      "target_m": 0.195,
+      "actual_m": 0.195,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.003,
+      "status": "PASS"
+    },
+    {
+      "id": "D12_Wheel_RL",
+      "label": "Contato solo Wheel_RL_Tire (Z_min)",
+      "target_m": 0.0,
+      "actual_m": 0.0,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D10_Wheel_RR",
+      "label": "Raio Wheel_RR_Tire",
+      "target_m": 0.31045,
+      "actual_m": 0.31045,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    },
+    {
+      "id": "D11_Wheel_RR",
+      "label": "Largura Wheel_RR_Tire",
+      "target_m": 0.195,
+      "actual_m": 0.195,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.003,
+      "status": "PASS"
+    },
+    {
+      "id": "D12_Wheel_RR",
+      "label": "Contato solo Wheel_RR_Tire (Z_min)",
+      "target_m": 0.0,
+      "actual_m": 0.0,
+      "abs_deviation_m": 0.0,
+      "tolerance_m": 0.001,
+      "status": "PASS"
+    }
+  ],
+  "dimensional_summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0
+  },
+  "pivot_audit": {
+    "pivots": {
+      "Wheel_FL": {
+        "actual_xyz_m": [
+          1.283,
+          0.762,
+          0.31045
+        ],
+        "target_xyz_m": [
+          1.283,
+          0.762,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_FL_Rim",
+          "Wheel_FL_Tire"
+        ],
+        "status": "PASS"
+      },
+      "Wheel_FR": {
+        "actual_xyz_m": [
+          1.283,
+          -0.762,
+          0.31045
+        ],
+        "target_xyz_m": [
+          1.283,
+          -0.762,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_FR_Rim",
+          "Wheel_FR_Tire"
+        ],
+        "status": "PASS"
+      },
+      "Wheel_RL": {
+        "actual_xyz_m": [
+          -1.283,
+          0.753,
+          0.31045
+        ],
+        "target_xyz_m": [
+          -1.283,
+          0.753,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_RL_Rim",
+          "Wheel_RL_Tire"
+        ],
+        "status": "PASS"
+      },
+      "Wheel_RR": {
+        "actual_xyz_m": [
+          -1.283,
+          -0.753,
+          0.31045
+        ],
+        "target_xyz_m": [
+          -1.283,
+          -0.753,
+          0.31045
+        ],
+        "pos_error_m": 0.0,
+        "unit_scale": true,
+        "identity_rest_rot": true,
+        "parent": "Vehicle_Root",
+        "children": [
+          "Wheel_RR_Rim",
+          "Wheel_RR_Tire"
+        ],
+        "status": "PASS"
+      }
+    },
+    "independence_90deg_y": {
+      "Wheel_FL": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      },
+      "Wheel_FR": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      },
+      "Wheel_RL": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      },
+      "Wheel_RR": {
+        "others_unchanged": true,
+        "pivot_drift_m": 0.0,
+        "status": "PASS"
+      }
+    }
+  },
+  "tire_metrics": {
+    "Wheel_FL": {
+      "radius_m": 0.31045,
+      "diameter_m": 0.6209,
+      "width_m": 0.195,
+      "ground_z_min_m": 0.0
+    },
+    "Wheel_FR": {
+      "radius_m": 0.31045,
+      "diameter_m": 0.6209,
+      "width_m": 0.195,
+      "ground_z_min_m": 0.0
+    },
+    "Wheel_RL": {
+      "radius_m": 0.31045,
+      "diameter_m": 0.6209,
+      "width_m": 0.195,
+      "ground_z_min_m": 0.0
+    },
+    "Wheel_RR": {
+      "radius_m": 0.31045,
+      "diameter_m": 0.6209,
+      "width_m": 0.195,
+      "ground_z_min_m": 0.0
+    }
+  },
+  "rim_metrics": {
+    "Wheel_FL": {
+      "outer_flange_diameter_m": 0.431,
+      "width_m": 0.156
+    },
+    "Wheel_FR": {
+      "outer_flange_diameter_m": 0.431,
+      "width_m": 0.156
+    },
+    "Wheel_RL": {
+      "outer_flange_diameter_m": 0.431,
+      "width_m": 0.156
+    },
+    "Wheel_RR": {
+      "outer_flange_diameter_m": 0.431,
+      "width_m": 0.156
+    }
+  },
+  "wheel_clearances_bvh": {
+    "Wheel_FL": {
+      "overlaps": 0,
+      "min_clearance_m": 0.04494,
+      "status": "PASS"
+    },
+    "Wheel_FR": {
+      "overlaps": 0,
+      "min_clearance_m": 0.04494,
+      "status": "PASS"
+    },
+    "Wheel_RL": {
+      "overlaps": 0,
+      "min_clearance_m": 0.04519,
+      "status": "PASS"
+    },
+    "Wheel_RR": {
+      "overlaps": 0,
+      "min_clearance_m": 0.04519,
+      "status": "PASS"
+    }
+  },
+  "geometry_inventory": {
+    "Blockout_B_Pillar_Trim": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "base": {
+        "verts": 16,
+        "polys": 14,
+        "tris": 28,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 32,
+        "polys": 28,
+        "tris": 56,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Blockout_Front_Grille": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "base": {
+        "verts": 24,
+        "polys": 18,
+        "tris": 36,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 148,
+        "polys": 144,
+        "tris": 288,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Blockout_Headlights": {
+      "collection": "LIGHTS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "base": {
+        "verts": 16,
+        "polys": 14,
+        "tris": 28,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 116,
+        "polys": 112,
+        "tris": 224,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Blockout_Rear_Diffuser": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "base": {
+        "verts": 12,
+        "polys": 9,
+        "tris": 18,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 74,
+        "polys": 72,
+        "tris": 144,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Blockout_Rear_Window": {
+      "collection": "GLASS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF",
+        "SHRINKWRAP"
+      ],
+      "base": {
+        "verts": 16,
+        "polys": 9,
+        "tris": 18,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 325,
+        "polys": 288,
+        "tris": 576,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 72
+      }
+    },
+    "Blockout_Side_Mirrors": {
+      "collection": "TRIM",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "base": {
+        "verts": 16,
+        "polys": 14,
+        "tris": 28,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 452,
+        "polys": 448,
+        "tris": 896,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Blockout_Side_Windows": {
+      "collection": "GLASS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF",
+        "SHRINKWRAP"
+      ],
+      "base": {
+        "verts": 36,
+        "polys": 24,
+        "tris": 48,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 858,
+        "polys": 768,
+        "tris": 1536,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 176
+      }
+    },
+    "Blockout_Taillights": {
+      "collection": "LIGHTS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "base": {
+        "verts": 16,
+        "polys": 14,
+        "tris": 28,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 116,
+        "polys": 112,
+        "tris": 224,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Blockout_Windshield": {
+      "collection": "GLASS",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF",
+        "SHRINKWRAP"
+      ],
+      "base": {
+        "verts": 16,
+        "polys": 9,
+        "tris": 18,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 325,
+        "polys": 288,
+        "tris": 576,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 72
+      }
+    },
+    "Vehicle_Body": {
+      "collection": "BODY",
+      "modifiers": [
+        "MIRROR",
+        "SUBSURF"
+      ],
+      "base": {
+        "verts": 222,
+        "polys": 194,
+        "tris": 388,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 6210,
+        "polys": 6208,
+        "tris": 12416,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Wheel_FL_Rim": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "base": {
+        "verts": 412,
+        "polys": 442,
+        "tris": 796,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 412,
+        "polys": 442,
+        "tris": 796,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Wheel_FL_Tire": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "base": {
+        "verts": 832,
+        "polys": 832,
+        "tris": 1664,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 832,
+        "polys": 832,
+        "tris": 1664,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Wheel_FR_Rim": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "base": {
+        "verts": 412,
+        "polys": 442,
+        "tris": 796,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 412,
+        "polys": 442,
+        "tris": 796,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Wheel_FR_Tire": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "base": {
+        "verts": 832,
+        "polys": 832,
+        "tris": 1664,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 832,
+        "polys": 832,
+        "tris": 1664,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Wheel_RL_Rim": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "base": {
+        "verts": 412,
+        "polys": 442,
+        "tris": 796,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 412,
+        "polys": 442,
+        "tris": 796,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Wheel_RL_Tire": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "base": {
+        "verts": 832,
+        "polys": 832,
+        "tris": 1664,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 832,
+        "polys": 832,
+        "tris": 1664,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Wheel_RR_Rim": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "base": {
+        "verts": 412,
+        "polys": 442,
+        "tris": 796,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 412,
+        "polys": 442,
+        "tris": 796,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    },
+    "Wheel_RR_Tire": {
+      "collection": "WHEELS",
+      "modifiers": [],
+      "base": {
+        "verts": 832,
+        "polys": 832,
+        "tris": 1664,
+        "ngons": 0,
+        "loose": 0,
+        "non_manifold": 0
+      },
+      "eval": {
+        "verts": 832,
+        "polys": 832,
+        "tris": 1664,
+        "ngons": 0,
+        "degenerate_faces": 0,
+        "zero_edges": 0,
+        "loose_verts": 0,
+        "non_manifold_edges": 0,
+        "boundary_edges": 0
+      }
+    }
+  },
+  "geometry_totals": {
+    "base_verts": 5366,
+    "base_polys": 5415,
+    "base_tris": 10478,
+    "eval_verts": 13632,
+    "eval_polys": 13564,
+    "eval_tris": 26776
+  },
+  "collections": {
+    "BODY": [
+      "Vehicle_Body",
+      "Vehicle_Root"
+    ],
+    "GLASS": [
+      "Blockout_Rear_Window",
+      "Blockout_Side_Windows",
+      "Blockout_Windshield"
+    ],
+    "LIGHTS": [
+      "Blockout_Headlights",
+      "Blockout_Taillights"
+    ],
+    "TRIM": [
+      "Blockout_B_Pillar_Trim",
+      "Blockout_Front_Grille",
+      "Blockout_Rear_Diffuser",
+      "Blockout_Side_Mirrors"
+    ],
+    "WHEELS": [
+      "Wheel_FL",
+      "Wheel_FL_Rim",
+      "Wheel_FL_Tire",
+      "Wheel_FR",
+      "Wheel_FR_Rim",
+      "Wheel_FR_Tire",
+      "Wheel_RL",
+      "Wheel_RL_Rim",
+      "Wheel_RL_Tire",
+      "Wheel_RR",
+      "Wheel_RR_Rim",
+      "Wheel_RR_Tire"
+    ],
+    "REFERENCES": [
+      "Ref_Axles_And_Tracks",
+      "Ref_Clearance_Z0153",
+      "Ref_Envelope_Body",
+      "Ref_Envelope_Mirrors",
+      "Ref_Silhouette_Side_Calibrated",
+      "Ref_Target_Wheel_FL",
+      "Ref_Target_Wheel_FR",
+      "Ref_Target_Wheel_RL",
+      "Ref_Target_Wheel_RR"
+    ],
+    "STUDIO": [
+      "Camera_Front_3Q",
+      "Camera_Front_Ortho",
+      "Camera_Pivots_Guides",
+      "Camera_Rear_3Q",
+      "Camera_Rear_Ortho",
+      "Camera_Side_Left_Ortho",
+      "Camera_Side_Right_Ortho",
+      "Camera_Top_Ortho",
+      "Ground_Platform",
+      "Studio_Fill_Area",
+      "Studio_Key_Area",
+      "Studio_Overhead_Soft",
+      "Studio_Rim_Area"
+    ]
+  },
+  "evidence_files": {
+    "01_front_ortho": "01-front-ortho.png",
+    "02_rear_ortho": "02-rear-ortho.png",
+    "03_side_left_ortho": "03-side-left-ortho.png",
+    "04_side_right_ortho": "04-side-right-ortho.png",
+    "05_top_ortho": "05-top-ortho.png",
+    "06_front_3q": "06-front-three-quarter.png",
+    "07_rear_3q": "07-rear-three-quarter.png",
+    "11_side_ref_comparison": "11-side-reference-comparison.png",
+    "08_wireframe_control_mesh": "08-wireframe-control-mesh.png",
+    "10_pivots_and_guides": "10-pivots-and-guides.png",
+    "09_outliner_hierarchy": "09-outliner-hierarchy.png"
+  }
+}

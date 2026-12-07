@@ -139,11 +139,12 @@ test("M03: importação e aplicação explícitas respeitam execução pausada",
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/mathematics");
   await page.getByRole("button", { name: "Importar configuração da simulação" }).click();
-  await expect(page.getByText(/Selecione um perfil comercial na simulação/)).toBeVisible();
-  await expect(page.locator(".math-lab__transfer [role=status]")).toContainText("Selecione um perfil comercial");
+  await expect(page.locator(".math-lab__transfer [role=status]")).toContainText("importada para o estudo confirmado");
+  await expect(field(page, "Velocidade de comparação")).toHaveValue("36");
+  await page.getByRole("button", { name: "Restaurar cenário inicial" }).click();
   await page.getByRole("button", { name: "Aplicar comparação à simulação" }).click();
   await expect(page).toHaveURL(/simulation/);
-  await expect(page.getByRole("combobox", { name: "Modelo energético de referência" })).toHaveValue(COMMERCIAL_PROFILES[0].id);
+  await expect(page.getByRole("combobox", { name: "Veículo da simulação" })).toHaveValue(COMMERCIAL_PROFILES[0].id);
   await expect(field(page, "Velocidade de deslocamento km/h")).toHaveValue("80");
   await expect(field(page, "Distância da viagem m")).toHaveValue("100000");
   await page.getByRole("link", { name: "Matemática", exact: true }).click();

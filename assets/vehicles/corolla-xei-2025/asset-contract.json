@@ -1,0 +1,491 @@
+{
+  "asset_id": "corolla-xei-2025",
+  "version": "1.0.0",
+  "checkpoint": "VE-06-COR-B-R2",
+  "source_blend": "vehicle.blend",
+  "blender_version": "5.3.0",
+  "exporter_generator": "Khronos glTF Blender I/O v5.3.43",
+  "format": "glTF 2.0 Binary (GLB)",
+  "unit": "meter",
+  "dimensions_m": {
+    "body_xyz_blender": [
+      4.4375,
+      1.77884,
+      1.29648
+    ],
+    "vehicle_no_mirrors_xyz_blender": [
+      4.62979,
+      1.78022,
+      1.45527
+    ],
+    "vehicle_with_mirrors_xyz_blender": [
+      4.62979,
+      2.05933,
+      1.45527
+    ],
+    "wheelbase_m": 2.7,
+    "wheel_radius_m": 0.3234,
+    "tire_width_m": 0.215
+  },
+  "coordinate_conventions": {
+    "blender": {
+      "handedness": "right-handed",
+      "vertical_up": "+Z",
+      "vehicle_forward": "+X",
+      "vehicle_left": "+Y"
+    },
+    "glb": {
+      "handedness": "right-handed",
+      "vertical_up": "+Y",
+      "vehicle_forward": "+X",
+      "vehicle_left": "-Z",
+      "vehicle_right": "+Z",
+      "axis_mapping_from_blender": "(X_glb, Y_glb, Z_glb) = (X_bl, Z_bl, -Y_bl)",
+      "baked_in_vertices_and_translations": true
+    }
+  },
+  "orientation": {
+    "forward_axis_blender": "+X",
+    "vertical_axis_blender": "+Z",
+    "forward_axis_glb": "+X",
+    "vertical_axis_glb": "+Y"
+  },
+  "root_node_id": "Vehicle_Root",
+  "wheel_pivots": {
+    "Wheel_FL": {
+      "node_name": "Wheel_FL",
+      "child_nodes": [
+        "Wheel_FL_Tire",
+        "Wheel_FL_Rim"
+      ],
+      "blender_local_location_m": [
+        1.35,
+        0.7655,
+        0.3234
+      ],
+      "glb_node_translation_m": [
+        1.35,
+        0.3234,
+        -0.7655
+      ],
+      "glb_node_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "effective_rotation_axis_blender": "+Y",
+      "forward_rotation_sign_blender": "+1",
+      "effective_rotation_axis_glb_threejs": "-Z (Three.js rotation.z)",
+      "forward_rotation_sign_glb_threejs": "-1 (decreasing rotation.z rolls +X forward)",
+      "radius_m": 0.3234,
+      "tire_width_m": 0.215
+    },
+    "Wheel_FR": {
+      "node_name": "Wheel_FR",
+      "child_nodes": [
+        "Wheel_FR_Tire",
+        "Wheel_FR_Rim"
+      ],
+      "blender_local_location_m": [
+        1.35,
+        -0.7655,
+        0.3234
+      ],
+      "glb_node_translation_m": [
+        1.35,
+        0.3234,
+        0.7655
+      ],
+      "glb_node_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "effective_rotation_axis_blender": "+Y",
+      "forward_rotation_sign_blender": "+1",
+      "effective_rotation_axis_glb_threejs": "-Z (Three.js rotation.z)",
+      "forward_rotation_sign_glb_threejs": "-1 (decreasing rotation.z rolls +X forward)",
+      "radius_m": 0.3234,
+      "tire_width_m": 0.215
+    },
+    "Wheel_RL": {
+      "node_name": "Wheel_RL",
+      "child_nodes": [
+        "Wheel_RL_Tire",
+        "Wheel_RL_Rim"
+      ],
+      "blender_local_location_m": [
+        -1.35,
+        0.772,
+        0.3234
+      ],
+      "glb_node_translation_m": [
+        -1.35,
+        0.3234,
+        -0.772
+      ],
+      "glb_node_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "effective_rotation_axis_blender": "+Y",
+      "forward_rotation_sign_blender": "+1",
+      "effective_rotation_axis_glb_threejs": "-Z (Three.js rotation.z)",
+      "forward_rotation_sign_glb_threejs": "-1 (decreasing rotation.z rolls +X forward)",
+      "radius_m": 0.3234,
+      "tire_width_m": 0.215
+    },
+    "Wheel_RR": {
+      "node_name": "Wheel_RR",
+      "child_nodes": [
+        "Wheel_RR_Tire",
+        "Wheel_RR_Rim"
+      ],
+      "blender_local_location_m": [
+        -1.35,
+        -0.772,
+        0.3234
+      ],
+      "glb_node_translation_m": [
+        -1.35,
+        0.3234,
+        0.772
+      ],
+      "glb_node_rotation_quat": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "effective_rotation_axis_blender": "+Y",
+      "forward_rotation_sign_blender": "+1",
+      "effective_rotation_axis_glb_threejs": "-Z (Three.js rotation.z)",
+      "forward_rotation_sign_glb_threejs": "-1 (decreasing rotation.z rolls +X forward)",
+      "radius_m": 0.3234,
+      "tire_width_m": 0.215
+    }
+  },
+  "materials": [
+    {
+      "name": "MAT_Trim_Chrome",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8399999737739563,
+          0.8500000238418579,
+          0.8700000047683716,
+          1
+        ],
+        "roughnessFactor": 0.07999999821186066
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "name": "MAT_Trim_Black_Piano",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.014000000432133675,
+          0.014999999664723873,
+          0.017999999225139618,
+          1
+        ],
+        "metallicFactor": 0.03999999910593033,
+        "roughnessFactor": 0.10000000149011612
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "name": "MAT_Plate_Card_White",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.7599999904632568,
+          0.7699999809265137,
+          0.7900000214576721,
+          1
+        ],
+        "metallicFactor": 0.05000000074505806,
+        "roughnessFactor": 0.44999998807907104
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "name": "MAT_Plate_Blue_Stripe",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.02500000037252903,
+          0.11500000208616257,
+          0.3799999952316284,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.41999998688697815
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "name": "MAT_Trim_Matte_Black",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.024000000208616257,
+          0.026000000536441803,
+          0.028999999165534973,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.7200000286102295
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_specular"
+      ]
+    },
+    {
+      "name": "MAT_Trim_Satin_Metal",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.5400000214576721,
+          0.5600000023841858,
+          0.6000000238418579,
+          1
+        ],
+        "metallicFactor": 0.8600000143051147,
+        "roughnessFactor": 0.23999999463558197
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "name": "MAT_Interior_Charcoal",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.04500000178813934,
+          0.04800000041723251,
+          0.052000001072883606,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8600000143051147
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_specular"
+      ]
+    },
+    {
+      "name": "MAT_Paint_Prata_Supernova",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.5600000023841858,
+          0.5849999785423279,
+          0.6150000095367432,
+          1
+        ],
+        "metallicFactor": 0.8799999952316284,
+        "roughnessFactor": 0.20999999344348907
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_specular"
+      ]
+    },
+    {
+      "name": "MAT_Glass_Headlight_Lens",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8999999761581421,
+          0.9300000071525574,
+          0.9700000286102295,
+          0.14000000059604645
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.03999999910593033
+      },
+      "alphaMode": "BLEND",
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_specular"
+      ]
+    },
+    {
+      "name": "MAT_Headlight_Clear_Optic",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.9200000166893005,
+          0.9399999976158142,
+          0.9800000190734863,
+          1
+        ],
+        "metallicFactor": 0.15000000596046448,
+        "roughnessFactor": 0.05999999865889549
+      },
+      "alphaMode": null,
+      "emissiveFactor": [
+        0.949999988079071,
+        0.9700000286102295,
+        1
+      ],
+      "extensions": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ]
+    },
+    {
+      "name": "MAT_Optic_Amber_Signal",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8799999952316284,
+          0.41999998688697815,
+          0.029999999329447746,
+          1
+        ],
+        "metallicFactor": 0.25,
+        "roughnessFactor": 0.14000000059604645
+      },
+      "alphaMode": null,
+      "emissiveFactor": [
+        0.3324999901652337,
+        0.15749999314546592,
+        0.017499999962747093
+      ],
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "name": "MAT_Taillight_Red_LED",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.46000000834465027,
+          0.014999999664723873,
+          0.017999999225139618,
+          1
+        ],
+        "metallicFactor": 0.07999999821186066,
+        "roughnessFactor": 0.07999999821186066
+      },
+      "alphaMode": null,
+      "emissiveFactor": [
+        0.48749998211860657,
+        0.01299999923259021,
+        0.01299999923259021
+      ],
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "name": "MAT_Glass_Automotive",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.014000000432133675,
+          0.02199999988079071,
+          0.02800000086426735,
+          0.7200000286102295
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.05999999865889549
+      },
+      "alphaMode": "BLEND",
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_specular"
+      ]
+    },
+    {
+      "name": "MAT_Rim_Silver_Alloy",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.7200000286102295,
+          0.7400000095367432,
+          0.7699999809265137,
+          1
+        ],
+        "metallicFactor": 0.9200000166893005,
+        "roughnessFactor": 0.18000000715255737
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "name": "MAT_Tire_Rubber",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.035999998450279236,
+          0.03799999877810478,
+          0.041999999433755875,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8399999737739563
+      },
+      "alphaMode": null,
+      "emissiveFactor": null,
+      "extensions": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_specular"
+      ]
+    }
+  ],
+  "geometry_inventory": {
+    "meshes_count": 34,
+    "primitives_count": 80,
+    "nodes_count": 39,
+    "mesh_nodes_count": 34,
+    "glb_unique_vertices": 51878,
+    "glb_unique_triangles": 86828,
+    "glb_total_vertices": 51878,
+    "glb_total_triangles": 86828,
+    "reimported_blender_polygons": 86828,
+    "reimported_blender_triangles": 86828,
+    "extensions_used": [
+      "KHR_materials_clearcoat",
+      "KHR_materials_emissive_strength",
+      "KHR_materials_specular"
+    ],
+    "extensions_required": []
+  },
+  "known_limitations": [
+    "Front wheels (Wheel_FL, Wheel_FR) expose rolling axis only; steering axis pivot deferred for future rigging.",
+    "Visual exterior & simplified cabin interior (Cabin_Interior_Blockout) modeled for translucent glazing without interior mechanical bay or dynamic suspension.",
+    "Dielectric glazing and lenses exported with KHR_materials_clearcoat/specular and BLEND alphaMode for real-time Three.js rendering.",
+    "Provisional engineering track widths (1.531 m front / 1.544 m rear) and mirror width (2.059 m) documented in reference-manifest.md.",
+    "Commercial appearance inspired by Toyota Corolla XEi 2.0 MY2025; does not constitute calibrated manufacturer physical parameters."
+  ],
+  "glb_file": "../../../public/vehicles/corolla-xei-2025.glb",
+  "glb_public_url": "/vehicles/corolla-xei-2025.glb",
+  "glb_size_bytes": 1702820,
+  "glb_sha256": "71F83A30EF1CAA6B1292F137F86564C8C96ECE14050AA5C0B34F6A9ABF11B264"
+}

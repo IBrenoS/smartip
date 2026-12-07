@@ -1,0 +1,153 @@
+{
+  "asset_id": "polo-highline-2025",
+  "checkpoint": "VE-04B-R2",
+  "blender_version": "5.3.0",
+  "exporter_generator": "Khronos glTF Blender I/O v5.3.43",
+  "exporter_settings": {
+    "export_format": "GLB",
+    "use_selection": false,
+    "export_yup": true,
+    "export_apply": true,
+    "export_materials": "EXPORT",
+    "export_normals": true,
+    "export_texcoords": false,
+    "export_tangents": false,
+    "export_cameras": false,
+    "export_lights": false,
+    "export_animations": false,
+    "export_draco_mesh_compression_enable": false,
+    "export_meshopt_compression_enable": false,
+    "export_use_gltfpack": false,
+    "export_extras": false
+  },
+  "glb_sha256": "8B0072E56F393A73605C135B690527BA22C6A7AFF2F9F1FF94CFAAB3AAC30D75",
+  "glb_size_bytes": 1989764,
+  "reimport_tests": [
+    {
+      "id": "R01",
+      "name": "Dimensoes reimportadas vs vehicle.blend",
+      "status": "PASS",
+      "actual": {
+        "body_m": [
+          3.821381,
+          1.737732,
+          1.318
+        ],
+        "no_mirrors_m": [
+          4.0754,
+          1.750922,
+          1.471
+        ],
+        "with_mirrors_m": [
+          4.0754,
+          1.964,
+          1.471
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "name": "Entre-eixos 2,566 m",
+      "status": "PASS",
+      "actual": {
+        "left_m": 2.566,
+        "right_m": 2.566
+      }
+    },
+    {
+      "id": "R03",
+      "name": "Raios, larguras e contato Z=0 dos pneus",
+      "status": "PASS",
+      "actual": {
+        "Wheel_FL": {
+          "radius_x_m": 0.31045,
+          "radius_z_m": 0.31045,
+          "width_m": 0.195,
+          "z_min_m": 0.0
+        },
+        "Wheel_FR": {
+          "radius_x_m": 0.31045,
+          "radius_z_m": 0.31045,
+          "width_m": 0.195,
+          "z_min_m": 0.0
+        },
+        "Wheel_RL": {
+          "radius_x_m": 0.31045,
+          "radius_z_m": 0.31045,
+          "width_m": 0.195,
+          "z_min_m": 0.0
+        },
+        "Wheel_RR": {
+          "radius_x_m": 0.31045,
+          "radius_z_m": 0.31045,
+          "width_m": 0.195,
+          "z_min_m": 0.0
+        }
+      }
+    },
+    {
+      "id": "R04",
+      "name": "Hierarquia Vehicle_Root, ausencia de extras/cameras/luzes e orcamento GLB",
+      "status": "PASS",
+      "actual": {
+        "roots": [
+          "Vehicle_Root"
+        ],
+        "size_bytes": 1989764,
+        "cameras": 0
+      }
+    },
+    {
+      "id": "R05",
+      "name": "Rotacao independente 90/360 graus das 4 rodas sem drift",
+      "status": "PASS",
+      "actual": {
+        "Wheel_FL": {
+          "own_moved": true,
+          "others_unchanged": true,
+          "max_drift_m": 0.0
+        },
+        "Wheel_FR": {
+          "own_moved": true,
+          "others_unchanged": true,
+          "max_drift_m": 0.0
+        },
+        "Wheel_RL": {
+          "own_moved": true,
+          "others_unchanged": true,
+          "max_drift_m": 0.0
+        },
+        "Wheel_RR": {
+          "own_moved": true,
+          "others_unchanged": true,
+          "max_drift_m": 0.0
+        }
+      }
+    },
+    {
+      "id": "R06",
+      "name": "Integridade de malha e orcamento geometrico reimportado",
+      "status": "PASS",
+      "actual": {
+        "reimported_polygons": 99967,
+        "reimported_triangles": 99967,
+        "glb_triangles": 99968,
+        "materials": 14,
+        "degenerate_faces": 0,
+        "zero_edges": 0
+      }
+    },
+    {
+      "id": "R07",
+      "name": "Reprodutibilidade deterministica de SHA-256 em duas exportacoes consecutivas",
+      "status": "PASS",
+      "actual": {
+        "hash_1": "8B0072E56F393A73605C135B690527BA22C6A7AFF2F9F1FF94CFAAB3AAC30D75",
+        "hash_2": "8B0072E56F393A73605C135B690527BA22C6A7AFF2F9F1FF94CFAAB3AAC30D75"
+      }
+    }
+  ],
+  "passed": 7,
+  "failed": 0,
+  "reproducible_sha256_match": true
+}
