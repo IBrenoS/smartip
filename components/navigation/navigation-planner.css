@@ -28,6 +28,25 @@
   min-height: 0;
   width: 100%;
 }
+.nav-planner__vehicle-marker {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--axis-accent);
+  border-radius: 50%;
+  background: var(--axis-surface);
+  color: var(--axis-accent);
+  box-shadow: 0 2px 6px rgb(16 20 25 / 28%);
+  pointer-events: none;
+}
+.nav-planner__vehicle-marker[hidden] {
+  display: none;
+}
+.nav-planner__vehicle-marker svg {
+  width: 16px;
+  height: 22px;
+}
 .nav-planner__map-overlay-top {
   position: absolute;
   top: 12px;

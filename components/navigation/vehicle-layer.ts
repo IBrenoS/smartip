@@ -82,6 +82,12 @@ export function createVehicleMapLayer(
   let loadedVehicleId: string | null = null;
   let pose: VehiclePose | null = null;
   let map: MapLibreMap | null = null;
+  let marker: import("maplibre-gl").Marker | null = null;
+
+  function updateMarkerVisibility() {
+    if (!marker || !map) return;
+    marker.getElement().hidden = !pose || map.getZoom() >= 17;
+  }
 
   function unloadModel() {
     if (model) {
@@ -154,6 +160,19 @@ export function createVehicleMapLayer(
       map = addedMap;
       renderer = new WebGLRenderer({ canvas: addedMap.getCanvas(), context: gl, antialias: true });
       renderer.autoClear = false;
+      const markerElement = document.createElement("div");
+      markerElement.className = "nav-planner__vehicle-marker";
+      markerElement.setAttribute("role", "img");
+      markerElement.setAttribute("aria-label", `Veículo ${currentVehicle.title}`);
+      markerElement.innerHTML =
+        '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M8 2h8l4 7v17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9l4-7Z" fill="currentColor"/><path d="M8 10h8v6H8z" fill="#fff" opacity=".92"/><path d="M7 22h2m6 0h2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      marker = new maplibre.Marker({
+        element: markerElement,
+        anchor: "center",
+        rotationAlignment: "map",
+      }).setLngLat([0, 0]).addTo(addedMap);
+      markerElement.hidden = true;
+      addedMap.on("zoom", updateMarkerVisibility);
       const pmrem = new PMREMGenerator(renderer);
       const room = new RoomEnvironment();
       const env = pmrem.fromScene(room);
@@ -199,6 +218,9 @@ export function createVehicleMapLayer(
       unloadModel();
       envDispose?.();
       envDispose = null;
+      map?.off("zoom", updateMarkerVisibility);
+      marker?.remove();
+      marker = null;
       renderer?.dispose();
       renderer = null;
       map = null;
@@ -209,10 +231,16 @@ export function createVehicleMapLayer(
     layer,
     setPose(next) {
       pose = next;
+      if (next) {
+        marker?.setLngLat([next.coordinate[0], next.coordinate[1]]);
+        marker?.setRotation(next.bearingDeg);
+      }
+      updateMarkerVisibility();
       map?.triggerRepaint();
     },
     setVehicle(nextVehicle) {
       if (nextVehicle.id === currentVehicle.id && loadedVehicleId === nextVehicle.id) return;
+      marker?.getElement().setAttribute("aria-label", `Veículo ${nextVehicle.title}`);
       loadVehicle(nextVehicle);
     },
   };

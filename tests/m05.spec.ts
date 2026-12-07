@@ -74,12 +74,20 @@ test("M05: workspace map-first, contingência, alternativas, trânsito, 4 veícu
   // Verifica remoção de Navegação POC da barra lateral
   await expect(page.getByRole("link", { name: "Navegação POC" })).toHaveCount(0);
   await expect(page.locator(".nav-planner__map canvas")).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText("Mapa vetorial de Salvador ativo", {
+  await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText("Mapa vetorial 3D de Salvador ativo", {
     timeout: 45_000,
   });
   await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText("Volkswagen Polo Highline 2025 pronto", {
     timeout: 30_000,
   });
+  await page.getByRole("button", { name: "Vista esquemática 2D" }).click();
+  await expect(page.locator(".nav-planner__map")).toHaveAttribute("data-map-view", "schematic");
+  await expect(page.locator(".nav-planner__map")).toHaveAttribute(
+    "aria-label",
+    "Mapa esquemático 2D de planejamento de trajetos em Salvador",
+  );
+  await page.getByRole("button", { name: "Vista vetorial 3D" }).click();
+  await expect(page.locator(".nav-planner__map")).toHaveAttribute("data-map-view", "vector");
 
   // Pesquisa geocodificada determinística e inversão de origem/destino
   await page.getByPlaceholder("Ex.: Farol da Barra, Itaigara…").fill("Parque");
@@ -213,4 +221,58 @@ test("M05: proteção contra alterações silenciosas de simulação uniforme em
   await page.getByRole("tab", { name: "Simulação uniforme 3D" }).click();
   await expect(page.getByRole("combobox", { name: "Veículo da simulação" })).toHaveValue("polo-highline-2025");
   await expect(page.getByRole("button", { name: "Retomar" })).toBeEnabled();
+});
+
+test("M05: modo esquemático offline mantém rota e marcadores visíveis", async ({ page }) => {
+  await page.route("**://tiles.openfreemap.org/**", (route) => route.abort());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/simulation?mode=planner");
+
+  await expect(page.locator(".nav-planner__map canvas")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("combobox", { name: "Contingência offline" }).selectOption("unijorge-salvador-shopping");
+  await expect(page.locator(".nav-planner__kpis")).toContainText("8,53 km");
+  await expect(page.locator(".nav-planner__map-attribution-bar")).toContainText(
+    "Base cartográfica indisponível; exibindo rota e paradas locais",
+    { timeout: 30_000 },
+  );
+  await expect(page.locator(".nav-planner__vehicle-marker")).toBeVisible();
+  await expect(page.getByText("Parada simulada", { exact: true })).toBeVisible();
+
+  const mapCanvas = await page.locator(".nav-planner__map canvas").screenshot();
+  const visibleMapColors = await page.evaluate(async (imageBase64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${imageBase64}`;
+    await image.decode();
+
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Não foi possível inspecionar o canvas do mapa.");
+    context.drawImage(image, 0, 0);
+
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const counts = { route: 0, origin: 0, destination: 0, simulatedStop: 0 };
+    for (let i = 0; i < pixels.length; i += 4) {
+      const red = pixels[i];
+      const green = pixels[i + 1];
+      const blue = pixels[i + 2];
+      const alpha = pixels[i + 3];
+      if (alpha <= 180) continue;
+      if (red > green * 1.35 && green > 40 && green < 180 && blue < 80) counts.route++;
+      if (red < 50 && green > 80 && blue > 70 && blue < 150) counts.origin++;
+      if (red > 120 && green < 90 && blue < 90) counts.destination++;
+      if (red > 80 && red < 170 && green < 100 && blue > 150) counts.simulatedStop++;
+    }
+    return counts;
+  }, mapCanvas.toString("base64"));
+
+  expect(visibleMapColors.route).toBeGreaterThan(100);
+  expect(visibleMapColors.origin).toBeGreaterThan(0);
+  expect(visibleMapColors.destination).toBeGreaterThan(0);
+  expect(visibleMapColors.simulatedStop).toBeGreaterThan(0);
+
+  await page.getByRole("tab", { name: "3D e M06" }).click();
+  await page.getByRole("button", { name: "Aproximar veículo" }).click();
+  await expect(page.locator(".nav-planner__vehicle-marker")).toBeHidden();
 });

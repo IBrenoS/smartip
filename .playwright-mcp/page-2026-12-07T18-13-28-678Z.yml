@@ -1,0 +1,107 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - strong [ref=e5]: SmartTrip
+        - generic [ref=e6]: OTIMIZAÇÃO NO COTIDIANO
+      - generic [ref=e7]:
+        - generic [ref=e8]: Cenário da simulação · Volkswagen Polo Highline 2025 · Gasolina C comum
+        - generic [ref=e9]:
+          - text: Tema
+          - combobox "Tema" [ref=e10]:
+            - option "Sistema" [selected]
+            - option "Claro"
+            - option "Escuro"
+    - generic [ref=e11]:
+      - navigation "Navegação de laboratórios" [ref=e13]:
+        - generic [ref=e14]:
+          - link "Visão geral" [ref=e15] [cursor=pointer]:
+            - /url: /
+          - link "Veículos" [ref=e24] [cursor=pointer]:
+            - /url: /vehicles
+          - link "Simulação" [ref=e33] [cursor=pointer]:
+            - /url: /simulation
+          - link "Matemática" [ref=e40] [cursor=pointer]:
+            - /url: /mathematics
+          - link "Comparação" [ref=e47] [cursor=pointer]:
+            - /url: /comparison
+          - link "Apresentação" [ref=e54] [cursor=pointer]:
+            - /url: /presentation
+      - main [ref=e61]:
+        - generic [ref=e62]:
+          - region "Modo do ambiente de simulação" [ref=e63]:
+            - tablist "Alternar entre simulação uniforme e planejamento em Salvador" [ref=e64]:
+              - tab "Simulação uniforme 3D" [ref=e65] [cursor=pointer]
+              - tab "Planejamento em Salvador" [selected] [ref=e67] [cursor=pointer]
+            - generic [ref=e69]: Navegação geográfica real e otimização por trecho (M05); simulação uniforme mantida até M06.
+          - generic [ref=e194]:
+            - generic [ref=e195]:
+              - region "Mapa interativo de planejamento de trajetos em Salvador" [ref=e196]:
+                - region "Map" [ref=e197]
+                - generic:
+                  - generic [ref=e198]:
+                    - button "Zoom in" [ref=e199] [cursor=pointer]
+                    - button "Zoom out" [ref=e201] [cursor=pointer]
+                    - button "Drag to rotate map, click to reset north" [ref=e203]
+                  - group [ref=e205]:
+                    - generic "Toggle attribution" [ref=e206] [cursor=pointer]
+                    - link "MapLibre" [ref=e274] [cursor=pointer]:
+                      - /url: https://maplibre.org/
+              - generic:
+                - generic "Legenda cartográfica e trânsito simulado" [ref=e182]:
+                  - generic [ref=e183]: Trânsito moderado (simulado)
+                  - generic [ref=e275]: Mapa esquemático local
+                  - generic [ref=e185]:
+                    - generic [ref=e186]: Rota ativa
+                    - generic [ref=e188]: Semáforo OSM
+                    - generic [ref=e190]: Parada simulada
+                - button "Usar mapa vetorial" [ref=e277] [cursor=pointer]
+              - generic [ref=e212]:
+                - generic [ref=e213]: Modo esquemático local ativo · Volkswagen Polo Highline 2025 pronto
+                - generic [ref=e214]: "Mapa: © OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap · Rotas: © openrouteservice / HeiGIT"
+            - complementary [ref=e215]:
+              - generic [ref=e216]:
+                - generic [ref=e217]:
+                  - generic [ref=e218]: PLANEJAMENTO EM SALVADOR · M05
+                  - heading "Trajeto e otimização" [level=2] [ref=e219]
+                - button "Recolher painel" [ref=e220] [cursor=pointer]
+              - generic "Resumo energético do trajeto" [ref=e278]:
+                - generic [ref=e279]:
+                  - generic [ref=e280]: Distância
+                  - strong [ref=e281]: 8,53 km
+                - generic [ref=e282]:
+                  - generic [ref=e283]: Duração (ORS → Ótimo)
+                  - strong [ref=e284]: 10,6 min → 16,6 min
+                - generic [ref=e285]:
+                  - generic [ref=e286]: Consumo total
+                  - strong [ref=e287]: 0,43 → 0,4 L
+                - generic [ref=e288]:
+                  - generic [ref=e289]: Economia · Custo
+                  - strong [ref=e290]: 6,33% · R$ 2,55
+              - tablist "Seções do planejamento" [ref=e222]:
+                - tab "Planejar" [ref=e223] [cursor=pointer]
+                - tab "Trechos (4)" [ref=e291] [cursor=pointer]
+                - tab "Paradas (2)" [ref=e292] [cursor=pointer]
+                - tab "3D e M06" [active] [selected] [ref=e226] [cursor=pointer]
+              - generic [ref=e341]:
+                - heading "Inspeção 3D na geometria da rota" [level=3] [ref=e342]
+                - paragraph [ref=e343]: Pré-visualização geométrica do Volkswagen Polo Highline 2025. A animação comprime o percurso em 24 s e não é simulação temporal sincronizada (pertence ao M06).
+                - generic [ref=e344]:
+                  - button "Início" [ref=e345] [cursor=pointer]
+                  - button "Meio" [ref=e347] [cursor=pointer]
+                  - button "Fim" [ref=e349] [cursor=pointer]
+                  - button "Visão geral" [ref=e351] [cursor=pointer]
+                - generic [ref=e353]:
+                  - button "Percorrer prévia" [ref=e354] [cursor=pointer]
+                  - button "Aproximar veículo" [ref=e356] [cursor=pointer]
+                - generic [ref=e358]:
+                  - text: Posição geométrica · 0%
+                  - slider "Posição geométrica · 0%" [ref=e359]: "0"
+                - generic [ref=e360]:
+                  - heading "Contrato de viagem para M06" [level=3] [ref=e361]
+                  - paragraph [ref=e362]: Confirma geometria, distâncias acumuladas, velocidades, paradas, consumos e custos independentemente do relógio de execução.
+                  - button "Confirmar plano para M06" [ref=e363] [cursor=pointer]
+  - generic [ref=e174]:
+    - generic [ref=e175]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=e178]
+  - alert [ref=e273]

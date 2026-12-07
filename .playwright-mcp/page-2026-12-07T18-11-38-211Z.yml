@@ -1,0 +1,168 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - strong [ref=e5]: SmartTrip
+        - generic [ref=e6]: OTIMIZAÇÃO NO COTIDIANO
+      - generic [ref=e7]:
+        - generic [ref=e8]: Cenário da simulação · Volkswagen Polo Highline 2025 · Gasolina C comum
+        - generic [ref=e9]:
+          - text: Tema
+          - combobox "Tema" [disabled] [ref=e10]:
+            - option "Sistema" [selected]
+            - option "Claro"
+            - option "Escuro"
+    - generic [ref=e11]:
+      - navigation "Navegação de laboratórios" [ref=e13]:
+        - generic [ref=e14]:
+          - link "Visão geral" [ref=e15] [cursor=pointer]:
+            - /url: /
+          - link "Veículos" [ref=e24] [cursor=pointer]:
+            - /url: /vehicles
+          - link "Simulação" [ref=e33] [cursor=pointer]:
+            - /url: /simulation
+          - link "Matemática" [ref=e40] [cursor=pointer]:
+            - /url: /mathematics
+          - link "Comparação" [ref=e47] [cursor=pointer]:
+            - /url: /comparison
+          - link "Apresentação" [ref=e54] [cursor=pointer]:
+            - /url: /presentation
+      - main [ref=e61]:
+        - generic [ref=e62]:
+          - region "Modo do ambiente de simulação" [ref=e63]:
+            - tablist "Alternar entre simulação uniforme e planejamento em Salvador" [ref=e64]:
+              - tab "Simulação uniforme 3D" [selected] [ref=e65] [cursor=pointer]
+              - tab "Planejamento em Salvador" [ref=e67] [cursor=pointer]
+            - generic [ref=e69]: Simulação cinemática em pista uniforme (M01–M04) mantida temporariamente até M06.
+          - generic [ref=e70]:
+            - generic [ref=e72]:
+              - text: SMARTTRIP / OTIMIZAÇÃO NO COTIDIANO
+              - heading "Simulação de deslocamento" [level=1] [ref=e73]
+              - paragraph [ref=e74]: Explore como velocidade e distância afetam tempo, consumo estimado e custo para Volkswagen Polo Highline 2025.
+            - generic [ref=e75]:
+              - complementary [ref=e76]:
+                - generic [ref=e77]:
+                  - generic [ref=e78]:
+                    - text: 01 / PERCURSO
+                    - heading "Configurar deslocamento" [level=2] [ref=e79]
+                  - generic [ref=e80]:
+                    - generic [ref=e81]:
+                      - text: Velocidade de deslocamento (km/h)
+                      - spinbutton "Velocidade de deslocamento km/h" [ref=e82]: "36"
+                    - generic [ref=e83]:
+                      - text: Distância da viagem (m)
+                      - spinbutton "Distância da viagem m" [ref=e84]: "100"
+                  - generic [ref=e85]:
+                    - text: Escala de reprodução
+                    - combobox "Escala temporal" [ref=e86]:
+                      - option "1×" [selected]
+                      - option "2×"
+                      - option "5×"
+                      - option "10×"
+                  - generic [ref=e87]:
+                    - button "Iniciar" [disabled] [ref=e88]
+                    - button "Pausar" [disabled] [ref=e89]
+                    - button "Retomar" [disabled] [ref=e90]
+                    - button "Reiniciar" [ref=e91] [cursor=pointer]
+                  - paragraph [ref=e92]: Velocidade constante durante a reprodução. Reinicie para alterar o cenário.
+                - region "Veículo e fonte energética" [ref=e93]:
+                  - generic [ref=e94]:
+                    - text: 02 / VEÍCULO E ENERGIA
+                    - heading "Veículo e fonte" [level=2] [ref=e95]
+                  - paragraph [ref=e96]: A seleção define conjuntamente o modelo 3D, o raio das rodas e o perfil físico-energético. Dolphin e Hilux usam representações aproximadas identificadas no catálogo.
+                  - generic [ref=e97]:
+                    - text: Veículo da simulação
+                    - combobox "Veículo da simulação" [ref=e98]:
+                      - option "Volkswagen Polo Highline 2025 · 1.0 Turbo Flex AT" [selected]
+                      - option "Toyota Corolla XEi 2025 · 2.0 Flex CVT"
+                      - option "BYD Dolphin GS 2025 · Elétrico · 3D aproximado"
+                      - option "Toyota Hilux SRX 2025 · 2.8 Turbo Diesel 4x4 AT · 3D aproximado"
+                  - generic [ref=e99]:
+                    - text: Combustível ou energia
+                    - combobox "Combustível ou energia" [ref=e100]:
+                      - option "Gasolina C comum" [selected]
+                      - option "Etanol hidratado"
+                  - generic [ref=e101]:
+                    - text: Preço (R$/L)
+                    - spinbutton "Preço energético" [ref=e102]: "6.32"
+                  - paragraph [ref=e103]:
+                    - text: "Preço de referência: Salvador, BA, 29/11 a 05/12/2026."
+                    - link "Fonte" [ref=e104] [cursor=pointer]:
+                      - /url: https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos/arq-sintese-semanal/2026/sintese-precos-49.pdf
+                    - text: .
+                  - paragraph [ref=e105]: Parâmetros físicos e energéticos internos são estimativas de demonstração; o modelo 3D não constitui calibração comercial. PBEV descreve ciclos de ensaio.
+                  - paragraph [ref=e106]:
+                    - text: "Mistura E32: 32% renovável em volume."
+                    - link "Composição ANP" [ref=e107] [cursor=pointer]:
+                      - /url: https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/noticias-comunicados/e32-gasolina-com-32-de-etanol-passa-a-valer-temporariamente-a-partir-de-amanha-1-8
+                    - text: .
+                  - paragraph [ref=e108]:
+                    - text: "Referência de ciclo: cidade 12.3 e estrada 14.6 km/L."
+                    - link "Fonte PBEV" [ref=e109] [cursor=pointer]:
+                      - /url: https://www.vrum.com.br/avaliacoes/2025/03/7081876-volkswagen-polo-highline-continua-bom-mas-nao-brilha-como-antes.html
+                  - group [ref=e110]:
+                    - generic "Origem e limites dos parâmetros" [ref=e111] [cursor=pointer]
+                - generic [ref=e112]:
+                  - generic [ref=e113]:
+                    - text: 03 / VISUALIZAÇÃO
+                    - heading "Câmera" [level=2] [ref=e114]
+                  - generic [ref=e115]:
+                    - button "Frontal ¾" [pressed] [ref=e116] [cursor=pointer]
+                    - button "Traseira ¾" [ref=e117] [cursor=pointer]
+                    - button "Lateral" [ref=e118] [cursor=pointer]
+                    - button "Frontal" [ref=e119] [cursor=pointer]
+                    - button "Superior" [ref=e120] [cursor=pointer]
+                  - button "Restaurar câmera" [ref=e121] [cursor=pointer]
+                  - paragraph [ref=e122]: Arraste para orbitar · role para aproximar
+              - generic [ref=e123]:
+                - generic "Velocidade de deslocamento" [ref=e124]:
+                  - generic [ref=e125]: VELOCIDADE DE DESLOCAMENTO
+                  - strong [ref=e126]: "36"
+                  - text: km/h
+                  - generic [ref=e127]: Movimento uniforme · Volkswagen Polo Highline 2025
+                - generic [ref=e128]: FRONTAL ¾
+                - status [ref=e129]: Carregando modelo 3D…
+                - generic [ref=e133]:
+                  - generic [ref=e134]: PERCURSO 0.0 / 100.0 m
+                  - generic [ref=e135]: Volkswagen Polo Highline 2025 · 0%
+              - complementary [ref=e136]:
+                - generic [ref=e137]:
+                  - generic [ref=e138]:
+                    - text: RESULTADOS DO PERCURSO
+                    - heading "PRONTO" [level=2] [ref=e139]
+                  - progressbar "Progresso do percurso" [ref=e140]
+                  - generic [ref=e141]:
+                    - generic [ref=e142]:
+                      - generic [ref=e143]: Velocidade
+                      - strong [ref=e144]: 36,00 km/h
+                    - generic [ref=e145]:
+                      - generic [ref=e146]: Distância percorrida
+                      - strong [ref=e147]: 0,00 m
+                    - generic [ref=e148]:
+                      - generic [ref=e149]: Tempo simulado
+                      - strong [ref=e150]: 0,00 s
+                    - generic [ref=e151]:
+                      - generic [ref=e152]: Progresso
+                      - strong [ref=e153]: 0,0%
+                - generic [ref=e154]:
+                  - generic [ref=e155]:
+                    - text: ENERGIA E CUSTO
+                    - heading "Estimativa do percurso" [level=2] [ref=e156]
+                  - paragraph [ref=e157]: Volkswagen Polo Highline 2025 (1.0 Turbo Flex AT) · Gasolina C comum · parâmetros estimados, sem calibração comercial.
+                  - generic [ref=e158]:
+                    - generic [ref=e159]:
+                      - generic [ref=e160]: Consumo previsto
+                      - strong [ref=e161]: 0,00467 L
+                    - generic [ref=e162]:
+                      - generic [ref=e163]: Consumo acumulado
+                      - strong [ref=e164]: 0 L
+                    - generic [ref=e165]:
+                      - generic [ref=e166]: Custo previsto
+                      - strong [ref=e167]: R$ 0,03
+                    - generic [ref=e168]:
+                      - generic [ref=e169]: Custo acumulado
+                      - strong [ref=e170]: R$ 0
+                  - paragraph [ref=e171]: PBEV refere-se a ciclos urbanos e rodoviários; estes valores são do modelo simplificado a velocidade constante.
+  - generic [ref=e174]:
+    - generic [ref=e175]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=e178]

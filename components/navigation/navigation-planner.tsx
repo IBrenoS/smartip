@@ -72,7 +72,7 @@ function bboxFromCoordinates(coords: readonly Coordinate[]): [number, number, nu
   return [minLon, minLat, maxLon, maxLat];
 }
 
-function attachBuildingsIfNeeded(map: MapLibreMap, theme: "light" | "dark") {
+function attachBuildingsIfNeeded(map: MapLibreMap, theme: "light" | "dark", visible: boolean) {
   if (!map.getLayer("building-3d") && map.getSource("openmaptiles")) {
     map.addLayer({
       id: "smarttrip-buildings-3d",
@@ -89,6 +89,38 @@ function attachBuildingsIfNeeded(map: MapLibreMap, theme: "light" | "dark") {
       },
     });
   }
+  setBuildingLayersVisible(map, visible);
+}
+
+function setBuildingLayersVisible(map: MapLibreMap, visible: boolean) {
+  for (const id of ["building-3d", "smarttrip-buildings-3d"]) {
+    if (map.getLayer(id)) {
+      map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+    }
+  }
+}
+
+function createFallbackStyleIcon(): ImageData {
+  const size = 32;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Não foi possível gerar o ícone cartográfico alternativo.");
+
+  context.fillStyle = "#526273";
+  context.beginPath();
+  context.arc(size / 2, size / 2, 12, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "#ffffff";
+  context.lineWidth = 3;
+  context.stroke();
+  context.fillStyle = "#ffffff";
+  context.beginPath();
+  context.arc(size / 2, size / 2, 3, 0, Math.PI * 2);
+  context.fill();
+
+  return context.getImageData(0, 0, size, size);
 }
 
 export function NavigationPlanner() {
@@ -108,6 +140,9 @@ export function NavigationPlanner() {
   const [mapReady, setMapReady] = useState(false);
   const [mapStyleVersion, setMapStyleVersion] = useState(0);
   const [mapTileFallback, setMapTileFallback] = useState(false);
+  const [schematicView, setSchematicView] = useState(false);
+  const schematicViewRef = useRef(schematicView);
+  schematicViewRef.current = schematicView;
   const styleLoadedRef = useRef(false);
   const fallbackActiveRef = useRef(false);
   const tileErrorsRef = useRef(0);
@@ -357,6 +392,12 @@ export function NavigationPlanner() {
           canvasContextAttributes: { antialias: true },
         });
         mapRef.current = instance;
+        const fallbackIcon = createFallbackStyleIcon();
+        instance.setMissingStyleImageResolver((id) => {
+          if (!instance?.hasImage(id)) {
+            instance?.addImage(id, fallbackIcon, { pixelRatio: 2 });
+          }
+        });
         instance.addControl(new library.NavigationControl({ visualizePitch: true }), "top-right");
 
         instance.on("click", (event) => {
@@ -384,8 +425,13 @@ export function NavigationPlanner() {
           tileErrorsRef.current = 0;
           const activeTheme = document.documentElement.getAttribute("data-axis-theme") === "dark" ? "dark" : "light";
           if (!fallbackActiveRef.current) {
-            attachBuildingsIfNeeded(instance, activeTheme);
+            attachBuildingsIfNeeded(instance, activeTheme, !schematicViewRef.current);
           }
+          instance.easeTo({
+            pitch: schematicViewRef.current ? 0 : 42,
+            bearing: schematicViewRef.current ? 0 : -15,
+            duration: 0,
+          });
           if (!instance.getLayer("smarttrip-vehicle-3d")) {
             const vLayer = createVehicleMapLayer(library, activeVehicle, (status) => {
               if (!cancelled) setVehicleMessage(status.message);
@@ -397,8 +443,10 @@ export function NavigationPlanner() {
           setMapStyleVersion((v) => v + 1);
           setMapNotice(
             fallbackActiveRef.current
-              ? "Modo esquemático local ativo"
-              : "Mapa vetorial de Salvador ativo",
+              ? "Base cartográfica indisponível; exibindo rota e paradas locais"
+              : schematicViewRef.current
+                ? "Mapa esquemático 2D de Salvador ativo"
+                : "Mapa vetorial 3D de Salvador ativo",
           );
         });
 
@@ -409,6 +457,8 @@ export function NavigationPlanner() {
           if (!isStyleFailure && tileErrorsRef.current < 8) return;
           fallbackActiveRef.current = true;
           setMapTileFallback(true);
+          schematicViewRef.current = true;
+          setSchematicView(true);
           const activeTheme = document.documentElement.getAttribute("data-axis-theme") === "dark" ? "dark" : "light";
           instance.setStyle(buildLocalFallbackMapStyle(activeTheme));
           setMapNotice("Modo esquemático local (tiles externos indisponíveis)");
@@ -642,6 +692,16 @@ export function NavigationPlanner() {
       },
       beforeId,
     );
+
+    const firstOverlayLayer = [
+      "smarttrip-route-alt",
+      "smarttrip-route-halo",
+      "smarttrip-endpoints-circle",
+    ].find((id) => map.getLayer(id));
+    if (map.getLayer("local-background") && firstOverlayLayer) {
+      map.moveLayer("local-background", firstOverlayLayer);
+      map.triggerRepaint();
+    }
 
     return cleanupLayers;
   }, [
@@ -906,7 +966,12 @@ export function NavigationPlanner() {
           ref={mapContainer}
           className="nav-planner__map"
           role="region"
-          aria-label="Mapa interativo de planejamento de trajetos em Salvador"
+          aria-label={
+            schematicView
+              ? "Mapa esquemático 2D de planejamento de trajetos em Salvador"
+              : "Mapa vetorial 3D de planejamento de trajetos em Salvador"
+          }
+          data-map-view={schematicView ? "schematic" : "vector"}
         />
         <div className="nav-planner__map-overlay-top">
           <div className="nav-planner__legend" aria-label="Legenda cartográfica e trânsito simulado">
@@ -915,7 +980,7 @@ export function NavigationPlanner() {
             </AxisBadge>
             {mapTileFallback && (
               <AxisBadge tone="warning" showDot={false}>
-                Mapa esquemático local
+                Base cartográfica indisponível
               </AxisBadge>
             )}
             <span className="nav-planner__legend-items">
@@ -923,14 +988,18 @@ export function NavigationPlanner() {
                 <i className="nav-planner__swatch" style={{ background: TRAFFIC_PROFILES[trafficCondition].mapColor }} />
                 Rota ativa
               </span>
-              <span>
-                <i className="nav-planner__swatch nav-planner__swatch--signal" />
-                Semáforo OSM
-              </span>
-              <span>
-                <i className="nav-planner__swatch nav-planner__swatch--sim" />
-                Parada simulada
-              </span>
+              {currentAlt?.stops.some((stop) => stop.kind === "osm-traffic-signal") && (
+                <span>
+                  <i className="nav-planner__swatch nav-planner__swatch--signal" />
+                  Semáforo OSM
+                </span>
+              )}
+              {currentAlt?.stops.some((stop) => stop.kind !== "osm-traffic-signal") && (
+                <span>
+                  <i className="nav-planner__swatch nav-planner__swatch--sim" />
+                  Parada simulada
+                </span>
+              )}
             </span>
           </div>
           <AxisButton
@@ -939,21 +1008,40 @@ export function NavigationPlanner() {
             onClick={() => {
               const map = mapRef.current;
               if (!map) return;
-              const nextFallback = !fallbackActiveRef.current;
-              fallbackActiveRef.current = nextFallback;
-              styleLoadedRef.current = false;
-              tileErrorsRef.current = 0;
-              setMapTileFallback(nextFallback);
-              const activeTheme = resolvedTheme === "dark" ? "dark" : "light";
-              const styleSlug = activeTheme === "dark" ? "dark" : "liberty";
-              map.setStyle(
-                nextFallback
-                  ? buildLocalFallbackMapStyle(activeTheme)
-                  : `https://tiles.openfreemap.org/styles/${styleSlug}`,
+              if (fallbackActiveRef.current) {
+                fallbackActiveRef.current = false;
+                styleLoadedRef.current = false;
+                tileErrorsRef.current = 0;
+                schematicViewRef.current = true;
+                setMapTileFallback(false);
+                setSchematicView(true);
+                const activeTheme = resolvedTheme === "dark" ? "dark" : "light";
+                const styleSlug = activeTheme === "dark" ? "dark" : "liberty";
+                map.setStyle(`https://tiles.openfreemap.org/styles/${styleSlug}`);
+                return;
+              }
+
+              const nextSchematicView = !schematicViewRef.current;
+              schematicViewRef.current = nextSchematicView;
+              setSchematicView(nextSchematicView);
+              setBuildingLayersVisible(map, !nextSchematicView);
+              map.easeTo({
+                pitch: nextSchematicView ? 0 : 42,
+                bearing: nextSchematicView ? 0 : -15,
+                duration: 350,
+              });
+              setMapNotice(
+                nextSchematicView
+                  ? "Mapa esquemático 2D de Salvador ativo"
+                  : "Mapa vetorial 3D de Salvador ativo",
               );
             }}
           >
-            {mapTileFallback ? "Usar mapa vetorial" : "Modo esquemático"}
+            {mapTileFallback
+              ? "Tentar mapa vetorial"
+              : schematicView
+                ? "Vista vetorial 3D"
+                : "Vista esquemática 2D"}
           </AxisButton>
           <AxisButton
             variant="secondary"
@@ -968,7 +1056,9 @@ export function NavigationPlanner() {
         <div className="nav-planner__map-attribution-bar">
           <span>{mapNotice} · {vehicleMessage}</span>
           <span>
-            Mapa: © OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap · Rotas: © openrouteservice / HeiGIT
+            {mapTileFallback
+              ? "Base de ruas indisponível sem tiles · Rotas: © openrouteservice / HeiGIT"
+              : "Mapa: © OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap · Rotas: © openrouteservice / HeiGIT"}
           </span>
         </div>
       </div>

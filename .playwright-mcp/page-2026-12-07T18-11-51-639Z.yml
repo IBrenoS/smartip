@@ -1,0 +1,149 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - strong [ref=e5]: SmartTrip
+        - generic [ref=e6]: OTIMIZAÇÃO NO COTIDIANO
+      - generic [ref=e7]:
+        - generic [ref=e8]: Cenário da simulação · Volkswagen Polo Highline 2025 · Gasolina C comum
+        - generic [ref=e9]:
+          - text: Tema
+          - combobox "Tema" [ref=e10]:
+            - option "Sistema" [selected]
+            - option "Claro"
+            - option "Escuro"
+    - generic [ref=e11]:
+      - navigation "Navegação de laboratórios" [ref=e13]:
+        - generic [ref=e14]:
+          - link "Visão geral" [ref=e15] [cursor=pointer]:
+            - /url: /
+          - link "Veículos" [ref=e24] [cursor=pointer]:
+            - /url: /vehicles
+          - link "Simulação" [ref=e33] [cursor=pointer]:
+            - /url: /simulation
+          - link "Matemática" [ref=e40] [cursor=pointer]:
+            - /url: /mathematics
+          - link "Comparação" [ref=e47] [cursor=pointer]:
+            - /url: /comparison
+          - link "Apresentação" [ref=e54] [cursor=pointer]:
+            - /url: /presentation
+      - main [ref=e61]:
+        - generic [ref=e62]:
+          - region "Modo do ambiente de simulação" [ref=e63]:
+            - tablist "Alternar entre simulação uniforme e planejamento em Salvador" [ref=e64]:
+              - tab "Simulação uniforme 3D" [ref=e65] [cursor=pointer]
+              - tab "Planejamento em Salvador" [selected] [ref=e67] [cursor=pointer]
+            - generic [ref=e69]: Navegação geográfica real e otimização por trecho (M05); simulação uniforme mantida até M06.
+          - generic [ref=e194]:
+            - generic [ref=e195]:
+              - region "Mapa interativo de planejamento de trajetos em Salvador" [ref=e196]:
+                - region "Map" [ref=e197]
+                - generic:
+                  - generic [ref=e198]:
+                    - button "Zoom in" [ref=e199] [cursor=pointer]
+                    - button "Zoom out" [ref=e201] [cursor=pointer]
+                    - button "Drag to rotate map, click to reset north" [ref=e203]
+                  - group [ref=e205]:
+                    - generic "Toggle attribution" [ref=e206] [cursor=pointer]
+                    - generic [ref=e207]:
+                      - link "MapLibre" [ref=e208] [cursor=pointer]:
+                        - /url: https://maplibre.org/
+                      - text: "|"
+                      - link "OpenFreeMap" [ref=e209] [cursor=pointer]:
+                        - /url: https://openfreemap.org
+                      - link "© OpenMapTiles" [ref=e210] [cursor=pointer]:
+                        - /url: https://www.openmaptiles.org/
+                      - text: Data from
+                      - link "OpenStreetMap" [ref=e211] [cursor=pointer]:
+                        - /url: https://www.openstreetmap.org/copyright
+              - generic:
+                - generic "Legenda cartográfica e trânsito simulado" [ref=e182]:
+                  - generic [ref=e183]: Trânsito moderado (simulado)
+                  - generic [ref=e185]:
+                    - generic [ref=e186]: Rota ativa
+                    - generic [ref=e188]: Semáforo OSM
+                    - generic [ref=e190]: Parada simulada
+                - button "Modo esquemático" [ref=e192] [cursor=pointer]
+              - generic [ref=e212]:
+                - generic [ref=e213]: Mapa vetorial de Salvador ativo · Volkswagen Polo Highline 2025 pronto
+                - generic [ref=e214]: "Mapa: © OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap · Rotas: © openrouteservice / HeiGIT"
+            - complementary [ref=e215]:
+              - generic [ref=e216]:
+                - generic [ref=e217]:
+                  - generic [ref=e218]: PLANEJAMENTO EM SALVADOR · M05
+                  - heading "Trajeto e otimização" [level=2] [ref=e219]
+                - button "Recolher painel" [ref=e220] [cursor=pointer]
+              - tablist "Seções do planejamento" [ref=e222]:
+                - tab "Planejar" [selected] [ref=e223] [cursor=pointer]
+                - tab "Trechos (0)" [ref=e224] [cursor=pointer]
+                - tab "Paradas (0)" [ref=e225] [cursor=pointer]
+                - tab "3D e M06" [ref=e226] [cursor=pointer]
+              - generic [ref=e228]:
+                - generic [ref=e229]:
+                  - generic [ref=e230]:
+                    - text: Origem
+                    - combobox "Origem sugerida" [ref=e231]:
+                      - option "Unijorge · Campus Paralela" [selected]
+                      - option "Salvador Shopping"
+                      - option "Parque da Cidade"
+                      - option "Shopping da Bahia"
+                      - option "UFBA · Campus Ondina"
+                      - option "Mercado Modelo"
+                  - generic [ref=e232]:
+                    - text: Destino
+                    - combobox "Destino sugerido" [ref=e233]:
+                      - option "Unijorge · Campus Paralela"
+                      - option "Salvador Shopping" [selected]
+                      - option "Parque da Cidade"
+                      - option "Shopping da Bahia"
+                      - option "UFBA · Campus Ondina"
+                      - option "Mercado Modelo"
+                  - generic [ref=e234]:
+                    - button "Inverter origem/destino" [ref=e235] [cursor=pointer]
+                    - button "Marcar origem" [ref=e237] [cursor=pointer]
+                    - button "Marcar destino" [ref=e239] [cursor=pointer]
+                  - generic [ref=e242]:
+                    - text: Pesquisar local em Salvador (OSM Nominatim)
+                    - generic [ref=e243]:
+                      - combobox "Aplicar busca em" [ref=e244]:
+                        - option "Origem"
+                        - option "Destino" [selected]
+                      - 'searchbox "Ex.: Farol da Barra, Itaigara…" [ref=e245]'
+                      - button "Buscar" [ref=e246] [cursor=pointer]
+                  - generic [ref=e248]:
+                    - button "Consultar rota no ORS" [ref=e249] [cursor=pointer]
+                    - combobox "Contingência offline" [ref=e251]:
+                      - option "Carregar contingência offline…" [selected]
+                      - option "Unijorge · Paralela → Salvador Shopping (contingência 07/12/2026)"
+                      - option "Unijorge · Paralela → Parque da Cidade (alternativas, 07/12/2026)"
+                - generic [ref=e252]:
+                  - heading "Veículo e energia" [level=3] [ref=e253]
+                  - generic [ref=e254]:
+                    - generic [ref=e255]:
+                      - text: Veículo do catálogo
+                      - combobox "Veículo do trajeto" [ref=e256]:
+                        - option "Volkswagen Polo Highline 2025" [selected]
+                        - option "Toyota Corolla XEi 2025"
+                        - option "BYD Dolphin GS 2025"
+                        - option "Toyota Hilux SRX 2025"
+                    - generic [ref=e257]:
+                      - text: Combustível ou energia
+                      - combobox "Fonte energética do trajeto" [ref=e258]:
+                        - option "Gasolina C comum" [selected]
+                        - option "Etanol hidratado"
+                  - generic [ref=e259]:
+                    - text: Preço unitário (R$/L · referência cadastrada, não é cotação em tempo real)
+                    - spinbutton "Preço energético do trajeto" [ref=e260]: "6.32"
+                - generic [ref=e261]:
+                  - heading "Condição simulada de trânsito" [level=3] [ref=e262]
+                  - radiogroup "Condição simulada de trânsito" [ref=e263]:
+                    - radio "Livre" [ref=e264] [cursor=pointer]
+                    - radio "Moderado" [checked] [ref=e266] [cursor=pointer]
+                    - radio "Intenso (pico)" [ref=e268] [cursor=pointer]
+                  - paragraph [ref=e270]: Faixas de velocidade reduzidas em vias coletoras/arteriais, espera média semafórica e retenções pontuais.
+                  - group [ref=e271]:
+                    - generic "Configuração complementar de trânsito e paradas" [ref=e272] [cursor=pointer]
+  - generic [ref=e174]:
+    - generic [ref=e175]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=e178]
+  - alert [ref=e273]

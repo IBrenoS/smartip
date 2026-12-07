@@ -1,0 +1,201 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - strong [ref=e5]: SmartTrip
+        - generic [ref=e6]: OTIMIZAÇÃO NO COTIDIANO
+      - generic [ref=e7]:
+        - generic [ref=e8]: Cenário da simulação · Volkswagen Polo Highline 2025 · Gasolina C comum
+        - generic [ref=e9]:
+          - text: Tema
+          - combobox "Tema" [ref=e10]:
+            - option "Sistema" [selected]
+            - option "Claro"
+            - option "Escuro"
+    - generic [ref=e11]:
+      - navigation "Navegação de laboratórios" [ref=e13]:
+        - generic [ref=e14]:
+          - link "Visão geral" [ref=e15] [cursor=pointer]:
+            - /url: /
+          - link "Veículos" [ref=e24] [cursor=pointer]:
+            - /url: /vehicles
+          - link "Simulação" [ref=e33] [cursor=pointer]:
+            - /url: /simulation
+          - link "Matemática" [ref=e40] [cursor=pointer]:
+            - /url: /mathematics
+          - link "Comparação" [ref=e47] [cursor=pointer]:
+            - /url: /comparison
+          - link "Apresentação" [ref=e54] [cursor=pointer]:
+            - /url: /presentation
+      - main [ref=e61]:
+        - generic [ref=e62]:
+          - region "Modo do ambiente de simulação" [ref=e63]:
+            - tablist "Alternar entre simulação uniforme e planejamento em Salvador" [ref=e64]:
+              - tab "Simulação uniforme 3D" [ref=e65] [cursor=pointer]
+              - tab "Planejamento em Salvador" [selected] [ref=e67] [cursor=pointer]
+            - generic [ref=e69]: Navegação geográfica real e otimização por trecho (M05); simulação uniforme mantida até M06.
+          - generic [ref=e194]:
+            - generic [ref=e195]:
+              - region "Mapa interativo de planejamento de trajetos em Salvador" [ref=e196]:
+                - region "Map" [ref=e197]
+                - generic:
+                  - generic [ref=e198]:
+                    - button "Zoom in" [ref=e199] [cursor=pointer]
+                    - button "Zoom out" [ref=e201] [cursor=pointer]
+                    - button "Drag to rotate map, click to reset north" [ref=e203]
+                  - group [ref=e205]:
+                    - generic "Toggle attribution" [ref=e206] [cursor=pointer]
+                    - link "MapLibre" [ref=e274] [cursor=pointer]:
+                      - /url: https://maplibre.org/
+              - generic:
+                - generic "Legenda cartográfica e trânsito simulado" [ref=e182]:
+                  - generic [ref=e183]: Trânsito moderado (simulado)
+                  - generic [ref=e275]: Mapa esquemático local
+                  - generic [ref=e185]:
+                    - generic [ref=e186]: Rota ativa
+                    - generic [ref=e188]: Semáforo OSM
+                    - generic [ref=e190]: Parada simulada
+                - button "Usar mapa vetorial" [active] [ref=e277] [cursor=pointer]
+              - generic [ref=e212]:
+                - generic [ref=e213]: Modo esquemático local ativo · Volkswagen Polo Highline 2025 pronto
+                - generic [ref=e214]: "Mapa: © OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap · Rotas: © openrouteservice / HeiGIT"
+            - complementary [ref=e215]:
+              - generic [ref=e216]:
+                - generic [ref=e217]:
+                  - generic [ref=e218]: PLANEJAMENTO EM SALVADOR · M05
+                  - heading "Trajeto e otimização" [level=2] [ref=e219]
+                - button "Recolher painel" [ref=e220] [cursor=pointer]
+              - generic "Resumo energético do trajeto" [ref=e278]:
+                - generic [ref=e279]:
+                  - generic [ref=e280]: Distância
+                  - strong [ref=e281]: 8,53 km
+                - generic [ref=e282]:
+                  - generic [ref=e283]: Duração (ORS → Ótimo)
+                  - strong [ref=e284]: 10,6 min → 16,6 min
+                - generic [ref=e285]:
+                  - generic [ref=e286]: Consumo total
+                  - strong [ref=e287]: 0,43 → 0,4 L
+                - generic [ref=e288]:
+                  - generic [ref=e289]: Economia · Custo
+                  - strong [ref=e290]: 6,33% · R$ 2,55
+              - tablist "Seções do planejamento" [ref=e222]:
+                - tab "Planejar" [selected] [ref=e223] [cursor=pointer]
+                - tab "Trechos (4)" [ref=e291] [cursor=pointer]
+                - tab "Paradas (2)" [ref=e292] [cursor=pointer]
+                - tab "3D e M06" [ref=e226] [cursor=pointer]
+              - generic [ref=e228]:
+                - generic [ref=e229]:
+                  - generic [ref=e230]:
+                    - text: Origem
+                    - combobox "Origem sugerida" [ref=e231]:
+                      - option "Unijorge · Campus Paralela" [selected]
+                      - option "Salvador Shopping"
+                      - option "Parque da Cidade"
+                      - option "Shopping da Bahia"
+                      - option "UFBA · Campus Ondina"
+                      - option "Mercado Modelo"
+                  - generic [ref=e232]:
+                    - text: Destino
+                    - combobox "Destino sugerido" [ref=e233]:
+                      - option "Unijorge · Campus Paralela"
+                      - option "Salvador Shopping" [selected]
+                      - option "Parque da Cidade"
+                      - option "Shopping da Bahia"
+                      - option "UFBA · Campus Ondina"
+                      - option "Mercado Modelo"
+                  - generic [ref=e234]:
+                    - button "Inverter origem/destino" [ref=e235] [cursor=pointer]
+                    - button "Marcar origem" [ref=e237] [cursor=pointer]
+                    - button "Marcar destino" [ref=e239] [cursor=pointer]
+                  - generic [ref=e242]:
+                    - text: Pesquisar local em Salvador (OSM Nominatim)
+                    - generic [ref=e243]:
+                      - combobox "Aplicar busca em" [ref=e244]:
+                        - option "Origem"
+                        - option "Destino" [selected]
+                      - 'searchbox "Ex.: Farol da Barra, Itaigara…" [ref=e245]'
+                      - button "Buscar" [ref=e246] [cursor=pointer]
+                  - generic [ref=e248]:
+                    - button "Consultar rota no ORS" [ref=e249] [cursor=pointer]
+                    - combobox "Contingência offline" [ref=e251]:
+                      - option "Carregar contingência offline…" [selected]
+                      - option "Unijorge · Paralela → Salvador Shopping (contingência 07/12/2026)"
+                      - option "Unijorge · Paralela → Parque da Cidade (alternativas, 07/12/2026)"
+                  - status [ref=e293]: Contingência offline ativa · trajeto real coletado em 2026-12-07 (© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors).
+                  - paragraph [ref=e294]: "Acesso viário ORS: origem ajustada em 5 m · destino em 91 m (offline)."
+                - generic [ref=e252]:
+                  - heading "Veículo e energia" [level=3] [ref=e253]
+                  - generic [ref=e254]:
+                    - generic [ref=e255]:
+                      - text: Veículo do catálogo
+                      - combobox "Veículo do trajeto" [ref=e256]:
+                        - option "Volkswagen Polo Highline 2025" [selected]
+                        - option "Toyota Corolla XEi 2025"
+                        - option "BYD Dolphin GS 2025"
+                        - option "Toyota Hilux SRX 2025"
+                    - generic [ref=e257]:
+                      - text: Combustível ou energia
+                      - combobox "Fonte energética do trajeto" [ref=e258]:
+                        - option "Gasolina C comum" [selected]
+                        - option "Etanol hidratado"
+                  - generic [ref=e259]:
+                    - text: Preço unitário (R$/L · referência cadastrada, não é cotação em tempo real)
+                    - spinbutton "Preço energético do trajeto" [ref=e260]: "6.32"
+                - generic [ref=e261]:
+                  - heading "Condição simulada de trânsito" [level=3] [ref=e262]
+                  - radiogroup "Condição simulada de trânsito" [ref=e263]:
+                    - radio "Livre" [ref=e264] [cursor=pointer]
+                    - radio "Moderado" [checked] [ref=e266] [cursor=pointer]
+                    - radio "Intenso (pico)" [ref=e268] [cursor=pointer]
+                  - paragraph [ref=e270]: Faixas de velocidade reduzidas em vias coletoras/arteriais, espera média semafórica e retenções pontuais.
+                  - group [ref=e271]:
+                    - generic "Configuração complementar de trânsito e paradas" [ref=e272] [cursor=pointer]
+                - generic [ref=e295]:
+                  - heading "Rotas analisadas (2)" [level=3] [ref=e296]
+                  - generic [ref=e297]:
+                    - 'button "Rota recomendada 8,53 km Ótimo: 0,4 L R$ 2,55" [ref=e298] [cursor=pointer]':
+                      - strong [ref=e300]: Rota recomendada
+                      - generic [ref=e301]:
+                        - generic [ref=e302]: 8,53 km
+                        - generic [ref=e303]: "Ótimo: 0,4 L"
+                        - generic [ref=e304]: R$ 2,55
+                    - 'button "Menor distância Mais curtaMais econômica 8,52 km Ótimo: 0,4 L R$ 2,54" [ref=e305] [cursor=pointer]':
+                      - generic [ref=e306]:
+                        - strong [ref=e307]: Menor distância
+                        - generic [ref=e308]:
+                          - emphasis [ref=e309]: Mais curta
+                          - emphasis [ref=e310]: Mais econômica
+                      - generic [ref=e311]:
+                        - generic [ref=e312]: 8,52 km
+                        - generic [ref=e313]: "Ótimo: 0,4 L"
+                        - generic [ref=e314]: R$ 2,54
+                - generic [ref=e315]:
+                  - heading "Composição comparativa do deslocamento" [level=3] [ref=e316]
+                  - generic [ref=e317]:
+                    - generic [ref=e318]:
+                      - term [ref=e319]: Duração estimada pelo ORS
+                      - definition [ref=e320]: 10,6 min
+                    - generic [ref=e321]:
+                      - term [ref=e322]: SmartTrip · comparação
+                      - definition [ref=e323]: 12,1 min (mov. 11,3 + parado 0,8 min)
+                    - generic [ref=e324]:
+                      - term [ref=e325]: SmartTrip · otimizado
+                      - definition [ref=e326]: 16,6 min (mov. 15,7 + parado 0,8 min)
+                    - generic [ref=e327]:
+                      - term [ref=e328]: Consumo em movimento (comp. → ótimo)
+                      - definition [ref=e329]: 0,42 → 0,4 L
+                    - generic [ref=e330]:
+                      - term [ref=e331]: Consumo parado (2 parada(s))
+                      - definition [ref=e332]: 0,01 L (c = 0,45 L/h)
+                    - generic [ref=e333]:
+                      - term [ref=e334]: Economia total (absoluta e %)
+                      - definition [ref=e335]: 0,03 L (6,33%) · R$ 0,17
+                  - list [ref=e336]:
+                    - listitem [ref=e337]: Otimização independente por trecho pressupõe ausência de restrições globais que acoplem as velocidades entre trechos (como prazo máximo de chegada ou tempos de parada dependentes da velocidade).
+                    - listitem [ref=e338]: Durante as paradas (2 evento(s)), aplica-se Q_parada = c · t_parado (0.45 L/h) sob hipótese explícita de motor ligado em marcha lenta, sem sistema start-stop.
+                    - listitem [ref=e339]: Em cada trecho móvel, considera-se velocidade uniforme dentro da faixa simulada da classe viária, utilizando a função homologada q(v) = a + bv² + c/v.
+                    - listitem [ref=e340]: Condições de trânsito (livre, moderado, intenso) são modelos didáticos determinísticos, não medições ao vivo.
+  - generic [ref=e174]:
+    - generic [ref=e175]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=e178]
+  - alert [ref=e273]
