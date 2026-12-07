@@ -5,3 +5,6 @@ playwright-report/
 /evidence/
 performance-report.json
 *.tsbuildinfo
+*.blend1
+__pycache__/
+*.pyc
