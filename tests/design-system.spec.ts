@@ -235,7 +235,9 @@ test("troca de tema do Axis não remonta viewport 3D nem reinicializa simulaçã
   await page.goto("/simulation");
 
   await expect(page.locator(".viewport canvas")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Tema" })).toBeEnabled();
   await page.getByLabel("Velocidade de deslocamento km/h").fill("54");
+  await expect(page.getByLabel("Velocidade de deslocamento km/h")).toHaveValue("54");
   await page.getByRole("button", { name: "Iniciar", exact: true }).click();
 
   // Guarda referência exata do nó canvas WebGL antes da mudança de tema

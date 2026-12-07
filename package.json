@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test:math": "node --experimental-strip-types --test tests/kinematics.test.ts tests/physics.test.ts tests/energy.test.ts tests/optimization.test.ts",
     "test:catalog": "node --experimental-strip-types --test tests/vehicle-catalog.test.ts",
+    "test:glb": "node --experimental-strip-types scripts/validate-glb.mjs",
     "test:axis": "node --experimental-strip-types --test tests/axis.test.ts",
     "test:browser": "playwright test"
   },

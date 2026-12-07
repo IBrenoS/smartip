@@ -2,9 +2,9 @@
 
 ## Direção e estado
 
-**Decisão aprovada:** produzir modelos próprios no Blender, usando automóveis reais como referências visuais, refinar progressivamente o veículo existente e desenvolver modelos distintos. A seleção definitiva de automóveis está pendente. Referência visual não equivale a calibração física de uma versão comercial; não atribuir especificações de fabricante sem fonte verificável.
+**Decisão aplicada no M04:** manter quatro identidades comerciais estáveis e produzir modelos próprios no Blender. Polo e Corolla têm geometria inspirada nas versões identificadas; Dolphin e Hilux têm representação aproximada de categoria. Referência visual não equivale a calibração física de uma versão comercial; não atribuir especificações de fabricante sem fonte verificável.
 
-**Existente:** [modelo editável](../assets/smarttrip-spk03.blend), [GLB ativo](../public/smarttrip-vehicle.glb), [contrato geométrico](../assets/asset-contract.json), carregamento e visualização em Three.js/React Three Fiber e rotação independente das quatro rodas. A auditoria de origem do asset permanece em `docs/technical-research/01-blender-integration/` a `03-asset-export/`. As evidências web históricas removidas do diretório de trabalho continuam recuperáveis pelo Git. Nova alteração do asset exige validação independente.
+**Existente:** o protótipo [editável](../assets/smarttrip-spk03.blend), seu [GLB](../public/smarttrip-vehicle.glb) e [contrato](../assets/asset-contract.json) permanecem preservados, sem uso na experiência ativa. O catálogo em [lib/vehicle-catalog.ts](../lib/vehicle-catalog.ts) associa quatro perfis a quatro GLBs em `public/vehicles/`, cada um com fonte editável e contrato em `assets/vehicles/<id>/`. A auditoria de origem do protótipo permanece em `docs/technical-research/01-blender-integration/` a `03-asset-export/`. Nova alteração de asset exige validação independente.
 
 ## Critérios de qualidade planejados
 
@@ -16,8 +16,8 @@ Cada asset deve ter identificador, versão, origem editável, arquivo GLB, unida
 
 **Separação obrigatória:** dimensões, eixos e identificadores são propriedades verificáveis do asset; massa, `C_rr`, `C_d`, área frontal, eficiências, combustível e carga auxiliar são parâmetros físicos ou energéticos de cenário. Um GLB visualmente inspirado em um veículo real não é automaticamente um modelo cientificamente calibrado. Todo parâmetro físico deverá declarar origem, unidade, versão/condição e incerteza ou limitação.
 
-As fontes e contratos 3D ficam em `assets/`; os modelos servidos ao navegador ficam em `public/`. O catálogo futuro deve reutilizar o mesmo motor físico, matemático e 3D, mas sua arquitetura não é antecipada por esta entrega.
+As fontes e contratos 3D ficam em `assets/`; os modelos servidos ao navegador ficam em `public/`. O catálogo reutiliza `scientific-market-data.ts` como fonte de coeficientes, sem copiá-los. Os manifestos de [Polo](../assets/vehicles/polo-highline-2025/reference-manifest.md), [Corolla](../assets/vehicles/corolla-xei-2025/reference-manifest.md), [Dolphin](../assets/vehicles/byd-dolphin-gs-2025/reference-manifest.md) e [Hilux](../assets/vehicles/hilux-srx-2025/reference-manifest.md) registram origem, licença, método e limites específicos. O GLB de Dolphin e Hilux é aproximado, não uma reprodução comercial homologada.
 
 ## Comparação planejada e pendências
 
-Comparar o mesmo veículo em velocidades distintas, veículos diferentes e motorizações diferentes. A visualização de dois cenários simultâneos depende de homologação de desempenho no navegador. Para resultados energéticos, respeitar unidades e bases de comparação: litros e kWh não devem aparecer como equivalentes diretos. Permanecem pendentes o catálogo final, as versões de referência, a calibração científica e metas quantitativas de desempenho.
+Comparar o mesmo veículo em velocidades distintas, veículos diferentes e motorizações diferentes. A visualização de dois cenários simultâneos depende de homologação de desempenho no navegador. Para resultados energéticos, respeitar unidades e bases de comparação: litros e kWh não devem aparecer como equivalentes diretos. Permanecem pendentes o refinamento visual de Dolphin e Hilux, a calibração científica, os pivôs de esterçamento e metas quantitativas de desempenho em dispositivos representativos.

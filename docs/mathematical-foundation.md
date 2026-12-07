@@ -1,6 +1,6 @@
 # SmartTrip — fundamentação matemática
 
-**Estado atual:** M02 foi homologado e M03 permanece em validação. `q(v)=a+bv²+c/v`, consumo total e custo são calculados em [lib/energy.ts](../lib/energy.ts). [O motor de otimização](../lib/optimization.ts) fornece derivadas, críticos e extremos para consumo com distância fixa. A rota `/mathematics` apresenta a resolução de Q; o objetivo com valor do tempo `J` abaixo é apenas extensão teórica, não implementada. Valores dos perfis são estimados e ainda não calibrados; ver [contrato energético](architecture/energy-model.md).
+**Estado atual:** M02 e M03 foram homologados; M04 preserva os coeficientes matemáticos. `q(v)=a+bv²+c/v`, consumo total e custo são calculados em [lib/energy.ts](../lib/energy.ts). [O motor de otimização](../lib/optimization.ts) fornece derivadas, críticos e extremos para consumo com distância fixa. A rota `/mathematics` apresenta a resolução de Q; o objetivo com valor do tempo `J` abaixo é apenas extensão teórica, não implementada. Valores dos perfis são estimados e ainda não calibrados; ver [contrato energético](architecture/energy-model.md).
 
 ## Estado, domínio e unidades
 
@@ -63,7 +63,7 @@ Para restrição `0 < v_min ≤ v_max`, o mínimo absoluto está em `v_min` quan
 
 A economia energética é `Q_ref−Q_min`; a financeira é `K_ref−K_min`, ambas com valores absolutos e percentuais no resultado. Percentual é `null` se o denominador da respectiva referência é zero. Uma diferença negativa é normalizada para zero somente se sua magnitude não exceder `16·Number.EPSILON·max(|referência|,|ótimo|)`, margem relativa para arredondamento na avaliação e subtração; diferenças negativas maiores geram erro. Para `D=0`, toda velocidade admissível minimiza `Q=0`. Preço zero não altera o objetivo energético e torna o percentual financeiro indisponível. O máximo absoluto restrito pode estar em ambas as fronteiras e não é chamado de máximo local interior. A avaliação do domínio positivo continua sujeita à faixa finita calculável.
 
-## Laboratório de resolução analítica M03, em validação
+## Laboratório de resolução analítica M03, homologado
 
 A rota `/mathematics` usa `Q(v)=Dq(v)` como objetivo e organiza a resolução em sete etapas: formulação, construção, primeira derivada, ponto crítico, segunda derivada, extremos absolutos e resultado. Frações, potências e raiz cúbica são compostas em HTML/CSS com notação científica legível; não há nova dependência de renderização. As avaliações pontuais vêm do motor, enquanto a expansão de `Dq(v)` é substituição algébrica dos coeficientes confirmados. Para `D=0`, Q é constante, mas q pode variar e ter seu próprio crítico. No intervalo pontual, a velocidade única é mínimo e máximo restritos, sem tornar Q constante no domínio. Preço zero zera K; para elétricos, `K=pQ/η_recarga` distingue bateria de rede. O gráfico lê `evaluateOptimization` nas seis perspectivas, rotula a linha zero nas derivadas e mantém visíveis extremos coincidentes. O estudo confirmado persiste na navegação e ações explícitas transferem configurações compatíveis sem controlar uma execução em andamento. Consulte o [relatório M03](validation/milestone-M03.md) para validação e limitações.
 

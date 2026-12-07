@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { AxisBadge, AxisSurface } from "@/components/axis";
 import { useSharedScenario } from "@/components/scenario-provider";
-import { COMMERCIAL_PROFILES, MARKET_PRICES } from "@/lib/scientific-market-data";
+import { MARKET_PRICES } from "@/lib/scientific-market-data";
+import { getVehicleById } from "@/lib/vehicle-catalog";
 import "./overview.css";
 
 const laboratories = [
-  { number: "01", title: "Veículos", description: "Inspecione os modelos 3D homologados e suas propriedades.", href: "/vehicles" },
+  { number: "01", title: "Veículos", description: "Explore os quatro modelos 3D e suas fontes energéticas.", href: "/vehicles" },
   { number: "02", title: "Simulação", description: "Acompanhe o deslocamento, consumo e custo estimados.", href: "/simulation" },
   { number: "03", title: "Matemática", description: "Laboratório interativo de funções, derivadas e otimização.", href: "/mathematics" },
   { number: "04", title: "Comparação", description: "Comparação de cenários ainda indisponível.", href: "/comparison" },
@@ -17,7 +18,7 @@ const laboratories = [
 
 export function Overview() {
   const { vehicle, energySource, motion, mathStudy } = useSharedScenario();
-  const studyProfile = COMMERCIAL_PROFILES.find((item) => item.id === mathStudy.result.profileId);
+  const studyVehicle = getVehicleById(mathStudy.result.profileId);
   return (
     <div className="overview">
       <header className="overview__heading">
@@ -36,7 +37,7 @@ export function Overview() {
         </div>
         <div className="overview__hero-visual">
           <Image src="/images/overview-automotive-concept.png" alt="Automóvel em estúdio automotivo" fill sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 60vw" priority />
-          <span className="overview__disclosure axis-text-caption">Imagem conceitual de estúdio · não representa os GLBs homologados</span>
+          <span className="overview__disclosure axis-text-caption">Imagem conceitual de estúdio · não representa os GLBs do catálogo</span>
         </div>
       </AxisSurface>
       <div className="overview__directories">
@@ -84,7 +85,7 @@ export function Overview() {
               <span className="axis-text-caption overview__eyebrow">ESTUDO MATEMÁTICO ATUAL</span>
               <AxisBadge tone="accent" showDot={false}>Disponível</AxisBadge>
             </div>
-            <h3 className="axis-text-heading-3">{studyProfile?.name ?? mathStudy.result.profileId}</h3>
+            <h3 className="axis-text-heading-3">{studyVehicle?.title ?? mathStudy.result.profileId}</h3>
             <div className="overview__metrics">
               <div>
                 <span className="axis-text-caption">Distância da viagem</span>

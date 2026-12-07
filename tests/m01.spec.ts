@@ -15,7 +15,7 @@ test("M01: navegação, GLB, perfil, fonte, preço, reprodução e cenário comp
   await expect(page.locator(".vehicle-studio__scene canvas")).toBeVisible();
   await expect(page.locator(".vehicle-studio__load")).toHaveCount(0, { timeout: 30_000 });
   await expect(page.getByText("GLB VE-04B-R2 · v1.0.0", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Abrir simulação" }).first().click();
+  await page.getByRole("link", { name: "Ver simulação ativa" }).click();
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   await page.goto("/simulation?diagnostics=1");
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });

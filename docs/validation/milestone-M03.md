@@ -1,6 +1,6 @@
 # M03 — Laboratório matemático interativo
 
-**Status: Em validação.** M01 e M02 estão homologados. Esta correção pertence ao próprio M03 e aguarda homologação independente. M04–M08 não foram iniciados.
+**Status: Homologado pelo usuário em 07/12/2026.** M01 e M02 também estão homologados. As evidências abaixo pertencem ao fechamento de M03. O ensaio com leitor de tela real continua pendente para a homologação final do M08; M04 foi iniciado separadamente.
 
 ## Correções e comprovação
 

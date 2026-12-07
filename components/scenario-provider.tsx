@@ -6,9 +6,9 @@ import type { PhysicsParameters } from "@/lib/physics";
 import { validateConfig } from "@/lib/kinematics";
 import type { SimulationConfig } from "@/lib/kinematics";
 import { useSimulation } from "@/lib/use-simulation";
-import { DEFAULT_VEHICLE, getHomologatedVehicleById, getVehicleById } from "@/lib/vehicle-catalog";
-import type { HomologatedVehicleRecord, VehicleRecord } from "@/lib/vehicle-catalog";
-import { COMMERCIAL_PROFILES, MARKET_PRICES } from "@/lib/scientific-market-data";
+import { DEFAULT_VEHICLE, getVehicleById } from "@/lib/vehicle-catalog";
+import type { VehicleRecord } from "@/lib/vehicle-catalog";
+import { MARKET_PRICES } from "@/lib/scientific-market-data";
 import type { CommercialProfile, EnergySource } from "@/lib/scientific-market-data";
 import { calculateEnergy } from "@/lib/energy";
 import { evaluateStudy, INITIAL_STUDY_INPUT } from "@/lib/math-study";
@@ -33,12 +33,6 @@ function validationMessage(cause: unknown) {
   return cause instanceof Error ? cause.message : "Não foi possível validar o cenário. O cenário anterior foi mantido.";
 }
 
-function unavailableVehicleMessage(vehicleId: string) {
-  const commercial = COMMERCIAL_PROFILES.find((item) => item.id === vehicleId) ?? getVehicleById(vehicleId)?.scientificProfile;
-  const label = commercial?.name ?? vehicleId;
-  return `${label} ainda não possui modelo 3D homologado para a simulação. Utilize o laboratório matemático para este perfil ou selecione Volkswagen Polo Highline 2025 ou Toyota Corolla XEi 2025.`;
-}
-
 function SharedScenarioProviderInner({ children }: { children: React.ReactNode }) {
   const motion = useSimulation();
   const [mathStudy, setMathStudy] = useState<MathStudy>(() => ({
@@ -53,11 +47,15 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
 
   const [id, setId] = useState("session-initial");
   const [vehicleId, setVehicleId] = useState<string>(DEFAULT_VEHICLE.id);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string>(DEFAULT_VEHICLE.id);
   const [energySource, setEnergySource] = useState<EnergySource>(DEFAULT_VEHICLE.scientificProfile.sources[0]);
   const [customPrices, setCustomPrices] = useState<Partial<Record<EnergySource, number>>>({});
   const [energyError, setEnergyError] = useState<string | null>(null);
+  const [energyNotice, setEnergyNotice] = useState<string | null>(null);
+  const [catalogNotice, setCatalogNotice] = useState<string | null>(null);
 
-  const vehicle: HomologatedVehicleRecord = getHomologatedVehicleById(vehicleId) ?? DEFAULT_VEHICLE;
+  const vehicle: VehicleRecord = getVehicleById(vehicleId) ?? DEFAULT_VEHICLE;
+  const selectedVehicle: VehicleRecord = getVehicleById(selectedVehicleId) ?? DEFAULT_VEHICLE;
   const loadedUrl = vehicle.asset.url;
   const energyProfile = vehicle.scientificProfile;
   const parameters = energyProfile.physics;
@@ -83,9 +81,9 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
 
   const transitionVehicle = useCallback(
     (targetId: string, options?: { requireReady?: boolean }): boolean => {
-      const target = getHomologatedVehicleById(targetId);
+      const target = getVehicleById(targetId);
       if (!target) {
-        setEnergyError(unavailableVehicleMessage(targetId));
+        setEnergyError("Veículo não encontrado no catálogo.");
         return false;
       }
       if (options?.requireReady && motion.display.status !== "ready") {
@@ -107,6 +105,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       }
       if (target.id === vehicle.id) {
         setEnergyError(null);
+        setEnergyNotice(null);
         return true;
       }
       if (motion.display.status !== "ready") {
@@ -116,8 +115,10 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       }
       motion.replaceConfig(nextConfig);
       setVehicleId(target.id);
+      setSelectedVehicleId(target.id);
       setEnergySource(nextSource);
       setEnergyError(null);
+      setEnergyNotice(nextSource === energySource ? null : `Fonte alterada para ${MARKET_PRICES[nextSource].label}, compatível com ${target.title}.`);
       setId(window.crypto.randomUUID());
       return true;
     },
@@ -127,7 +128,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
   const selectVehicle = useCallback(
     (nextVehicle: VehicleRecord | string) => {
       const targetId = typeof nextVehicle === "string" ? nextVehicle : nextVehicle.id;
-      return transitionVehicle(targetId);
+      return transitionVehicle(targetId, { requireReady: true });
     },
     [transitionVehicle],
   );
@@ -136,7 +137,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     (profileId: string | null) => {
       if (motion.display.status !== "ready") return false;
       if (!profileId) {
-        setEnergyError("Selecione um veículo homologado (Volkswagen Polo Highline 2025 ou Toyota Corolla XEi 2025).");
+        setEnergyError("Selecione um veículo do catálogo.");
         return false;
       }
       return transitionVehicle(profileId, { requireReady: true });
@@ -160,6 +161,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       }
       setEnergySource(source);
       setEnergyError(null);
+      setEnergyNotice(null);
       return true;
     },
     [customPrices, energyProfile, motion.display.status, motion.display.config, parameters, reject],
@@ -226,9 +228,9 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
         return "Toda a faixa minimiza o consumo. Escolha a comparação ou defina uma distância positiva antes de aplicar uma condição ótima isolada.";
       }
       const input = mathStudy.input;
-      const studyVehicle = getHomologatedVehicleById(input.profileId);
+      const studyVehicle = getVehicleById(input.profileId);
       if (!studyVehicle) {
-        return unavailableVehicleMessage(input.profileId);
+        return "Veículo do estudo não encontrado no catálogo.";
       }
       if (!studyVehicle.scientificProfile.sources.includes(input.source)) {
         return "O perfil confirmado não pode ser representado na simulação.";
@@ -248,15 +250,62 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       motion.replaceConfig(config);
       if (studyVehicle.id !== vehicle.id) {
         setVehicleId(studyVehicle.id);
+        setSelectedVehicleId(studyVehicle.id);
         setId(window.crypto.randomUUID());
       }
       setEnergySource(input.source);
       setCustomPrices((previous) => ({ ...previous, [input.source]: input.price }));
       setEnergyError(null);
+      setEnergyNotice(null);
       return null;
     },
     [mathStudy, motion, vehicle.id],
   );
+
+  const selectCatalogVehicle = useCallback((targetId: string): boolean => {
+    if (!getVehicleById(targetId)) return false;
+    setSelectedVehicleId(targetId);
+    setCatalogNotice(null);
+    return true;
+  }, []);
+
+  const applySelectedToStudy = useCallback((): string | null => {
+    const source = selectedVehicle.scientificProfile.sources.includes(mathStudy.input.source)
+      ? mathStudy.input.source : selectedVehicle.scientificProfile.sources[0];
+    const candidate: StudyInput = {
+      ...mathStudy.input,
+      profileId: selectedVehicle.id,
+      source,
+      price: source === mathStudy.input.source ? mathStudy.input.price : customPrices[source] ?? MARKET_PRICES[source].value,
+    };
+    try {
+      const result = evaluateStudy(candidate);
+      setMathStudy((current) => ({ ...current, input: candidate, result }));
+      setCatalogNotice(source === mathStudy.input.source
+        ? `${selectedVehicle.title} aplicado ao estudo matemático confirmado.`
+        : `${selectedVehicle.title} aplicado ao estudo; fonte alterada para ${MARKET_PRICES[source].label}.`);
+      return null;
+    } catch (cause) {
+      const message = validationMessage(cause);
+      setCatalogNotice(message);
+      return message;
+    }
+  }, [selectedVehicle, mathStudy.input, customPrices]);
+
+  const applySelectedToSimulation = useCallback((): string | null => {
+    if (motion.display.status !== "ready") {
+      const message = "A simulação está em andamento, pausada ou concluída. Reinicie-a antes de aplicar o veículo selecionado.";
+      setCatalogNotice(message);
+      return message;
+    }
+    if (!transitionVehicle(selectedVehicle.id, { requireReady: true })) {
+      const message = "O veículo selecionado não pôde ser aplicado à simulação; o cenário anterior foi mantido.";
+      setCatalogNotice(message);
+      return message;
+    }
+    setCatalogNotice(`${selectedVehicle.title} aplicado à simulação.`);
+    return null;
+  }, [motion.display.status, selectedVehicle, transitionVehicle]);
 
   const value = useMemo(
     () => ({
@@ -264,6 +313,11 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       label,
       vehicleId: vehicle.id,
       vehicle,
+      selectedVehicle,
+      selectCatalogVehicle,
+      applySelectedToStudy,
+      applySelectedToSimulation,
+      catalogNotice,
       motion,
       parameters,
       configure,
@@ -274,6 +328,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       price,
       energyResult,
       energyError: energyError ?? evaluatedEnergy.error,
+      energyNotice,
       selectEnergyProfile,
       selectEnergySource,
       setEnergyPrice,
@@ -286,6 +341,11 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       id,
       label,
       vehicle,
+      selectedVehicle,
+      selectCatalogVehicle,
+      applySelectedToStudy,
+      applySelectedToSimulation,
+      catalogNotice,
       motion,
       parameters,
       configure,
@@ -296,6 +356,7 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
       price,
       energyResult,
       energyError,
+      energyNotice,
       evaluatedEnergy.error,
       selectEnergyProfile,
       selectEnergySource,
@@ -314,7 +375,12 @@ type SharedScenarioContextValue = {
   id: string;
   label: string;
   vehicleId: string;
-  vehicle: HomologatedVehicleRecord;
+  vehicle: VehicleRecord;
+  selectedVehicle: VehicleRecord;
+  selectCatalogVehicle: (id: string) => boolean;
+  applySelectedToStudy: () => string | null;
+  applySelectedToSimulation: () => string | null;
+  catalogNotice: string | null;
   motion: ReturnType<typeof useSimulation>;
   parameters: PhysicsParameters;
   configure: (config: SimulationConfig) => void;
@@ -325,6 +391,7 @@ type SharedScenarioContextValue = {
   price: number;
   energyResult: ReturnType<typeof calculateEnergy>;
   energyError: string | null;
+  energyNotice: string | null;
   selectEnergyProfile: (profileId: string | null) => boolean;
   selectEnergySource: (source: EnergySource) => boolean;
   setEnergyPrice: (value: number) => boolean;

@@ -1,13 +1,13 @@
 # SmartTrip — roadmap do novo ciclo
 
-**Fonte de verdade do planejamento.** M01 e M02 foram homologados pelo usuário. M03 está **Em validação** após a implementação; os demais milestones são planos, não autorização para implementá-los. Status permitidos: Pendente, Em andamento, Em validação, Homologado, Bloqueado.
+**Fonte de verdade do planejamento.** M01, M02 e M03 foram homologados pelo usuário. M04 está **Em validação**, aguardando homologação; M05–M08 são planos, não autorização para implementá-los. Status permitidos: Pendente, Em andamento, Em validação, Homologado, Bloqueado.
 
 | ID | Milestone | Dependências | Status |
 | --- | --- | --- | --- |
 | M01 | Limpeza e reposicionamento | Nenhuma | Homologado |
 | M02 | Motor matemático e otimização | M01 | Homologado |
-| M03 | Laboratório matemático interativo | M02 | Em validação |
-| M04 | Catálogo e representação veicular | M01 | Pendente |
+| M03 | Laboratório matemático interativo | M02 | Homologado |
+| M04 | Catálogo e representação veicular | M01, M03 | Em validação |
 | M05 | Navegação e modelagem de trajetos | M01, M02 | Pendente |
 | M06 | Simulação 3D integrada | M02, M04, M05 | Pendente |
 | M07 | Comparação e análise de cenários | M02 a M06 | Pendente |
@@ -23,11 +23,11 @@
 
 ## M03 — Laboratório matemático interativo
 
-**Objetivo:** permitir configurar, construir e interpretar a solução matemática. **Tarefas:** M03.01–M03.09: configuração, funções, substituição, derivadas, extremos, gráficos, interpretação, sincronização e conclusão. Os refinamentos M03.R01–M03.R09 permanecem no próprio M03. **Aceitação:** enunciado, passos, gráficos e resultados concordam com o mesmo estudo confirmado inclusive durante edição inválida; casos interiores, fronteiras e degenerações são explicitados; ações de transferência validadas preservam a execução em andamento. **Dependência:** M02. **Status:** Em validação até homologação independente; [relatório M03](validation/milestone-M03.md).
+**Objetivo:** permitir configurar, construir e interpretar a solução matemática. **Tarefas:** M03.01–M03.09: configuração, funções, substituição, derivadas, extremos, gráficos, interpretação, sincronização e conclusão. Os refinamentos M03.R01–M03.R09 permanecem no próprio M03. **Aceitação:** enunciado, passos, gráficos e resultados concordam com o mesmo estudo confirmado inclusive durante edição inválida; casos interiores, fronteiras e degenerações são explicitados; ações de transferência validadas preservam a execução em andamento. **Dependência:** M02. **Status:** Homologado pelo usuário; [relatório M03](validation/milestone-M03.md). O ensaio com leitor de tela real permanece pendente para a homologação final do M08.
 
 ## M04 — Catálogo e representação veicular
 
-**Objetivo:** unificar perfis e representações sem atribuir identidade comercial ao GLB experimental. **Tarefas:** M04.01 definir contrato único; M04.02 auditar dados e proveniência; M04.03 produzir ou associar modelos próprios; M04.04 validar cada asset. **Aceitação:** associação explícita entre perfil, dados e asset, com indisponibilidade identificada e contratos GLB verificáveis; identidade de cenário preservada entre ambientes. **Dependência:** M01. **Status:** Pendente.
+**Objetivo:** unificar perfis e representações sem atribuir identidade comercial ao GLB experimental. **Tarefas:** M04.01–M04.08: catálogo canônico, quatro perfis, fontes compatíveis, proveniência, assets, seleção, integração e validação. **Aceitação:** associação explícita entre perfil, dados e asset, com limitações identificadas e contratos GLB verificáveis; identidade e estados separados entre ambientes. **Dependências:** M01, M03. **Status:** Em validação, aguardando homologação; [relatório M04](validation/milestone-M04.md).
 
 ## M05 — Navegação e modelagem de trajetos
 
@@ -43,4 +43,4 @@
 
 ## M08 — Homologação e apresentação acadêmica
 
-**Objetivo:** comprovar o produto e os seis conteúdos da disciplina. **Tarefas:** M08.01 consolidar evidências; M08.02 executar validação funcional, matemática, científica, visual e de acessibilidade; M08.03 preparar apresentação; M08.04 registrar homologação. **Aceitação:** matriz de [requisitos acadêmicos](academic-requirements.md) comprovada com continuidade entre cenário, cálculo e resultado, e limitações documentadas. **Dependências:** M01 a M07. **Status:** Pendente.
+**Objetivo:** comprovar o produto e os seis conteúdos da disciplina. **Tarefas:** M08.01 consolidar evidências; M08.02 executar validação funcional, matemática, científica, visual e de acessibilidade, incluindo ensaio com leitor de tela real pendente desde M03; M08.03 preparar apresentação; M08.04 registrar homologação. **Aceitação:** matriz de [requisitos acadêmicos](academic-requirements.md) comprovada com continuidade entre cenário, cálculo e resultado, e limitações documentadas. **Dependências:** M01 a M07. **Status:** Pendente.

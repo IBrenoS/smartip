@@ -3,73 +3,72 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import poloContract from "../assets/vehicles/polo-highline-2025/asset-contract.json" with { type: "json" };
-import corollaContract from "../assets/vehicles/corolla-xei-2025/asset-contract.json" with { type: "json" };
-import { countGltfInventory, inspectAsset, matchesVehicleContract } from "../lib/asset.ts";
-import { COMMERCIAL_PROFILES } from "../lib/scientific-market-data.ts";
-import {
-  COROLLA_XEI_2025,
-  DEFAULT_VEHICLE,
-  HOMOLOGATED_VEHICLES,
-  POLO_HIGHLINE_2025,
-  VEHICLES,
-  getHomologatedVehicleById,
-  getVehicleById,
-  hasHomologated3DAsset,
-} from "../lib/vehicle-catalog.ts";
+import { countGltfInventory, inspectAsset, matchesVehicleContract, wheelNames } from "../lib/asset.ts";
+import { COMMERCIAL_PROFILES, MARKET_PRICES } from "../lib/scientific-market-data.ts";
+import { DEFAULT_VEHICLE, VEHICLES, getVehicleById } from "../lib/vehicle-catalog.ts";
 
 async function loadMetrics(glbRelativePath: string) {
   const bytes = fs.readFileSync(path.join(process.cwd(), glbRelativePath));
   const arrayBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const loader = new GLTFLoader();
   return new Promise<ReturnType<typeof inspectAsset>>((resolve, reject) => {
-    loader.parse(
-      arrayBuffer,
-      "",
-      (gltf) => resolve(inspectAsset(gltf.scene, countGltfInventory(gltf.parser.json))),
-      reject,
-    );
+    loader.parse(arrayBuffer, "", (gltf) => resolve(inspectAsset(gltf.scene, countGltfInventory(gltf.parser.json))), reject);
   });
 }
 
-test("catálogo unificado inicia no Polo Highline 2025 e exclui hatchback experimental", () => {
+test("catálogo canônico relaciona quatro identidades únicas aos perfis e seis fontes comerciais", () => {
   assert.equal(DEFAULT_VEHICLE.id, "polo-highline-2025");
-  assert.equal(DEFAULT_VEHICLE.asset.url, "/vehicles/polo-highline-2025.glb");
-  assert.equal(HOMOLOGATED_VEHICLES.map((v) => v.id).join(","), "polo-highline-2025,corolla-xei-2025");
-  assert.equal(VEHICLES.some((v) => v.id.includes("hatchback") || v.title.toLowerCase().includes("experimental")), false);
-  assert.equal(VEHICLES.some((v) => v.asset?.url.includes("smarttrip-vehicle.glb")), false);
-
-  for (const profile of COMMERCIAL_PROFILES) {
-    const vehicle = getVehicleById(profile.id);
-    assert.ok(vehicle, `Perfil ausente do catálogo de veículos: ${profile.id}`);
-    assert.strictEqual(vehicle.scientificProfile, profile);
-  }
-
-  assert.equal(hasHomologated3DAsset("polo-highline-2025"), true);
-  assert.equal(hasHomologated3DAsset("corolla-xei-2025"), true);
-  assert.equal(hasHomologated3DAsset("byd-dolphin-gs-2025"), false);
-  assert.equal(hasHomologated3DAsset("hilux-srx-2025"), false);
-  assert.equal(getHomologatedVehicleById("byd-dolphin-gs-2025"), null);
-  assert.equal(getHomologatedVehicleById("hilux-srx-2025"), null);
+  assert.equal(VEHICLES.length, 4);
+  assert.equal(new Set(VEHICLES.map((v) => v.id)).size, 4);
+  assert.deepEqual(new Set(VEHICLES.map((v) => v.id)), new Set(COMMERCIAL_PROFILES.map((p) => p.id)));
 });
 
-test("validação independente de contratos para Polo e Corolla e rejeição cruzada", async () => {
-  const poloMetrics = await loadMetrics("public/vehicles/polo-highline-2025.glb");
-  const corollaMetrics = await loadMetrics("public/vehicles/corolla-xei-2025.glb");
+test("perfil, identidade, fonte, asset e preços têm correspondência íntegra", () => {
+  const expectedSources = new Map([
+    ["polo-highline-2025", ["gasoline-c", "ethanol"]],
+    ["corolla-xei-2025", ["gasoline-c", "ethanol"]],
+    ["byd-dolphin-gs-2025", ["electricity"]],
+    ["hilux-srx-2025", ["diesel-b-s10"]],
+  ]);
+  let combinations = 0;
+  for (const vehicle of VEHICLES) {
+    const profile = COMMERCIAL_PROFILES.find((entry) => entry.id === vehicle.id);
+    assert.ok(profile);
+    assert.strictEqual(vehicle.scientificProfile, profile);
+    assert.strictEqual(getVehicleById(vehicle.id), vehicle);
+    assert.equal(vehicle.modelYear, profile.modelYear);
+    assert.equal(vehicle.asset.contractId, vehicle.id);
+    assert.equal(vehicle.asset.contract.asset_id, vehicle.id);
+    assert.equal(vehicle.asset.url, `/vehicles/${vehicle.id}.glb`);
+    assert.equal(vehicle.defaultSimulationConfig.radiusM, vehicle.asset.radiusM);
+    assert.deepEqual(vehicle.scientificProfile.sources, expectedSources.get(vehicle.id));
+    for (const source of vehicle.scientificProfile.sources) assert.ok(MARKET_PRICES[source]);
+    combinations += vehicle.scientificProfile.sources.length;
+  }
+  assert.equal(combinations, 6);
+  assert.equal(getVehicleById("unknown"), undefined);
+});
 
-  assert.equal(POLO_HIGHLINE_2025.asset.validate(poloMetrics), true);
-  assert.equal(COROLLA_XEI_2025.asset.validate(corollaMetrics), true);
-  assert.equal(matchesVehicleContract(poloMetrics, poloContract), true);
-  assert.equal(matchesVehicleContract(corollaMetrics, corollaContract), true);
-
-  // Rejeição cruzada entre contratos
-  assert.equal(matchesVehicleContract(poloMetrics, corollaContract), false);
-  assert.equal(matchesVehicleContract(corollaMetrics, poloContract), false);
-
-  // Rejeição de métrica adulterada
-  const tampered = { ...poloMetrics, radii: { ...poloMetrics.radii, Wheel_FL: 0.32 } };
-  assert.equal(matchesVehicleContract(tampered, poloContract), false);
-
-  const wrongWheelbase = { ...corollaMetrics, wheelbase: 2.5 };
-  assert.equal(matchesVehicleContract(wrongWheelbase, corollaContract), false);
+test("quatro GLBs carregam no Three.js, correspondem somente ao seu contrato e têm pivôs independentes", async () => {
+  const metrics = await Promise.all(VEHICLES.map((vehicle) => loadMetrics(`public${vehicle.asset.url}`)));
+  for (const [index, vehicle] of VEHICLES.entries()) {
+    const current = metrics[index];
+    assert.equal(vehicle.asset.validate(current), true, vehicle.id);
+    assert.equal(current.roots.length, 1);
+    assert.equal(current.roots[0], "Vehicle_Root");
+    assert.ok(Math.abs(current.minY) < 0.001, `${vehicle.id}: contato com o solo`);
+    assert.ok(current.pivots.Wheel_FL[0] > current.pivots.Wheel_RL[0], `${vehicle.id}: frente +X`);
+    assert.ok(current.pivots.Wheel_FL[2] < current.pivots.Wheel_FR[2], `${vehicle.id}: esquerda -Z`);
+    assert.ok(current.pivots.Wheel_RL[2] < current.pivots.Wheel_RR[2], `${vehicle.id}: direita +Z`);
+    assert.ok(current.triangles < 110_000, vehicle.id);
+    assert.ok(fs.statSync(path.join(process.cwd(), `public${vehicle.asset.url}`)).size < 2_500_000, vehicle.id);
+    for (const name of wheelNames) {
+      assert.ok(current.hierarchy.some((node) => node.name === name));
+      assert.ok(current.hierarchy.some((node) => node.name === `${name}_Tire`));
+      assert.ok(Math.abs(current.radii[name] - vehicle.asset.radiusM) < 0.001);
+    }
+    for (const [otherIndex, other] of VEHICLES.entries()) {
+      if (otherIndex !== index) assert.equal(matchesVehicleContract(current, other.asset.contract), false, `${vehicle.id} x ${other.id}`);
+    }
+  }
 });

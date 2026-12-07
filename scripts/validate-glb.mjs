@@ -1,29 +1,17 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
+import { VEHICLES } from "../lib/vehicle-catalog.ts";
 
 const require = createRequire(import.meta.url);
 const validator = require("gltf-validator");
-
-const VEHICLES = [
-  {
-    id: "polo-highline-2025",
-    glbUrl: new URL("../public/vehicles/polo-highline-2025.glb", import.meta.url),
-    contractUrl: new URL("../assets/vehicles/polo-highline-2025/asset-contract.json", import.meta.url),
-  },
-  {
-    id: "corolla-xei-2025",
-    glbUrl: new URL("../public/vehicles/corolla-xei-2025.glb", import.meta.url),
-    contractUrl: new URL("../assets/vehicles/corolla-xei-2025/asset-contract.json", import.meta.url),
-  },
-];
 
 const results = [];
 let hasFailure = false;
 
 for (const entry of VEHICLES) {
-  const bytes = readFileSync(entry.glbUrl);
-  const contract = JSON.parse(readFileSync(entry.contractUrl, "utf8"));
+  const bytes = readFileSync(new URL(`../public${entry.asset.url}`, import.meta.url));
+  const contract = entry.asset.contract;
   const hash = createHash("sha256").update(bytes).digest("hex").toUpperCase();
   if (bytes.toString("utf8", 0, 4) !== "glTF") throw new Error(`${entry.id}: cabeçalho GLB inválido`);
   const version = bytes.readUInt32LE(4);

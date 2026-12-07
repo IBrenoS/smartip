@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three";
 import type { Object3D } from "three";
@@ -9,8 +10,9 @@ import { AxisButton, AxisCameraToolbar, AxisScientificViewport, AxisSurface, use
 import { useSharedScenario } from "@/components/scenario-provider";
 import type { AssetMetrics } from "@/lib/asset";
 import { VEHICLES } from "@/lib/vehicle-catalog";
-import type { VehicleRecord } from "@/lib/vehicle-catalog";
+import type { VehicleCategory, VehicleRecord } from "@/lib/vehicle-catalog";
 import { MARKET_PRICES } from "@/lib/scientific-market-data";
+import { createSimulation } from "@/lib/kinematics";
 import { viewLabels } from "@/lib/studio-types";
 import type { ViewName } from "@/lib/studio-types";
 import { CameraRig } from "./camera-rig";
@@ -31,6 +33,9 @@ const cameraItems = [
   { id: "side", label: "Lateral" },
   { id: "top", label: "Superior" },
 ] as const;
+const categoryLabels: Record<VehicleCategory, string> = {
+  hatchback: "Hatch compacto", sedan: "Sedã", pickup: "Picape",
+};
 
 function formatMetric(value: number, digits: number, unit = "") {
   return `${value.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}${unit ? ` ${unit}` : ""}`;
@@ -41,17 +46,14 @@ function SpecificationRow({ label, value }: { label: string; value: string }) {
 }
 
 function Catalog({ activeId, onSelect }: { activeId: string; onSelect: (vehicle: VehicleRecord) => void }) {
-  const availableCount = VEHICLES.filter((v) => v.availability === "available").length;
-  const unavailableCount = VEHICLES.length - availableCount;
   return (
     <section className="vehicle-studio__catalog" aria-labelledby="vehicle-catalog-title">
       <div className="vehicle-studio__catalog-head">
         <h2 id="vehicle-catalog-title" className="axis-text-heading-3">Catálogo de veículos</h2>
-        <span className="axis-text-caption">{availableCount} modelos 3D homologados · {unavailableCount} perfis sem GLB</span>
+        <span className="axis-text-caption">Quatro modelos 3D · dois inspirados · dois aproximados</span>
       </div>
       <div className="vehicle-studio__catalog-grid">
         {VEHICLES.map((item) => {
-          const isAvailable = item.availability === "available" && Boolean(item.asset);
           const isSelected = activeId === item.id;
           return (
             <AxisSurface
@@ -61,28 +63,15 @@ function Catalog({ activeId, onSelect }: { activeId: string; onSelect: (vehicle:
               className={`vehicle-studio__catalog-item ${isSelected ? "vehicle-studio__catalog-item--selected" : ""}`}
             >
               <div className="vehicle-studio__catalog-visual" aria-hidden="true">
-                {isAvailable ? "GLB HOMOLOGADO" : "3D INDISPONÍVEL"}
+                {item.visualFidelity === "approximate" ? "REPRESENTAÇÃO APROXIMADA" : "MODELO 3D INSPIRADO"}
               </div>
               <h3 className="axis-text-label">{item.title}</h3>
               <p className="axis-text-caption">
-                {isAvailable
-                  ? `${item.scientificProfile.powertrain} · ${item.scientificProfile.sources.map((s) => MARKET_PRICES[s].label.split(" ")[0]).join(" / ")}`
-                  : "Sem modelo 3D homologado · disponível na matemática"}
+                {categoryLabels[item.category]} · {item.scientificProfile.sources.map((s) => MARKET_PRICES[s].label).join(" / ")}
               </p>
-              {isAvailable ? (
-                <AxisButton
-                  size="small"
-                  variant="ghost"
-                  aria-current={isSelected ? "true" : undefined}
-                  onClick={() => onSelect(item)}
-                >
-                  {isSelected ? "Selecionado" : "Selecionar"}
-                </AxisButton>
-              ) : (
-                <Link href="/mathematics" className="axis-button axis-button--ghost axis-button--small">
-                  Ver na matemática
-                </Link>
-              )}
+              <AxisButton size="small" variant="ghost" aria-current={isSelected ? "true" : undefined} onClick={() => onSelect(item)}>
+                {isSelected ? "Selecionado para explorar" : "Explorar modelo"}
+              </AxisButton>
             </AxisSurface>
           );
         })}
@@ -92,7 +81,10 @@ function Catalog({ activeId, onSelect }: { activeId: string; onSelect: (vehicle:
 }
 
 export function VehicleStudio() {
-  const { vehicle, vehicleId, selectVehicle, loadedUrl, motion } = useSharedScenario();
+  const { selectedVehicle: vehicle, selectCatalogVehicle, applySelectedToStudy, applySelectedToSimulation, catalogNotice } = useSharedScenario();
+  const router = useRouter();
+  const loadedUrl = vehicle.asset.url;
+  const previewSimulation = useMemo(() => ({ current: createSimulation(vehicle.defaultSimulationConfig) }), [vehicle]);
   const { resolvedTheme } = useAxisTheme();
   const [load, setLoad] = useState<LoadState>(emptyLoad);
   const [scene, setScene] = useState<Object3D | null>(null);
@@ -144,8 +136,8 @@ export function VehicleStudio() {
   );
 
   function select(next: VehicleRecord) {
-    if (next.id === vehicleId) return;
-    if (selectVehicle(next)) {
+    if (next.id === vehicle.id) return;
+    if (selectCatalogVehicle(next.id)) {
       setScene(null);
       setLoad(emptyLoad);
       setAttempt((value) => value + 1);
@@ -176,9 +168,9 @@ export function VehicleStudio() {
         <div>
           <p className="axis-text-caption vehicle-studio__eyebrow">SMARTTRIP / VEÍCULOS</p>
           <h1 className="axis-text-heading-1">Veículos</h1>
-          <p className="axis-text-body-small">Inspecione os modelos 3D homologados, seus contratos geométricos e sua origem científica.</p>
+          <p className="axis-text-body-small">Explore quatro veículos e escolha explicitamente onde usar o modelo selecionado.</p>
         </div>
-        <Link href="/simulation" className="axis-button axis-button--secondary axis-button--medium">Configurar cenário</Link>
+        <Link href="/simulation" className="axis-button axis-button--secondary axis-button--medium">Ver simulação ativa</Link>
       </header>
       <div className="vehicle-studio__layout">
         <div className="vehicle-studio__main">
@@ -234,21 +226,28 @@ export function VehicleStudio() {
                 <StudioEnvironment background={resolvedTheme === "dark" ? "#252b30" : "#d8dfe3"} />
                 <ModelErrorBoundary key={`${loadedUrl}-${attempt}`} onError={(err) => onModelError(loadedUrl, err)}>
                   <Suspense fallback={null}>
-                    <Vehicle url={loadedUrl} simulation={motion.simulation} onReady={onReady} onError={onModelError} />
+                    <Vehicle url={loadedUrl} simulation={previewSimulation} onReady={onReady} onError={onModelError} />
                   </Suspense>
                 </ModelErrorBoundary>
                 <CameraRig view={view} reset={reset} model={scene} onCamera={onCamera} framingScale={0.7} />
               </Canvas>
             </div>
           </AxisScientificViewport>
-          <Catalog activeId={vehicleId} onSelect={select} />
+          <Catalog activeId={vehicle.id} onSelect={select} />
         </div>
         <AxisSurface as="aside" radius="lg" padding="md" className="vehicle-studio__details">
           <p className="axis-text-caption vehicle-studio__eyebrow">VEÍCULO SELECIONADO</p>
           <h2 className="axis-text-heading-3">{vehicle.title}</h2>
-          <p className="axis-text-caption">{vehicle.scientificProfile.powertrain} · modelo {vehicle.scientificProfile.modelYear} · parâmetros estimados</p>
-          <div className="vehicle-studio__section">
-            <h3 className="axis-text-heading-3">Geometria homologada</h3>
+          <p className="axis-text-caption">{vehicle.manufacturer} · {vehicle.model} · {vehicle.trim} · {vehicle.modelYear} · {categoryLabels[vehicle.category]}</p>
+          <p className="axis-text-body-small">{vehicle.visualReference}</p>
+          <p className="axis-text-caption">Fontes compatíveis: {vehicle.scientificProfile.sources.map((source) => MARKET_PRICES[source].label).join(" · ")}</p>
+          <div className="vehicle-studio__actions">
+            <AxisButton variant="primary" onClick={() => { if (!applySelectedToStudy()) router.push("/mathematics"); }}>Usar no estudo matemático</AxisButton>
+            <AxisButton variant="secondary" onClick={() => { if (!applySelectedToSimulation()) router.push("/simulation"); }}>Usar na simulação</AxisButton>
+          </div>
+          {catalogNotice && <p className="axis-text-caption" role="status">{catalogNotice}</p>}
+          <details className="vehicle-studio__section">
+            <summary className="axis-text-label">Dados complementares do asset</summary>
             <p className="axis-text-caption">Dimensões medidas diretamente no GLB carregado.</p>
             <dl>
               <SpecificationRow label="Comprimento" value={dimensions ? formatMetric(dimensions[0], 3, "m") : "Indisponível"} />
@@ -257,14 +256,14 @@ export function VehicleStudio() {
               <SpecificationRow label="Entre-eixos" value={wheelbase ? formatMetric(wheelbase, 3, "m") : "Indisponível"} />
               <SpecificationRow label="Raio das rodas" value={radius ? formatMetric(radius, 5, "m") : "Indisponível"} />
             </dl>
-          </div>
-          <div className="vehicle-studio__section">
-            <h3 className="axis-text-label">Origem dos dados</h3>
+          </details>
+          <details className="vehicle-studio__section">
+            <summary className="axis-text-label">Origem e limites</summary>
             <p className="axis-text-caption">
               Geometria: contrato {vehicle.asset.contractId} ({vehicle.asset.checkpoint}), versão {vehicle.asset.version}, SHA-256 {vehicle.asset.contract.glb_sha256.slice(0, 12)}…. Física e energia: {vehicle.scientificSummary}
             </p>
-          </div>
-          <Link href="/simulation" className="axis-button axis-button--primary axis-button--medium vehicle-studio__action">Abrir simulação</Link>
+            <p className="axis-text-caption">Licença do asset: {vehicle.asset.license}</p>
+          </details>
         </AxisSurface>
       </div>
     </div>

@@ -1,0 +1,184 @@
+{
+  "asset_id": "hilux-srx-2025",
+  "version": "0.1.0",
+  "checkpoint": "M04-APROX",
+  "source_blend": "vehicle.blend",
+  "build_script": "../generate-approximations.py",
+  "license": "ISC (geometria e materiais produzidos no projeto; sem recursos externos)",
+  "format": "glTF 2.0 Binary (GLB)",
+  "unit": "meter",
+  "dimensions_m": {
+    "body_xyz_blender": [
+      5.392000121064484,
+      2.0800000578165054,
+      1.8149999715387821
+    ],
+    "vehicle_no_mirrors_xyz_blender": [
+      5.392000121064484,
+      2.0800000578165054,
+      1.8149999715387821
+    ],
+    "vehicle_with_mirrors_xyz_blender": [
+      5.392000121064484,
+      2.0800000578165054,
+      1.8149999715387821
+    ],
+    "wheelbase_m": 3.0850000381469727,
+    "wheel_radius_m": 0.38,
+    "tire_width_m": 0.265
+  },
+  "coordinate_conventions": {
+    "blender": {
+      "vertical_up": "+Z",
+      "vehicle_forward": "+X"
+    },
+    "glb": {
+      "vertical_up": "+Y",
+      "vehicle_forward": "+X"
+    }
+  },
+  "root_node_id": "Vehicle_Root",
+  "wheel_pivots": {
+    "Wheel_FL": {
+      "node_name": "Wheel_FL",
+      "child_nodes": [
+        "Wheel_FL_Tire",
+        "Wheel_FL_Rim"
+      ],
+      "blender_local_location_m": [
+        1.5425000190734863,
+        0.7699999809265137,
+        0.3799999952316284
+      ],
+      "glb_node_translation_m": [
+        1.5425000190734863,
+        0.3799999952316284,
+        -0.7699999809265137
+      ],
+      "glb_node_rotation_quat": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "radius_m": 0.38,
+      "tire_width_m": 0.265
+    },
+    "Wheel_FR": {
+      "node_name": "Wheel_FR",
+      "child_nodes": [
+        "Wheel_FR_Tire",
+        "Wheel_FR_Rim"
+      ],
+      "blender_local_location_m": [
+        1.5425000190734863,
+        -0.7699999809265137,
+        0.3799999952316284
+      ],
+      "glb_node_translation_m": [
+        1.5425000190734863,
+        0.3799999952316284,
+        0.7699999809265137
+      ],
+      "glb_node_rotation_quat": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "radius_m": 0.38,
+      "tire_width_m": 0.265
+    },
+    "Wheel_RL": {
+      "node_name": "Wheel_RL",
+      "child_nodes": [
+        "Wheel_RL_Tire",
+        "Wheel_RL_Rim"
+      ],
+      "blender_local_location_m": [
+        -1.5425000190734863,
+        0.7699999809265137,
+        0.3799999952316284
+      ],
+      "glb_node_translation_m": [
+        -1.5425000190734863,
+        0.3799999952316284,
+        -0.7699999809265137
+      ],
+      "glb_node_rotation_quat": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "radius_m": 0.38,
+      "tire_width_m": 0.265
+    },
+    "Wheel_RR": {
+      "node_name": "Wheel_RR",
+      "child_nodes": [
+        "Wheel_RR_Tire",
+        "Wheel_RR_Rim"
+      ],
+      "blender_local_location_m": [
+        -1.5425000190734863,
+        -0.7699999809265137,
+        0.3799999952316284
+      ],
+      "glb_node_translation_m": [
+        -1.5425000190734863,
+        0.3799999952316284,
+        0.7699999809265137
+      ],
+      "glb_node_rotation_quat": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "radius_m": 0.38,
+      "tire_width_m": 0.265
+    }
+  },
+  "materials": [
+    {
+      "name": "MAT_Bed_Liner"
+    },
+    {
+      "name": "MAT_Paint_Graphite"
+    },
+    {
+      "name": "MAT_Glass_Charcoal"
+    },
+    {
+      "name": "MAT_Trim_Dark"
+    },
+    {
+      "name": "MAT_Lamp_White"
+    },
+    {
+      "name": "MAT_Lamp_Red"
+    },
+    {
+      "name": "MAT_Wheel_Satin"
+    },
+    {
+      "name": "MAT_Tire_Rubber"
+    }
+  ],
+  "geometry_inventory": {
+    "meshes_count": 25,
+    "primitives_count": 25,
+    "nodes_count": 30,
+    "glb_total_vertices": 3443,
+    "glb_total_triangles": 2508
+  },
+  "known_limitations": [
+    "Representação aproximada de categoria, não reprodução fiel da versão comercial.",
+    "Rodas com pivô de rolamento, sem eixo de esterçamento."
+  ],
+  "glb_file": "../../../public/vehicles/hilux-srx-2025.glb",
+  "glb_public_url": "/vehicles/hilux-srx-2025.glb",
+  "glb_size_bytes": 139772,
+  "glb_sha256": "A7BDB812A274F980EF10034B7BC7BC11E0A1ACFFA4D7AE67BD2409DA6AF234A6"
+}

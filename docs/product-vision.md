@@ -6,6 +6,10 @@
 
 A aplicação ativa é a da raiz. Existem: visualização do hatchback GLB experimental; simulação cinemática de velocidade constante em pista plana, com reprodução, pausa, reinício, escala temporal, pista e rodas sincronizadas; seleção de perfis energéticos comerciais **estimados**, fonte compatível e preço; cálculo de consumo e custo com o mesmo cenário. O GLB não representa nenhum dos veículos comerciais. Axis fornece identidade e temas claro/escuro. Não existem navegação urbana, condições dinâmicas de trânsito, otimização executável, comparação de cenários nem apresentação acadêmica funcional.
 
+## Estado no M04
+
+M02 e M03 foram homologados; funções, derivadas, gráficos, resolução A–G e estudos confirmados continuam ativos. M04 associa os quatro perfis comerciais a assets próprios por ID estável. Polo e Corolla possuem modelos inspirados nas versões 2025; Dolphin e Hilux usam blockouts aproximados identificados. A seleção visual é separada do estudo confirmado e da simulação em andamento. Não há navegação urbana, trânsito dinâmico, comparação de cenários ou apresentação acadêmica concluída.
+
 ## Ambientes
 
 | Ambiente | Estado em M01 | Próximo responsável |

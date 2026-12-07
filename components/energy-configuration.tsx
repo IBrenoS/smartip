@@ -12,6 +12,7 @@ export function EnergyConfiguration() {
     energySource,
     price,
     energyError,
+    energyNotice,
     selectVehicle,
     selectEnergySource,
     setEnergyPrice,
@@ -38,7 +39,7 @@ export function EnergyConfiguration() {
         <h2>Veículo e fonte</h2>
       </div>
       <p className="hint">
-        A seleção define conjuntamente o modelo 3D, o raio das rodas e o perfil físico-energético. Perfis sem GLB homologado permanecem disponíveis apenas no laboratório matemático.
+        A seleção define conjuntamente o modelo 3D, o raio das rodas e o perfil físico-energético. Dolphin e Hilux usam representações aproximadas identificadas no catálogo.
       </p>
       <label className="fullfield">
         Veículo da simulação
@@ -52,15 +53,12 @@ export function EnergyConfiguration() {
           }}
         >
           {VEHICLES.map((item) => (
-            <option key={item.id} value={item.id} disabled={item.availability !== "available"}>
-              {item.availability === "available"
-                ? `${item.title} · ${item.scientificProfile.powertrain}`
-                : `${item.title} · 3D indisponível (apenas matemática)`}
-            </option>
+            <option key={item.id} value={item.id}>{item.title} · {item.scientificProfile.powertrain}{item.visualFidelity === "approximate" ? " · 3D aproximado" : ""}</option>
           ))}
         </select>
       </label>
       {(error || energyError) && <p className="error" role="alert">{error || energyError}</p>}
+      {energyNotice && <p className="hint" role="status">{energyNotice}</p>}
       <label className="fullfield">
         Combustível ou energia
         <select

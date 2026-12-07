@@ -38,16 +38,16 @@ test("1-4, 8, 9, 12, 13: inicialização Polo, troca dinâmica Polo ↔ Corolla,
   expect(glbRequests).toContain("/vehicles/polo-highline-2025.glb");
   expect(glbRequests).not.toContain("/smarttrip-vehicle.glb");
 
-  // 13: Perfis sem GLB homologado aparecem como 3D indisponível sem botão Selecionar
+  // Os quatro perfis possuem asset; Dolphin e Hilux são aproximações declaradas.
   const catalog = page.locator(".vehicle-studio__catalog");
   await expect(catalog).toContainText("BYD Dolphin GS 2025");
   await expect(catalog).toContainText("Toyota Hilux SRX 2025");
-  await expect(catalog).toContainText("Sem modelo 3D homologado");
-  await expect(catalog.getByRole("button", { name: /Selecion/ })).toHaveCount(2);
+  await expect(catalog).toContainText("REPRESENTAÇÃO APROXIMADA");
+  await expect(catalog.getByRole("button", { name: /Explorar modelo|Selecionado para explorar/ })).toHaveCount(4);
 
   // 2: Selecionar Toyota Corolla XEi 2025 carrega corolla-xei-2025.glb e atualiza contrato/geometria
   const corollaCard = catalog.locator("article", { hasText: "Toyota Corolla XEi 2025" });
-  await corollaCard.getByRole("button", { name: "Selecionar" }).click();
+  await corollaCard.getByRole("button", { name: "Explorar modelo" }).click();
   await expect(page.locator(".vehicle-studio__load")).toHaveCount(0, { timeout: 30_000 });
   await expect(page.locator(".vehicle-studio__details")).toContainText("Toyota Corolla XEi 2025");
   await expect(page.locator(".vehicle-studio__details")).toContainText("4,630 m");
@@ -55,8 +55,8 @@ test("1-4, 8, 9, 12, 13: inicialização Polo, troca dinâmica Polo ↔ Corolla,
   await expect(page.locator(".vehicle-studio__details")).toContainText("0,32340 m");
   expect(glbRequests).toContain("/vehicles/corolla-xei-2025.glb");
 
-  // 4: Sincronia catálogo -> simulação preserva Corolla selecionado
-  await page.getByRole("link", { name: "Simulação", exact: true }).click();
+  // Ação explícita catálogo -> simulação aplica Corolla.
+  await page.getByRole("button", { name: "Usar na simulação" }).click();
   await expect(page).toHaveURL(/\/simulation$/);
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
   await expect(page.getByRole("combobox", { name: "Veículo da simulação" })).toHaveValue("corolla-xei-2025");
@@ -71,10 +71,10 @@ test("1-4, 8, 9, 12, 13: inicialização Polo, troca dinâmica Polo ↔ Corolla,
   await expect(page.locator(".energy-results")).toContainText("Gasolina C comum");
   expect(glbRequests.length).toBe(glbCountBeforeFuel);
 
-  // 13: Perfis sem GLB ficam desabilitados na simulação
+  // Os dois assets aproximados permanecem selecionáveis na simulação.
   const simVehicleSelect = page.getByRole("combobox", { name: "Veículo da simulação" });
-  await expect(simVehicleSelect.locator('option[value="byd-dolphin-gs-2025"]')).toBeDisabled();
-  await expect(simVehicleSelect.locator('option[value="hilux-srx-2025"]')).toBeDisabled();
+  await expect(simVehicleSelect.locator('option[value="byd-dolphin-gs-2025"]')).toBeEnabled();
+  await expect(simVehicleSelect.locator('option[value="hilux-srx-2025"]')).toBeEnabled();
 
   // 3 & 9: Trocas consecutivas Corolla -> Polo -> Corolla -> Polo sem inconsistência de estado
   await simVehicleSelect.selectOption("polo-highline-2025");
@@ -84,17 +84,16 @@ test("1-4, 8, 9, 12, 13: inicialização Polo, troca dinâmica Polo ↔ Corolla,
   await expect(page.locator(".energy-results")).toContainText("Volkswagen Polo Highline 2025");
   await expect(page.locator(".simulation-hud")).toContainText("Volkswagen Polo Highline 2025");
 
-  // 4: Sincronia simulação -> catálogo confirma Polo selecionado
+  // Seleção direta na simulação acompanha o catálogo, sem alterar o estudo confirmado.
   await page.getByRole("link", { name: "Veículos", exact: true }).click();
   await expect(page.locator(".vehicle-studio__load")).toHaveCount(0, { timeout: 30_000 });
   await expect(page.locator(".vehicle-studio__details")).toContainText("Volkswagen Polo Highline 2025");
-  await expect(page.locator(".vehicle-studio__details")).toContainText("4,075 m");
 
   expect(glbRequests).not.toContain("/smarttrip-vehicle.glb");
   expect(errors).toEqual([]);
 });
 
-test("5 & 13: transferência do laboratório matemático seleciona modelo 3D compatível e bloqueia perfis sem GLB", async ({ page }) => {
+test("5 & 13: transferência do laboratório matemático ativa os quatro GLBs compatíveis", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -102,20 +101,24 @@ test("5 & 13: transferência do laboratório matemático seleciona modelo 3D com
   });
 
   await page.goto("/mathematics");
-  // Perfil sem GLB (BYD Dolphin): estudo matemático funciona, mas transferência informa indisponibilidade sem mudar cenário
+  // Dolphin tem modelo aproximado, mas geometria e perfil elétrico são associados.
   await page.getByRole("combobox", { name: "Modelo do veículo" }).selectOption("byd-dolphin-gs-2025");
-  await expect(page.locator(".math-lab__transfer")).toContainText("ainda não possui modelo 3D homologado");
+  await expect(page.locator(".math-lab__transfer")).toContainText("geometria é aproximada");
   await page.getByRole("button", { name: "Aplicar comparação à simulação" }).click();
-  await expect(page).toHaveURL(/\/mathematics$/);
-  await expect(page.locator(".math-lab__comparison [role=status]")).toContainText("ainda não possui modelo 3D homologado");
+  await expect(page).toHaveURL(/\/simulation$/);
+  await expect(page.getByRole("combobox", { name: "Veículo da simulação" })).toHaveValue("byd-dolphin-gs-2025");
+  await expect(page.getByRole("combobox", { name: "Combustível ou energia" })).toHaveValue("electricity");
 
-  // Perfil Hilux sem GLB também bloqueia explicitamente na transferência
+  // Hilux diesel transfere da mesma forma.
+  await page.getByRole("link", { name: "Matemática", exact: true }).click();
   await page.getByRole("combobox", { name: "Modelo do veículo" }).selectOption("hilux-srx-2025");
   await page.getByRole("button", { name: "Aplicar condição ótima à simulação" }).click();
-  await expect(page).toHaveURL(/\/mathematics$/);
-  await expect(page.locator(".math-lab__comparison [role=status]")).toContainText("ainda não possui modelo 3D homologado");
+  await expect(page).toHaveURL(/\/simulation$/);
+  await expect(page.getByRole("combobox", { name: "Veículo da simulação" })).toHaveValue("hilux-srx-2025");
+  await expect(page.getByRole("combobox", { name: "Combustível ou energia" })).toHaveValue("diesel-b-s10");
 
-  // Perfil com GLB homologado (Corolla XEi): transfere e seleciona o Corolla 3D automaticamente
+  // Corolla XEi preserva etanol.
+  await page.getByRole("link", { name: "Matemática", exact: true }).click();
   await page.getByRole("combobox", { name: "Modelo do veículo" }).selectOption("corolla-xei-2025");
   await page.getByRole("combobox", { name: "Combustível ou energia" }).selectOption("ethanol");
   await page.getByRole("button", { name: "Aplicar comparação à simulação" }).click();

@@ -11,7 +11,7 @@ import { COMMERCIAL_PROFILES, MARKET_PRICES } from "@/lib/scientific-market-data
 import type { EnergySource } from "@/lib/scientific-market-data";
 import { evaluateStudy, INITIAL_STUDY_INPUT } from "@/lib/math-study";
 import type { StudyInput } from "@/lib/math-study";
-import { hasHomologated3DAsset } from "@/lib/vehicle-catalog";
+import { VEHICLES, getVehicleById } from "@/lib/vehicle-catalog";
 
 type Field = "distance" | "reference" | "min" | "max" | "price";
 type Draft = Record<Field, string> & { profileId: string; source: EnergySource };
@@ -63,7 +63,6 @@ export function MathematicsLab() {
   const confirmed = shared.mathStudy.input;
   const editingProfile = COMMERCIAL_PROFILES.find((item) => item.id === draft.profileId) ?? COMMERCIAL_PROFILES[0];
   const confirmedProfile = COMMERCIAL_PROFILES.find((item) => item.id === confirmed.profileId) ?? COMMERCIAL_PROFILES[0];
-  const confirmedHas3D = hasHomologated3DAsset(confirmedProfile.id);
   const activeGroup = curveGroups.find((group) => group.options.some((option) => option.id === curve)) ?? curveGroups[0];
   const curveLabel = activeGroup.options.find((option) => option.id === curve)?.label ?? "Consumo total Q(v)";
   const pointInterval = result.interval.minKmh === result.interval.maxKmh;
@@ -195,15 +194,15 @@ export function MathematicsLab() {
             <AxisSelect
               label="Modelo do veículo"
               value={draft.profileId}
-              options={COMMERCIAL_PROFILES.map((item) => ({
+              options={VEHICLES.map((item) => ({
                 value: item.id,
-                label: hasHomologated3DAsset(item.id) ? item.name : `${item.name} (sem modelo 3D)`,
+                label: item.title,
               }))}
               onChange={(event) => {
-                const next = COMMERCIAL_PROFILES.find((item) => item.id === event.target.value);
+                const next = getVehicleById(event.target.value);
                 if (next) {
-                  const compatible = next.sources.includes(draft.source);
-                  const source = compatible ? draft.source : next.sources[0];
+                  const compatible = next.scientificProfile.sources.includes(draft.source);
+                  const source = compatible ? draft.source : next.scientificProfile.sources[0];
                   setCompatibilityNotice(
                     compatible ? null : `Fonte em edição alterada para ${MARKET_PRICES[source].label}, compatível com este modelo.`,
                   );
@@ -288,10 +287,9 @@ export function MathematicsLab() {
             <strong>Entre ambientes</strong>
             <AxisButton variant="secondary" onClick={importSimulation}>Importar configuração da simulação</AxisButton>
             {importNotice && <p className="math-lab__notice" role="status">{importNotice}</p>}
+            {shared.catalogNotice && <p className="math-lab__notice" role="status">{shared.catalogNotice}</p>}
             <p className="math-lab__fine">
-              {confirmedHas3D
-                ? `${confirmedProfile.name} possui modelo 3D homologado: ao transferir para a simulação, o GLB correspondente e seu raio de roda são ativados automaticamente (ativo atual: ${shared.vehicle.title}).`
-                : `${confirmedProfile.name} ainda não possui modelo 3D homologado; o estudo matemático permanece completo aqui, mas a transferência para a simulação 3D está indisponível.`}
+              {`${confirmedProfile.name} possui um GLB correspondente no catálogo; para Dolphin e Hilux a geometria é aproximada. A transferência ativa o asset e o raio de roda correspondentes após validação (ativo atual: ${shared.vehicle.title}).`}
             </p>
           </div>
         </section>

@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { AxisButton, AxisWorkspaceSidebar, AxisWorkspaceTopbar, useAxisTheme } from "@/components/axis";
 import { useSharedScenario } from "@/components/scenario-provider";
 import { WorkspaceIcon } from "@/components/workspace-icons";
-import { COMMERCIAL_PROFILES, MARKET_PRICES } from "@/lib/scientific-market-data";
+import { MARKET_PRICES } from "@/lib/scientific-market-data";
+import { getVehicleById } from "@/lib/vehicle-catalog";
 import "./workspace.css";
 
 const NAV_ITEMS = [
@@ -38,7 +39,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   }
 
   const activeId = NAV_ITEMS.find((item) => item.href === pathname)?.id ?? "";
-  const studyProfileName = COMMERCIAL_PROFILES.find((item) => item.id === mathStudy.result.profileId)?.name ?? mathStudy.result.profileId;
+  const studyProfileName = getVehicleById(mathStudy.result.profileId)?.title ?? mathStudy.result.profileId;
   return (
     <div className="smarttrip-shell">
       <AxisWorkspaceTopbar
