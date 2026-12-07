@@ -1,31 +1,39 @@
-"""SmartTrip VE-06-COR-A: Toyota Corolla XEi 2.0 Flex MY2025 — Blockout Validator.
+"""SmartTrip VE-06-COR-B: Toyota Corolla XEi 2.0 Flex MY2025 — Surface & Rig Validator.
 
 Audits vehicle.blend in evaluated world coordinates (depsgraph), strictly excluding
 REFERENCES and STUDIO collections from vehicle dimensional measurements.
 Outputs a machine-readable JSON summary to:
-  docs/vehicle-engineering/evidence/corolla-xei-2025/blockout/validation-results.json
+  docs/vehicle-engineering/evidence/corolla-xei-2025/surface/validation-results.json
+(preserving blockout/validation-results.json untouched).
 """
 
 from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any
 
 import bmesh
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ASSET_DIR = SCRIPT_DIR.parent
 REPO_ROOT = ASSET_DIR.parent.parent.parent
 BLEND_PATH = ASSET_DIR / "vehicle.blend"
-OUT_JSON = REPO_ROOT / "docs" / "vehicle-engineering" / "evidence" / "corolla-xei-2025" / "blockout" / "validation-results.json"
+
+STAGE = "surface"
+if "--stage" in sys.argv:
+    idx = sys.argv.index("--stage")
+    if idx + 1 < len(sys.argv):
+        STAGE = sys.argv[idx + 1]
+
+OUT_JSON = REPO_ROOT / "docs" / "vehicle-engineering" / "evidence" / "corolla-xei-2025" / STAGE / "validation-results.json"
 
 VEHICLE_COLLECTIONS = {"BODY", "GLASS", "LIGHTS", "TRIM", "INTERIOR", "WHEELS"}
-EXCLUDED_COLLECTIONS = {"REFERENCES", "STUDIO"}
 WHEEL_NAMES = ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
 
 EXPECTED_PIVOTS = {
@@ -137,10 +145,7 @@ def make_check(
     origin: str,
     passed: bool | str,
 ) -> dict[str, Any]:
-    if isinstance(target, (int, float)) and isinstance(measured, (int, float)):
-        delta = round(measured - target, 6)
-    else:
-        delta = None
+    delta = round(measured - target, 6) if isinstance(target, (int, float)) and isinstance(measured, (int, float)) else None
     status = passed if isinstance(passed, str) else ("PASS" if passed else "FAIL")
     return {
         "metric": metric,
@@ -153,8 +158,9 @@ def make_check(
     }
 
 
-def run_validation() -> dict[str, Any]:
-    bpy.ops.wm.open_mainfile(filepath=str(BLEND_PATH))
+def run_validation(open_blend: bool = True, stage: str = STAGE) -> dict[str, Any]:
+    if open_blend:
+        bpy.ops.wm.open_mainfile(filepath=str(BLEND_PATH))
     scene = bpy.context.scene
     bpy.context.view_layer.update()
     depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -163,7 +169,13 @@ def run_validation() -> dict[str, Any]:
     mesh_objs = [o for o in veh_objs if o.type == "MESH"]
     no_mirrors_objs = [o for o in mesh_objs if o.name != "Side_Mirrors"]
 
-    # Bounds
+    # Distinct vehicle materials
+    veh_mats = set()
+    for o in mesh_objs:
+        for ms in o.material_slots:
+            if ms.material:
+                veh_mats.add(ms.material.name)
+
     body_obj = bpy.data.objects["Vehicle_Body"]
     body_min, body_max = world_bounds([body_obj], depsgraph)
     body_dims = body_max - body_min
@@ -174,7 +186,6 @@ def run_validation() -> dict[str, Any]:
     full_min, full_max = world_bounds(mesh_objs, depsgraph)
     full_dims = full_max - full_min
 
-    # Underbody clearance check on Vehicle_Body between axles (X in [-0.90, +0.90], Y in [-0.70, +0.70])
     bm_body = eval_world_bmesh(body_obj, depsgraph)
     underbody_zs = [
         v.co.z
@@ -183,7 +194,6 @@ def run_validation() -> dict[str, Any]:
     ]
     clearance_z = min(underbody_zs) if underbody_zs else None
 
-    # Wheel metrics & pivots
     pivots = {w: bpy.data.objects[w] for w in WHEEL_NAMES}
     wheel_details = {}
     for w, piv in pivots.items():
@@ -191,16 +201,13 @@ def run_validation() -> dict[str, Any]:
         rim = bpy.data.objects[f"{w}_Rim"]
         tmin, tmax = world_bounds([tire], depsgraph)
         rmin, rmax = world_bounds([rim], depsgraph)
-        rx = (tmax.x - tmin.x) * 0.5
-        rz = (tmax.z - tmin.z) * 0.5
-        tw = tmax.y - tmin.y
         wheel_details[w] = {
             "pivot_world": [round(float(c), 6) for c in piv.matrix_world.translation],
             "pivot_scale": [round(float(c), 6) for c in piv.scale],
             "pivot_quat_wxyz": [round(float(c), 6) for c in piv.rotation_quaternion],
-            "tire_radius_x_m": round(rx, 6),
-            "tire_radius_z_m": round(rz, 6),
-            "tire_width_m": round(tw, 6),
+            "tire_radius_x_m": round((tmax.x - tmin.x) * 0.5, 6),
+            "tire_radius_z_m": round((tmax.z - tmin.z) * 0.5, 6),
+            "tire_width_m": round(tmax.y - tmin.y, 6),
             "tire_z_min_m": round(tmin.z, 6),
             "rim_outer_radius_m": round((rmax.x - rmin.x) * 0.5, 6),
         }
@@ -210,16 +217,21 @@ def run_validation() -> dict[str, Any]:
     trk_f = pivots["Wheel_FL"].matrix_world.translation.y - pivots["Wheel_FR"].matrix_world.translation.y
     trk_r = pivots["Wheel_RL"].matrix_world.translation.y - pivots["Wheel_RR"].matrix_world.translation.y
 
-    # Wheel independence & kinematic roll test (+45 deg around local +Y moves top vertex +X!)
+    # Wheel independence & Fixed Brake Caliper invariance test (+45 deg around local +Y!)
+    calipers = bpy.data.objects.get("Brake_Calipers_Fixed")
+    cal_parent_ok = (calipers is not None) and (calipers.parent is not None) and (calipers.parent.name == "Vehicle_Root")
+    cal_before_verts = None
+    if calipers is not None:
+        bm_cb = eval_world_bmesh(calipers, depsgraph)
+        cal_before_verts = [v.co.copy() for v in bm_cb.verts]
+        bm_cb.free()
+
     wheel_indep_ok = True
+    calipers_static_ok = cal_parent_ok
     wheel_indep_report = {}
     for w, piv in pivots.items():
-        tire = bpy.data.objects[f"{w}_Tire"]
         rim = bpy.data.objects[f"{w}_Rim"]
         other_tires = [bpy.data.objects[f"{ow}_Tire"] for ow in WHEEL_NAMES if ow != w]
-        bm_before = eval_world_bmesh(rim, depsgraph)
-        top_before = max(bm_before.verts, key=lambda v: v.co.z).co.copy()
-        bm_before.free()
         other_before = {ot.name: ot.matrix_world.copy() for ot in other_tires}
 
         orig_q = piv.rotation_quaternion.copy()
@@ -228,18 +240,21 @@ def run_validation() -> dict[str, Any]:
         deps_rot = bpy.context.evaluated_depsgraph_get()
 
         bm_after = eval_world_bmesh(rim, deps_rot)
-        # Find where the original top vertex moved (compare local vertex index 0 or valve stem / max x shift)
-        # Even simpler: verify pivot did not translate, rim moved, top_before index moved forward (+X)
         piv_drift = (piv.matrix_world.translation - EXPECTED_PIVOTS[w]).length
         others_unchanged = all((ot.matrix_world.translation - other_before[ot.name].translation).length < 1e-6 for ot in other_tires)
-        # Check valve vertex (+X local before rot -> at +45 deg around +Y, local +X rotates to +X, -Z!)
-        # Local +Z rotates to +X, +Z!
-        # Let's check actual vertex displacement of highest-Z vertex index from raw mesh:
         top_idx = max(range(len(rim.data.vertices)), key=lambda idx: rim.data.vertices[idx].co.z)
         v_top_before_world = EXPECTED_PIVOTS[w] + rim.data.vertices[top_idx].co
         v_top_after_world = bm_after.verts[top_idx].co
         moved_forward = (v_top_after_world.x - v_top_before_world.x) > 0.08
         bm_after.free()
+
+        cal_drift = 0.0
+        if calipers is not None and cal_before_verts is not None:
+            bm_ca = eval_world_bmesh(calipers, deps_rot)
+            cal_drift = max((va.co - vb).length for va, vb in zip(bm_ca.verts, cal_before_verts))
+            bm_ca.free()
+            if cal_drift > 1e-6:
+                calipers_static_ok = False
 
         piv.rotation_quaternion = orig_q
         bpy.context.view_layer.update()
@@ -251,12 +266,20 @@ def run_validation() -> dict[str, Any]:
             "other_wheels_static": others_unchanged,
             "top_vertex_moved_plus_x_on_plus_y_rot": moved_forward,
             "top_dx_m": round(v_top_after_world.x - v_top_before_world.x, 5),
+            "caliper_max_drift_m": round(cal_drift, 7),
         }
 
     depsgraph = bpy.context.evaluated_depsgraph_get()
 
-    # BVH tire vs body clearances + exterior sub-assembly audit
-    bvh_body = BVHTree.FromBMesh(bm_body)
+    # BVH tire clearance vs BOTH Vehicle_Body AND outer arch panels!
+    arch_panel_names = ["Vehicle_Body", "Panel_Fenders_Front", "Panel_Bumper_Front", "Panel_Bumper_Rear", "Panel_Doors_Rear"]
+    arch_bvhs = {}
+    for pname in arch_panel_names:
+        po = bpy.data.objects.get(pname)
+        if po:
+            bm_p = eval_world_bmesh(po, depsgraph)
+            arch_bvhs[pname] = (BVHTree.FromBMesh(bm_p), bm_p)
+
     tire_clearances = {}
     tires_clear_ok = True
     for w in WHEEL_NAMES:
@@ -264,31 +287,27 @@ def run_validation() -> dict[str, Any]:
         bm_t = eval_world_bmesh(tire, depsgraph)
         try:
             bvh_t = BVHTree.FromBMesh(bm_t)
-            ov = len(bvh_t.overlap(bvh_body))
-            min_d = min(d for v in bm_t.verts for _, _, _, d in [bvh_body.find_nearest(v.co)] if d is not None)
-            if ov > 0 or min_d < 0.015:
+            total_ov = 0
+            min_d_all = 999.0
+            per_panel = {}
+            for pname, (bvh_p, _) in arch_bvhs.items():
+                ov = len(bvh_t.overlap(bvh_p))
+                min_d = min(d for v in bm_t.verts for _, _, _, d in [bvh_p.find_nearest(v.co)] if d is not None)
+                per_panel[pname] = {"overlaps": ov, "min_clearance_m": round(min_d, 5)}
+                total_ov += ov
+                min_d_all = min(min_d_all, min_d)
+            if total_ov > 0 or min_d_all < 0.015:
                 tires_clear_ok = False
-            tire_clearances[w] = {"overlaps": ov, "min_clearance_m": round(min_d, 5)}
+            tire_clearances[w] = {
+                "overlaps": total_ov,
+                "min_clearance_m": round(min_d_all, 5),
+                "by_panel": per_panel,
+            }
         finally:
             bm_t.free()
 
-    subassembly_bvh = {}
-    for sname in ["Windshield", "Rear_Window", "Side_Windows", "Headlights", "Taillights", "Fog_Lights", "Side_Mirrors", "Grille_Upper", "Grille_Lower", "Window_Trim_Pillars", "Side_Sills_Diffuser", "Cabin_Interior_Blockout"]:
-        sobj = bpy.data.objects.get(sname)
-        if sobj is None:
-            continue
-        bm_s = eval_world_bmesh(sobj, depsgraph)
-        try:
-            bvh_s = BVHTree.FromBMesh(bm_s)
-            ov_s = len(bvh_s.overlap(bvh_body))
-            dists_s = [d for v in bm_s.verts for _, _, _, d in [bvh_body.find_nearest(v.co)] if d is not None]
-            subassembly_bvh[sname] = {
-                "bvh_triangle_overlaps_with_body": ov_s,
-                "min_vert_dist_m": round(min(dists_s), 5) if dists_s else None,
-            }
-        finally:
-            bm_s.free()
-    bm_body.free()
+    for _, bm_p in arch_bvhs.values():
+        bm_p.free()
 
     # Inventory & mesh health
     inventory = [mesh_stats_raw_and_eval(o, depsgraph) for o in sorted(mesh_objs, key=lambda x: x.name)]
@@ -303,14 +322,14 @@ def run_validation() -> dict[str, Any]:
     tot_loose = sum(x["evaluated"]["loose_verts"] for x in inventory)
     tot_nm = sum(x["evaluated"]["non_manifold_edges"] for x in inventory)
 
-    # Normal checks (verify body signed volume positive & wheel parts positive)
     body_inv = next(x for x in inventory if x["name"] == "Vehicle_Body")
     normals_ok = (body_inv["evaluated"]["signed_volume_m3"] or 0.0) > 1.0 and tot_nm == 0
+    bm_body.free()
 
-    # Dimensional checks matrix (Section 13)
     checks = [
         make_check("Comprimento (sem espelhos)", 4.630, float(nomir_dims.x), 0.010, "Catálogo oficial Toyota MY2025 (primária)", abs(float(nomir_dims.x) - 4.630) <= 0.010),
         make_check("Largura da carroceria (Vehicle_Body)", 1.780, float(body_dims.y), 0.010, "Catálogo oficial Toyota MY2025 (primária)", abs(float(body_dims.y) - 1.780) <= 0.010),
+        make_check("Largura total carroceria/painéis/maçanetas (sem espelhos)", 1.780, float(nomir_dims.y), 0.010, "Catálogo oficial Toyota MY2025 (primária)", abs(float(nomir_dims.y) - 1.780) <= 0.010),
         make_check("Largura com retrovisores (estimativa visual)", "Estimativa ~2,05–2,08 m", round(float(full_dims.y), 4), "Não especificada oficialmente", "Estimativa geométrica visual (R3/R4); sem fonte primária", "PASS" if 2.00 <= float(full_dims.y) <= 2.12 else "FAIL"),
         make_check("Altura total", 1.455, float(nomir_dims.z), 0.010, "Catálogo oficial Toyota MY2025 (primária)", abs(float(nomir_dims.z) - 1.455) <= 0.010),
         make_check("Entre-eixos (esquerdo)", 2.700, float(wb_l), 0.002, "Catálogo oficial Toyota MY2025 (primária)", abs(float(wb_l) - 2.700) <= 0.002),
@@ -327,20 +346,24 @@ def run_validation() -> dict[str, Any]:
         checks.append(make_check(f"Contato com solo Z_min {w}", 0.000, wd["tire_z_min_m"], 0.001, "Convenção geométrica solo Z=0", abs(wd["tire_z_min_m"] - 0.000) <= 0.001))
 
     checks.extend([
-        make_check("Pivôs das 4 rodas (posição, escala unitária, repouso identidade)", "Exatos + (1,1,1) + (1,0,0,0)", "Verificado", "±0,0001 m", "Especificação VE-06-COR-A seção 8", all(
+        make_check("Pivôs das 4 rodas (posição, escala unitária, repouso identidade)", "Exatos + (1,1,1) + (1,0,0,0)", "Verificado", "±0,0001 m", "Especificação VE-03", all(
             (pivots[w].matrix_world.translation - EXPECTED_PIVOTS[w]).length < 1e-4
             and all(abs(s - 1.0) < 1e-5 for s in pivots[w].scale)
             and (Vector(pivots[w].rotation_quaternion) - Vector((1.0, 0.0, 0.0, 0.0))).length < 1e-5
             for w in WHEEL_NAMES
         )),
         make_check("Independência das rodas e rolamento +Y local -> +X", "4 rodas independentes", "4/4 OK" if wheel_indep_ok else "FAIL", "0 drift", "Convenção SmartTrip", wheel_indep_ok),
-        make_check("Folga pneus vs carroceria (BVHTree)", ">= 0,015 m, 0 overlaps", str(min(v["min_clearance_m"] for v in tire_clearances.values())), "0 overlaps", "Inspeção geométrica 3D", tires_clear_ok),
+        make_check("Pinças de freio fixas (fora dos pivôs rotativos das rodas)", "Fixas em Vehicle_Root (0 drift)", "Estáticas (0,0 m)" if calipers_static_ok else "FAIL", "0 drift", "Vehicle Modeling Standard v1.0", calipers_static_ok),
+        make_check("Folga pneus vs carroceria/painéis (BVHTree)", ">= 0,015 m, 0 overlaps", str(min(v["min_clearance_m"] for v in tire_clearances.values())), "0 overlaps", "Inspeção geométrica 3D", tires_clear_ok),
         make_check("Integridade de malha (faces degeneradas / zero edges / loose / non-manifold)", "0 / 0 / 0 / 0", f"{tot_degen} / {tot_z_edges} / {tot_loose} / {tot_nm}", "0", "Auditoria topológica Blender", tot_degen == 0 and tot_z_edges == 0 and tot_loose == 0 and tot_nm == 0),
-        make_check("Normais e volume fechado da carroceria", "Volume positivo (> 1 m³)", str(body_inv["evaluated"]["signed_volume_m3"]), "N/A", "Auditoria Blender BMesh", normals_ok),
-        make_check("Orçamento de triângulos avaliados (meta final <= 100.000)", "<= 100.000", tot_eval_t, "Margem ampla para refinamento", "Vehicle Modeling Standard v1.0", tot_eval_t < 45000),
+        make_check("Normais e volume fechado de Vehicle_Body", "Volume positivo (> 1 m³)", str(body_inv["evaluated"]["signed_volume_m3"]), "N/A", "Auditoria Blender BMesh", normals_ok),
+        make_check("Orçamento de triângulos avaliados (VE-03 <= 100.000)", "<= 100.000", tot_eval_t, "VE-03 limite", "Vehicle Modeling Standard v1.0", tot_eval_t <= 100000),
+        make_check("Orçamento de materiais distintos do veículo (<= 15)", "<= 15", len(veh_mats), "VE-03 limite", "Vehicle Modeling Standard v1.0", len(veh_mats) <= 15),
+        make_check("Orçamento de objetos/primitivas de malha (<= 60)", "<= 60", len(inventory), "VE-03 limite", "Vehicle Modeling Standard v1.0", len(inventory) <= 60),
     ])
 
     summary = {
+        "stage": stage,
         "blender_version": bpy.app.version_string,
         "scene_name": scene.name,
         "unit_system": scene.unit_settings.system,
@@ -363,12 +386,13 @@ def run_validation() -> dict[str, Any]:
             "front_track": round(float(trk_f), 5),
             "rear_track": round(float(trk_r), 5),
         },
+        "vehicle_materials": sorted(veh_mats),
         "wheels": wheel_details,
         "wheel_independence": wheel_indep_report,
         "tire_clearances_bvh": tire_clearances,
-        "subassembly_bvh_vs_body": subassembly_bvh,
         "inventory_totals": {
             "mesh_objects": len(inventory),
+            "unique_vehicle_materials": len(veh_mats),
             "base_verts": tot_base_v,
             "base_faces": tot_base_f,
             "base_tris": tot_base_t,
@@ -386,15 +410,15 @@ def run_validation() -> dict[str, Any]:
         },
     }
 
-    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    out_path = REPO_ROOT / "docs" / "vehicle-engineering" / "evidence" / "corolla-xei-2025" / stage / "validation-results.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     return summary
 
 
 if __name__ == "__main__":
-    res = run_validation()
+    res = run_validation(open_blend=True, stage=STAGE)
     print(json.dumps(res["bounds_world_m"], indent=2))
-    print(json.dumps(res["overhangs_measured_m"], indent=2))
     print(json.dumps(res["inventory_totals"], indent=2))
     print(json.dumps(res["checks_summary"], indent=2))
     for c in res["checks"]:

@@ -1,0 +1,1486 @@
+{
+  "blender_version": "5.3.0",
+  "scene_name": "Corolla_XEi_2025",
+  "collections": [
+    {
+      "name": "BODY",
+      "objects": [
+        {
+          "name": "Vehicle_Root",
+          "type": "EMPTY",
+          "parent": null,
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Vehicle_Body",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Roof_Shark_Antenna",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Panel_Hood",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Panel_Doors_Front",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Panel_Doors_Rear",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Panel_Fenders_Front",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Panel_Fuel_Flap",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Panel_Trunk_Lid",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Panel_Bumper_Front",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Panel_Bumper_Rear",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Side_Mirrors",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GLASS",
+      "objects": [
+        {
+          "name": "Windshield",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Rear_Window",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Side_Windows",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LIGHTS",
+      "objects": [
+        {
+          "name": "Headlights",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Taillights",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Fog_Lights",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TRIM",
+      "objects": [
+        {
+          "name": "Grille_Upper",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Grille_Lower",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Window_Trim_Pillars",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wipers_Cowl",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Door_Handles",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR",
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Badges_Emblems",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Rear_Reflectors_Valance",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "MIRROR"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Brake_Calipers_Fixed",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [
+            "SUBSURF"
+          ],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "INTERIOR",
+      "objects": [
+        {
+          "name": "Cabin_Interior_Blockout",
+          "type": "MESH",
+          "parent": "Vehicle_Root",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "WHEELS",
+      "objects": [
+        {
+          "name": "Wheel_FL",
+          "type": "EMPTY",
+          "parent": "Vehicle_Root",
+          "modifiers": [],
+          "location": [
+            1.35,
+            0.7655,
+            0.3234
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_FL_Tire",
+          "type": "MESH",
+          "parent": "Wheel_FL",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_FL_Rim",
+          "type": "MESH",
+          "parent": "Wheel_FL",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_FR",
+          "type": "EMPTY",
+          "parent": "Vehicle_Root",
+          "modifiers": [],
+          "location": [
+            1.35,
+            -0.7655,
+            0.3234
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_FR_Tire",
+          "type": "MESH",
+          "parent": "Wheel_FR",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_FR_Rim",
+          "type": "MESH",
+          "parent": "Wheel_FR",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_RL",
+          "type": "EMPTY",
+          "parent": "Vehicle_Root",
+          "modifiers": [],
+          "location": [
+            -1.35,
+            0.772,
+            0.3234
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_RL_Tire",
+          "type": "MESH",
+          "parent": "Wheel_RL",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_RL_Rim",
+          "type": "MESH",
+          "parent": "Wheel_RL",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_RR",
+          "type": "EMPTY",
+          "parent": "Vehicle_Root",
+          "modifiers": [],
+          "location": [
+            -1.35,
+            -0.772,
+            0.3234
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_RR_Tire",
+          "type": "MESH",
+          "parent": "Wheel_RR",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Wheel_RR_Rim",
+          "type": "MESH",
+          "parent": "Wheel_RR",
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "REFERENCES",
+      "objects": [
+        {
+          "name": "Ref_Bounding_Cage",
+          "type": "MESH",
+          "parent": null,
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Ref_Wheelbase_Tracks_Guides",
+          "type": "MESH",
+          "parent": null,
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "STUDIO",
+      "objects": [
+        {
+          "name": "Studio_Floor",
+          "type": "MESH",
+          "parent": null,
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Studio_Key_Light",
+          "type": "LIGHT",
+          "parent": null,
+          "modifiers": [],
+          "location": [
+            5.8,
+            -5.2,
+            4.8
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Studio_Fill_Light",
+          "type": "LIGHT",
+          "parent": null,
+          "modifiers": [],
+          "location": [
+            -4.8,
+            5.8,
+            3.8
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Studio_Overhead_Light",
+          "type": "LIGHT",
+          "parent": null,
+          "modifiers": [],
+          "location": [
+            0.0,
+            0.0,
+            6.2
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Studio_Rim_Light",
+          "type": "LIGHT",
+          "parent": null,
+          "modifiers": [],
+          "location": [
+            -5.8,
+            -3.5,
+            3.2
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Camera_Main",
+          "type": "CAMERA",
+          "parent": null,
+          "modifiers": [],
+          "location": [
+            5.2,
+            -4.1,
+            2.05
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ],
+  "vehicle_root_tree": {
+    "name": "Vehicle_Root",
+    "type": "EMPTY",
+    "collection": "BODY",
+    "location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "children": [
+      {
+        "name": "Badges_Emblems",
+        "type": "MESH",
+        "collection": "TRIM",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Brake_Calipers_Fixed",
+        "type": "MESH",
+        "collection": "TRIM",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Cabin_Interior_Blockout",
+        "type": "MESH",
+        "collection": "INTERIOR",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Door_Handles",
+        "type": "MESH",
+        "collection": "TRIM",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Fog_Lights",
+        "type": "MESH",
+        "collection": "LIGHTS",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Grille_Lower",
+        "type": "MESH",
+        "collection": "TRIM",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Grille_Upper",
+        "type": "MESH",
+        "collection": "TRIM",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Headlights",
+        "type": "MESH",
+        "collection": "LIGHTS",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Panel_Bumper_Front",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Panel_Bumper_Rear",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Panel_Doors_Front",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Panel_Doors_Rear",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Panel_Fenders_Front",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Panel_Fuel_Flap",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Panel_Hood",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Panel_Trunk_Lid",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Rear_Reflectors_Valance",
+        "type": "MESH",
+        "collection": "TRIM",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Rear_Window",
+        "type": "MESH",
+        "collection": "GLASS",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Roof_Shark_Antenna",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Side_Mirrors",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Side_Windows",
+        "type": "MESH",
+        "collection": "GLASS",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Taillights",
+        "type": "MESH",
+        "collection": "LIGHTS",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Vehicle_Body",
+        "type": "MESH",
+        "collection": "BODY",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Wheel_FL",
+        "type": "EMPTY",
+        "collection": "WHEELS",
+        "location": [
+          1.35,
+          0.7655,
+          0.3234
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": [
+          {
+            "name": "Wheel_FL_Rim",
+            "type": "MESH",
+            "collection": "WHEELS",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "children": []
+          },
+          {
+            "name": "Wheel_FL_Tire",
+            "type": "MESH",
+            "collection": "WHEELS",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "name": "Wheel_FR",
+        "type": "EMPTY",
+        "collection": "WHEELS",
+        "location": [
+          1.35,
+          -0.7655,
+          0.3234
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": [
+          {
+            "name": "Wheel_FR_Rim",
+            "type": "MESH",
+            "collection": "WHEELS",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "children": []
+          },
+          {
+            "name": "Wheel_FR_Tire",
+            "type": "MESH",
+            "collection": "WHEELS",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "name": "Wheel_RL",
+        "type": "EMPTY",
+        "collection": "WHEELS",
+        "location": [
+          -1.35,
+          0.772,
+          0.3234
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": [
+          {
+            "name": "Wheel_RL_Rim",
+            "type": "MESH",
+            "collection": "WHEELS",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "children": []
+          },
+          {
+            "name": "Wheel_RL_Tire",
+            "type": "MESH",
+            "collection": "WHEELS",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "name": "Wheel_RR",
+        "type": "EMPTY",
+        "collection": "WHEELS",
+        "location": [
+          -1.35,
+          -0.772,
+          0.3234
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": [
+          {
+            "name": "Wheel_RR_Rim",
+            "type": "MESH",
+            "collection": "WHEELS",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "children": []
+          },
+          {
+            "name": "Wheel_RR_Tire",
+            "type": "MESH",
+            "collection": "WHEELS",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "name": "Window_Trim_Pillars",
+        "type": "MESH",
+        "collection": "TRIM",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Windshield",
+        "type": "MESH",
+        "collection": "GLASS",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      },
+      {
+        "name": "Wipers_Cowl",
+        "type": "MESH",
+        "collection": "TRIM",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "children": []
+      }
+    ]
+  }
+}

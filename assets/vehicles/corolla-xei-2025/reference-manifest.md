@@ -1,10 +1,10 @@
 # Reference Manifest — Toyota Corolla XEi 2.0 Flex MY2025 (Brasil)
 
 **Asset ID:** `corolla-xei-2025`  
-**Catálogo SmartTrip:** Vehicle 03 (`VE-06-COR-A`)  
+**Catálogo SmartTrip:** Vehicle 03 (`VE-06-COR-A` → `VE-06-COR-B`)  
 **Versão-alvo:** Toyota Corolla XEi 2.0 Dynamic Force Flex (AT/Direct Shift CVT), Ano-Modelo 2025, mercado brasileiro  
 **Data de consulta:** 2026-12-06  
-**Escopo deste manifesto:** Rastreabilidade de referências visuais e dimensionais para o checkpoint *Reference Board & Blockout* (`VE-06-COR-A`). Nenhuma fotografia, catálogo PDF ou arquivo de terceiros é redistribuído no repositório.
+**Escopo deste manifesto:** Rastreabilidade de referências visuais e dimensionais para o *Blockout* (`VE-06-COR-A`) e evolução de *Body & Surface Modeling* (`VE-06-COR-B`). Nenhuma fotografia, catálogo PDF ou arquivo de terceiros é redistribuído no repositório.
 
 ---
 
@@ -64,4 +64,23 @@
 
 - Nenhuma imagem gerada por IA foi usada como referência dimensional ou de design.
 - Nenhuma fotografia comercial, PDF ou desenho de terceiros foi copiado ou versionado no repositório.
-- Modelos, scripts e evidências deste checkpoint são produções autorais inéditas dentro de `D:\smartip-corolla`, sem reutilização de malhas do protótipo experimental nem do Polo Highline.
+- Modelos, scripts e evidências deste checkpoint são produções autorais inéditas dentro de `D:\smartrip-corolla`, sem reutilização de malhas do protótipo experimental nem do Polo Highline.
+
+---
+
+## 5. Confirmação de Acabamento XEi MY2025 para Body & Surface Modeling (`VE-06-COR-B`)
+
+Checklist conferido diretamente sobre as fontes R1, R2, R3, R4 (Visualizador 360° XEi em Prata Supernova) e R7 (galeria Motor1 Brasil de 27 fotos em concessionária), descartando traços exclusivos da Altis/Hybrid/GR-Sport:
+
+| Área / Elemento | Configuração Confirmada na **XEi 2025** | Armadilha Evitada (Outras Versões / Geração Anterior) |
+|---|---|---|
+| **Pintura de inspeção** | **Prata Supernova (`1E7`)** metálica de grão fino com verniz automotivo | Não usar branco sólido genérico ou vermelho metálico |
+| **Capô** | Dois vincos longitudinais centrais suaves alinhados às bordas internas da grade/emblema + ressaltos laterais junto aos para-lamas; recorte frontal arqueado logo atrás da faixa superior do para-choque | Evitar capô liso sem modelagem de vincos ou nariz alto do sedã genérico |
+| **Grade superior e emblema** | Friso fino em cromo/cromo escuro flanqueando o emblema oval central da Toyota (base em preto brilhante) sobre fenda horizontal estreita que se integra ao topo dos faróis | Não copiar barra cromada espessa do modelo pré-2023 nem logotipo azul Hybrid |
+| **Faróis dianteiros** | Carcaça interna escura com conjunto óptico interno duplo (módulos internos em LED/DRL), compartimento central âmbar/seta e parábola principal externa maior com guia inferior em "L" | Não usar farol bi-LED projetor duplo com assinatura tripla em "J" da versão Altis Premium |
+| **Grade inferior e neblina** | Boca trapezoidal ampla com **malha colmeia facetada em Black Piano** nas células centrais e aletas anguladas laterais + barra superior/inferior em Black Piano + molduras laterais em "C" em cromo acetinado/escurecido abrigando **faróis de neblina redondos em LED** | Não usar grade de filetes horizontais (pré-facelift) nem grade frontal exclusiva do GR-Sport |
+| **Vidraçaria, colunas e frisos** | Molduras de porta, linha de cintura, coluna B e contorno da vigia traseira da coluna C **integralmente em preto fosco/acetinado**, sem friso cromado na linha de cintura; vigia triangular dianteiro e traseiro integrados | **Correção aplicada após o blockout:** na XEi não existe friso cromado abaixo dos vidros laterais (recurso da Altis) |
+| **Teto, maçanetas e retrovisores** | Teto liso com canaletas longitudinais discretas e antena barbatana na cor do carro (**sem teto solar**); maçanetas na cor do carro com recorte de sensor nas dianteiras; retrovisores na cor do carro sobre haste preta na porta e repetidor de seta integrado | Não adicionar teto solar (exclusivo Altis/Altis Premium) nem capa preta brilhante/carbono de GR-Sport |
+| **Tanque de combustível** | Portinhola de abastecimento na lateral **esquerda (`+Y`)**, atrás da porta traseira (abaixo da coluna C) | Confirmado ausente no lado direito (R7 foto 26/27) e presente no lado esquerdo (R4 360°) |
+| **Traseira e lanternas** | Lanternas bipartidas horizontais envolvendo o canto, lente superior vermelha fumê com assinatura em LED, faixa inferior interna branca/clara (ré) + friso cromado horizontal contínuo sob o emblema central Toyota; recesso trapezoidal de placa, emblemas `COROLLA` (inf. esq.) e `XEi` (inf. dir.), sensores no para-choque, refletores horizontais vermelhos nos cantos inferiores e saia/extrator central trapezoidal preto fosco sem ponteira de escape aparente | Não copiar ponteiras duplas esportivas nem emblemas `ALTIS` / `HYBRID` |
+| **Rodas e freios (`17"`)** | Liga leve `17"` acabamento **prata uniforme brilhante/acetinado** com **15 raios** chanfrados em relevo (alinhados a 5 parafusos em poços circulares, calota central rebaixada escura com emblema Toyota e nichos periféricos junto ao aro); pneu `215/50 R17`; disco de freio + **pinça fixa** (fora do pivô rotativo da roda) | Não usar rodas bicolor diamantadas/pretas (exclusivas da Altis) |
