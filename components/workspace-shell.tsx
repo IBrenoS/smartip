@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { AxisButton, AxisWorkspaceSidebar, AxisWorkspaceTopbar, useAxisTheme } from "@/components/axis";
 import { useSharedScenario } from "@/components/scenario-provider";
 import { WorkspaceIcon } from "@/components/workspace-icons";
+import { COMMERCIAL_PROFILES } from "@/lib/scientific-market-data";
 import "./workspace.css";
 
 const NAV_ITEMS = [
@@ -20,9 +21,8 @@ const SIDEBAR_KEY = "smarttrip-sidebar-collapsed";
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { label } = useSharedScenario();
-  const { preference, setPreference } = useAxisTheme();
+  const { label, mathStudy } = useSharedScenario();
+  const { preference, setPreference, hydrated } = useAxisTheme();
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
@@ -42,12 +42,11 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     <div className="smarttrip-shell">
       <AxisWorkspaceTopbar
         brandSubtitle="OTIMIZAÇÃO NO COTIDIANO"
-        scenarioSummary={`Cenário ativo · ${label}`}
+        scenarioSummary={pathname === "/mathematics" ? `Estudo matemático · ${COMMERCIAL_PROFILES.find((item) => item.id === mathStudy.result.profileId)?.name ?? mathStudy.result.profileId} · GLB experimental na simulação` : `Cenário da simulação · ${label}`}
         actions={<>
-          <AxisButton variant="secondary" onClick={() => router.push("/presentation")}>Apresentar</AxisButton>
           <label className="smarttrip-theme-control axis-text-label">Tema
-            <select aria-label="Tema" value={preference} onChange={(event) => setPreference(event.target.value as "light" | "dark" | "system")}>
-              <option value="system">Sistema</option><option value="light">Light</option><option value="dark">Dark</option>
+            <select aria-label="Tema" value={preference} disabled={!hydrated} onChange={(event) => setPreference(event.target.value as "light" | "dark" | "system")}>
+              <option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option>
             </select>
           </label>
         </>}

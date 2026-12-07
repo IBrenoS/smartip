@@ -11,6 +11,8 @@ import type { VehicleRecord } from "@/lib/vehicle-catalog";
 import { COMMERCIAL_PROFILES, MARKET_PRICES } from "@/lib/scientific-market-data";
 import type { EnergySource } from "@/lib/scientific-market-data";
 import { calculateEnergy } from "@/lib/energy";
+import { evaluateStudy, INITIAL_STUDY_INPUT } from "@/lib/math-study";
+import type { MathStudy, StudyInput } from "@/lib/math-study";
 
 export const EXPERIMENTAL_EXAMPLE: SimulationConfig = EXPERIMENTAL_VEHICLE.scientificProfile.config;
 
@@ -30,6 +32,11 @@ function validationMessage(cause: unknown) {
 
 function SharedScenarioProviderInner({ children }: { children: React.ReactNode }) {
   const motion = useSimulation();
+  const [mathStudy, setMathStudy] = useState<MathStudy>(() => ({ id: "study-initial", input: INITIAL_STUDY_INPUT, result: evaluateStudy(INITIAL_STUDY_INPUT) }));
+  const updateMathStudy = useCallback((input: StudyInput) => {
+    const result = evaluateStudy(input);
+    setMathStudy((current) => ({ ...current, input, result }));
+  }, []);
   const [parameters, setParametersState] = useState<PhysicsParameters>({ ...EXPERIMENTAL_PHYSICS });
   const [id, setId] = useState("session-initial");
   const [label, setLabel] = useState("Hatchback experimental");
@@ -47,6 +54,33 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     catch (cause) { return { result: null, error: validationMessage(cause) }; }
   }, [parameters, motion.display.config, energyProfile, energySource, price]);
   const energyResult = evaluatedEnergy.result;
+  const importSimulationToStudy = useCallback((): StudyInput | string => {
+    if (!energyProfileId) return "Selecione um perfil comercial na simulação antes de importar. O hatchback experimental não possui curva energética comercial.";
+    const speed = motion.display.config.speedKmh;
+    if (speed <= 0) return "A simulação precisa de velocidade positiva para o estudo matemático.";
+    const candidate: StudyInput = { ...mathStudy.input, profileId: energyProfileId, source: energySource,
+      distanceKm: motion.display.config.totalDistanceM / 1000, referenceKmh: speed,
+      minKmh: Math.min(mathStudy.input.minKmh, speed), maxKmh: Math.max(mathStudy.input.maxKmh, speed), price };
+    try { const result = evaluateStudy(candidate); setMathStudy((current) => ({ ...current, input: candidate, result })); return candidate; }
+    catch (cause) { return validationMessage(cause); }
+  }, [energyProfileId, energySource, mathStudy.input, motion.display.config, price]);
+  const applyStudyToSimulation = useCallback((target: "comparison" | "optimum"): string | null => {
+    if (motion.display.status !== "ready") return "A simulação está em andamento, pausada ou concluída. Reinicie-a explicitamente antes de aplicar outro cenário.";
+    if (target === "optimum" && mathStudy.result.minimumSpeeds === "entire-interval") return "Toda a faixa minimiza o consumo. Escolha a comparação ou defina uma distância positiva antes de aplicar uma condição ótima isolada.";
+    const input = mathStudy.input;
+    const profile = COMMERCIAL_PROFILES.find((item) => item.id === input.profileId);
+    if (!profile || !profile.sources.includes(input.source)) return "O perfil confirmado não pode ser representado na simulação.";
+    const speedKmh = target === "comparison" ? input.referenceKmh : mathStudy.result.minimum.speedKmh;
+    const config = { ...motion.display.config, speedKmh, totalDistanceM: input.distanceKm * 1000 };
+    try { validateCandidate(profile.physics, config, profile, input.source, input.price); }
+    catch (cause) { return validationMessage(cause); }
+    motion.configure(config);
+    setParametersState({ ...profile.physics });
+    setEnergyProfileId(profile.id); setEnergySource(input.source);
+    setCustomPrices((previous) => ({ ...previous, [input.source]: input.price }));
+    setLabel(`${profile.name} · GLB experimental`); setEnergyError(null); setSourceExample(null);
+    return null;
+  }, [mathStudy, motion]);
   const reject = useCallback((cause: unknown) => { setEnergyError(validationMessage(cause)); return false; }, []);
 
   const selectEnergyProfile = useCallback((profileId: string | null) => {
@@ -126,8 +160,8 @@ function SharedScenarioProviderInner({ children }: { children: React.ReactNode }
     return true;
   }, [loadedUrl, motion, vehicleId, energySource, price, reject]);
 
-  const value = useMemo(() => ({ id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, loadedUrl, energyProfile, energySource, price, energyResult, energyError: energyError ?? evaluatedEnergy.error, selectEnergyProfile, selectEnergySource, setEnergyPrice }),
-    [id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, energyProfile, energySource, price, energyResult, energyError, evaluatedEnergy.error, selectEnergyProfile, selectEnergySource, setEnergyPrice]);
+  const value = useMemo(() => ({ id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, loadedUrl, energyProfile, energySource, price, energyResult, energyError: energyError ?? evaluatedEnergy.error, selectEnergyProfile, selectEnergySource, setEnergyPrice, mathStudy, updateMathStudy, importSimulationToStudy, applyStudyToSimulation }),
+    [id, label, vehicleId, sourceExample, motion, parameters, configure, selectExperimentalExample, selectVehicle, energyProfile, energySource, price, energyResult, energyError, evaluatedEnergy.error, selectEnergyProfile, selectEnergySource, setEnergyPrice, mathStudy, updateMathStudy, importSimulationToStudy, applyStudyToSimulation]);
   return <SharedScenarioContext.Provider value={value}>{children}</SharedScenarioContext.Provider>;
 }
 
@@ -150,6 +184,10 @@ type SharedScenarioContextValue = {
   selectEnergyProfile: (profileId: string | null) => boolean;
   selectEnergySource: (source: EnergySource) => boolean;
   setEnergyPrice: (value: number) => boolean;
+  mathStudy: MathStudy;
+  updateMathStudy: (input: StudyInput) => void;
+  importSimulationToStudy: () => StudyInput | string;
+  applyStudyToSimulation: (target: "comparison" | "optimum") => string | null;
 };
 
 const SharedScenarioContext = createContext<SharedScenarioContextValue | null>(null);

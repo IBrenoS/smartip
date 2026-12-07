@@ -235,7 +235,7 @@ test("troca de tema do Axis não remonta viewport 3D nem reinicializa simulaçã
   await page.goto("/simulation");
 
   await expect(page.locator(".viewport canvas")).toBeVisible();
-  await page.getByLabel("Velocidade km/h").fill("54");
+  await page.getByLabel("Velocidade de deslocamento km/h").fill("54");
   await page.getByRole("button", { name: "Iniciar", exact: true }).click();
 
   // Guarda referência exata do nó canvas WebGL antes da mudança de tema
@@ -254,7 +254,7 @@ test("troca de tema do Axis não remonta viewport 3D nem reinicializa simulaçã
   });
 
   expect(sameCanvasAndState).toBe(true);
-  await expect(page.getByLabel("Velocidade km/h")).toHaveValue("54");
+  await expect(page.getByLabel("Velocidade de deslocamento km/h")).toHaveValue("54");
 });
 
 test("responsividade sem overflow horizontal e registro visual em Light/Dark (390, 834, 1440 e 1920 px)", async ({

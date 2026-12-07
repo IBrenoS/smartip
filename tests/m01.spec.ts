@@ -23,8 +23,8 @@ test("M01: navegação, GLB, perfil, fonte, preço, reprodução e cenário comp
   await expect(page.getByRole("textbox", { name: "URL do GLB" })).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "Wireframe" })).toHaveCount(0);
   await expect(page.getByRole("spinbutton", { name: "Massa kg" })).toHaveCount(0);
-  await page.getByRole("combobox", { name: "Perfil comercial" }).selectOption("byd-dolphin-gs-2025");
-  await expect(page.getByRole("combobox", { name: "Fonte energética" })).toHaveValue("electricity");
+  await page.getByRole("combobox", { name: "Modelo energético de referência" }).selectOption("byd-dolphin-gs-2025");
+  await expect(page.getByRole("combobox", { name: "Combustível ou energia" })).toHaveValue("electricity");
   await expect(page.locator(".energy-results")).toContainText("Consumo previsto");
   const before = await page.locator(".energy-results").textContent();
   await page.getByRole("spinbutton", { name: "Preço energético" }).fill("2");
@@ -38,7 +38,7 @@ test("M01: navegação, GLB, perfil, fonte, preço, reprodução e cenário comp
   await expect(page.getByRole("progressbar", { name: "Progresso do percurso" })).toHaveAttribute("aria-valuenow", paused ?? "");
   await page.getByRole("link", { name: "Veículos", exact: true }).click();
   await page.getByRole("link", { name: "Simulação", exact: true }).click();
-  await expect(page.getByRole("combobox", { name: "Perfil comercial" })).toHaveValue("byd-dolphin-gs-2025");
+  await expect(page.getByRole("combobox", { name: "Modelo energético de referência" })).toHaveValue("byd-dolphin-gs-2025");
   await expect(page.getByRole("button", { name: "Retomar" })).toBeEnabled();
   await page.getByRole("button", { name: "Reiniciar" }).click();
   await expect(page.getByRole("progressbar", { name: "Progresso do percurso" })).toHaveAttribute("aria-valuenow", "0");
@@ -72,10 +72,10 @@ test("M01: rejeita preço extremo e entradas inválidas sem perder o cenário v�
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/simulation");
   await expect(page.getByRole("button", { name: "Iniciar", exact: true })).toBeEnabled({ timeout: 30_000 });
-  await page.getByRole("combobox", { name: "Perfil comercial" }).selectOption("polo-highline-2025");
-  await expect(page.getByRole("combobox", { name: "Fonte energética" })).toHaveValue("gasoline-c");
-  const speed = page.getByRole("spinbutton", { name: "Velocidade km/h" });
-  const distance = page.getByRole("spinbutton", { name: "Distância total m" });
+  await page.getByRole("combobox", { name: "Modelo energético de referência" }).selectOption("polo-highline-2025");
+  await expect(page.getByRole("combobox", { name: "Combustível ou energia" })).toHaveValue("gasoline-c");
+  const speed = page.getByRole("spinbutton", { name: "Velocidade de deslocamento km/h" });
+  const distance = page.getByRole("spinbutton", { name: "Distância da viagem m" });
   const price = page.getByRole("spinbutton", { name: "Preço energético" });
   await speed.fill("36");
   await distance.fill("100000");
@@ -97,9 +97,9 @@ test("M01: rejeita preço extremo e entradas inválidas sem perder o cenário v�
   await price.blur();
   await expect(page.locator(".energy-config .error")).toHaveCount(0);
   await expect(page.getByText("Custo previsto").locator("..").locator("strong")).toHaveText("R$ 0");
-  await page.getByRole("combobox", { name: "Fonte energética" }).selectOption("ethanol");
-  await expect(page.getByRole("combobox", { name: "Fonte energética" })).toHaveValue("ethanol");
-  await page.getByRole("combobox", { name: "Fonte energética" }).selectOption("gasoline-c");
+  await page.getByRole("combobox", { name: "Combustível ou energia" }).selectOption("ethanol");
+  await expect(page.getByRole("combobox", { name: "Combustível ou energia" })).toHaveValue("ethanol");
+  await page.getByRole("combobox", { name: "Combustível ou energia" }).selectOption("gasoline-c");
   await expect(price).toHaveValue("0");
   expect(errors).toEqual([]);
 });

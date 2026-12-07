@@ -1,12 +1,12 @@
 # SmartTrip — roadmap do novo ciclo
 
-**Fonte de verdade do planejamento.** M01 foi homologado pelo usuário. M02 está **Em validação** após a implementação; os demais milestones são planos, não autorização para implementá-los. Status permitidos: Pendente, Em andamento, Em validação, Homologado, Bloqueado.
+**Fonte de verdade do planejamento.** M01 e M02 foram homologados pelo usuário. M03 está **Em validação** após a implementação; os demais milestones são planos, não autorização para implementá-los. Status permitidos: Pendente, Em andamento, Em validação, Homologado, Bloqueado.
 
 | ID | Milestone | Dependências | Status |
 | --- | --- | --- | --- |
 | M01 | Limpeza e reposicionamento | Nenhuma | Homologado |
-| M02 | Motor matemático e otimização | M01 | Em validação |
-| M03 | Laboratório matemático interativo | M02 | Pendente |
+| M02 | Motor matemático e otimização | M01 | Homologado |
+| M03 | Laboratório matemático interativo | M02 | Em validação |
 | M04 | Catálogo e representação veicular | M01 | Pendente |
 | M05 | Navegação e modelagem de trajetos | M01, M02 | Pendente |
 | M06 | Simulação 3D integrada | M02, M04, M05 | Pendente |
@@ -19,28 +19,28 @@
 
 ## M02 — Motor matemático e otimização
 
-**Objetivo:** resolver o mínimo de consumo com Cálculo de Uma Variável para distância fixa e condições constantes. **Tarefas:** M02.01–M02.09: auditoria, domínio, funções, derivadas, críticos, extremos, otimização e validação. **Aceitação:** resultados analíticos e numéricos coerentes, com hipóteses e limites explícitos. **Dependência:** M01. **Status:** Em validação; [relatório M02](validation/milestone-M02.md).
+**Objetivo:** resolver o mínimo de consumo com Cálculo de Uma Variável para distância fixa e condições constantes. **Tarefas:** M02.01–M02.09: auditoria, domínio, funções, derivadas, críticos, extremos, otimização e validação. **Aceitação:** resultados analíticos e numéricos coerentes, com hipóteses e limites explícitos. **Dependência:** M01. **Status:** Homologado; [relatório M02](validation/milestone-M02.md).
 
 ## M03 — Laboratório matemático interativo
 
-**Objetivo:** permitir construir e interpretar a solução matemática. **Tarefas:** M03.01 apresentar função e parâmetros; M03.02 demonstrar derivadas e extremos; M03.03 gerar gráficos do motor M02; M03.04 validar acessibilidade e interpretação. **Aceitação:** passos, gráficos e resultados concordam com o mesmo cálculo para casos e fronteiras verificados. **Dependência:** M02. **Status:** Pendente.
+**Objetivo:** permitir configurar, construir e interpretar a solução matemática. **Tarefas:** M03.01–M03.09: configuração, funções, substituição, derivadas, extremos, gráficos, interpretação, sincronização e conclusão. Os refinamentos M03.R01–M03.R09 permanecem no próprio M03. **Aceitação:** enunciado, passos, gráficos e resultados concordam com o mesmo estudo confirmado inclusive durante edição inválida; casos interiores, fronteiras e degenerações são explicitados; ações de transferência validadas preservam a execução em andamento. **Dependência:** M02. **Status:** Em validação até homologação independente; [relatório M03](validation/milestone-M03.md).
 
 ## M04 — Catálogo e representação veicular
 
-**Objetivo:** unificar perfis e representações sem atribuir identidade comercial ao GLB experimental. **Tarefas:** M04.01 definir contrato único; M04.02 auditar dados e proveniência; M04.03 produzir ou associar modelos próprios; M04.04 validar cada asset. **Aceitação:** associação explícita entre perfil, dados e asset, com indisponibilidade identificada e contratos GLB verificáveis. **Dependência:** M01. **Status:** Pendente.
+**Objetivo:** unificar perfis e representações sem atribuir identidade comercial ao GLB experimental. **Tarefas:** M04.01 definir contrato único; M04.02 auditar dados e proveniência; M04.03 produzir ou associar modelos próprios; M04.04 validar cada asset. **Aceitação:** associação explícita entre perfil, dados e asset, com indisponibilidade identificada e contratos GLB verificáveis; identidade de cenário preservada entre ambientes. **Dependência:** M01. **Status:** Pendente.
 
 ## M05 — Navegação e modelagem de trajetos
 
-**Objetivo:** representar trajetos entre pontos e condições de circulação. **Tarefas:** M05.01 definir dados de rota e origem; M05.02 modelar segmentos, velocidades e trânsito; M05.03 integrar objetivo matemático; M05.04 testar cenários e ausência de dados. **Aceitação:** distâncias, tempos e hipóteses rastreáveis por trecho, sem simular trânsito real inexistente. **Dependências:** M01, M02. **Status:** Pendente.
+**Objetivo:** representar trajetos entre pontos e condições de circulação. **Tarefas:** M05.01 definir dados de rota e origem; M05.02 modelar segmentos, velocidades e trânsito; M05.03 integrar objetivo matemático; M05.04 testar cenários e ausência de dados. **Aceitação:** distâncias, tempos e hipóteses rastreáveis por trecho, contínuos com cenário, cálculos e resultados; sem simular trânsito real inexistente. **Dependências:** M01, M02. **Status:** Pendente.
 
 ## M06 — Simulação 3D integrada
 
-**Objetivo:** relacionar movimento 3D, veículos e trajetos ao cenário matemático. **Tarefas:** M06.01 compor cena; M06.02 sincronizar relógio e resultados; M06.03 validar movimento, câmera e desempenho; M06.04 tratar falhas de asset. **Aceitação:** posição, rodas, tempo e resultados consistentes com o mesmo cenário, com desempenho medido. **Dependências:** M02, M04, M05. **Status:** Pendente.
+**Objetivo:** relacionar movimento 3D, veículos e trajetos ao cenário matemático. **Tarefas:** M06.01 compor cena; M06.02 sincronizar relógio e resultados; M06.03 validar movimento, câmera e desempenho; M06.04 tratar falhas de asset. **Aceitação:** posição, rodas, tempo e resultados consistentes com o mesmo cenário confirmado, sem edição matemática alterar execução em curso e com desempenho medido. **Dependências:** M02, M04, M05. **Status:** Pendente.
 
 ## M07 — Comparação e análise de cenários
 
-**Objetivo:** comparar alternativas de deslocamento. **Tarefas:** M07.01 definir bases comparáveis; M07.02 apresentar consumo, custo e tempo; M07.03 explicar diferenças e limites; M07.04 validar casos equivalentes e distintos. **Aceitação:** comparação reproduzível, sem equiparar litros e kWh diretamente e sem resultados inventados. **Dependências:** M02 a M06. **Status:** Pendente.
+**Objetivo:** comparar alternativas de deslocamento. **Tarefas:** M07.01 definir bases comparáveis; M07.02 apresentar consumo, custo e tempo; M07.03 explicar diferenças e limites; M07.04 validar casos equivalentes e distintos. **Aceitação:** comparação reproduzível a partir de cenário e resultados correspondentes, sem equiparar litros e kWh diretamente e sem resultados inventados. **Dependências:** M02 a M06. **Status:** Pendente.
 
 ## M08 — Homologação e apresentação acadêmica
 
-**Objetivo:** comprovar o produto e os seis conteúdos da disciplina. **Tarefas:** M08.01 consolidar evidências; M08.02 executar validação funcional, matemática, científica, visual e de acessibilidade; M08.03 preparar apresentação; M08.04 registrar homologação. **Aceitação:** matriz de [requisitos acadêmicos](academic-requirements.md) comprovada e limitações documentadas. **Dependências:** M01 a M07. **Status:** Pendente.
+**Objetivo:** comprovar o produto e os seis conteúdos da disciplina. **Tarefas:** M08.01 consolidar evidências; M08.02 executar validação funcional, matemática, científica, visual e de acessibilidade; M08.03 preparar apresentação; M08.04 registrar homologação. **Aceitação:** matriz de [requisitos acadêmicos](academic-requirements.md) comprovada com continuidade entre cenário, cálculo e resultado, e limitações documentadas. **Dependências:** M01 a M07. **Status:** Pendente.

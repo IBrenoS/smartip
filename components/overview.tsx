@@ -5,18 +5,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AxisBadge, AxisButton, AxisSurface } from "@/components/axis";
 import { useSharedScenario } from "@/components/scenario-provider";
+import { COMMERCIAL_PROFILES } from "@/lib/scientific-market-data";
 import "./overview.css";
 
 const laboratories = [
   { number: "01", title: "Veículos", description: "Inspecione o veículo e suas propriedades.", href: "/vehicles" },
   { number: "02", title: "Simulação", description: "Acompanhe o deslocamento, consumo e custo estimados.", href: "/simulation" },
-  { number: "03", title: "Matemática", description: "Derivadas e otimização planejadas para M02 e M03.", href: "/mathematics" },
-  { number: "04", title: "Comparação", description: "Comparação de cenários planejada para M07.", href: "/comparison" },
-  { number: "05", title: "Apresentação", description: "Apresentação acadêmica planejada para M08.", href: "/presentation" },
+  { number: "03", title: "Matemática", description: "Laboratório interativo de funções, derivadas e otimização.", href: "/mathematics" },
+  { number: "04", title: "Comparação", description: "Comparação de cenários ainda indisponível.", href: "/comparison" },
+  { number: "05", title: "Apresentação", description: "Apresentação acadêmica ainda indisponível.", href: "/presentation" },
 ] as const;
 
 export function Overview() {
-  const { sourceExample, motion, selectExperimentalExample } = useSharedScenario();
+  const { sourceExample, motion, selectExperimentalExample, mathStudy } = useSharedScenario();
   const router = useRouter();
   return <div className="overview">
     <header className="overview__heading">
@@ -27,8 +28,8 @@ export function Overview() {
       <div className="overview__hero-copy">
         <p className="axis-text-caption overview__eyebrow">PRECISION IN MOTION</p>
         <h2 className="axis-text-heading-1">Explore o deslocamento.<br/>Investigue o menor consumo.</h2>
-        <p className="axis-text-body">Laboratório interativo de otimização de deslocamentos.</p>
-        <Link href="/simulation" className="axis-button axis-button--primary axis-button--medium">Iniciar exploração</Link>
+        <p className="axis-text-body">No deslocamento cotidiano, qual velocidade minimiza o consumo? Configure um percurso, observe a curva e use derivadas para comprovar o mínimo.</p>
+        <Link href="/mathematics" className="axis-button axis-button--primary axis-button--medium">Abrir laboratório matemático</Link>
       </div>
       <div className="overview__hero-visual">
         <Image src="/images/overview-automotive-concept.png" alt="Hatchback prateado em estúdio automotivo" fill sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 60vw" priority />
@@ -45,16 +46,16 @@ export function Overview() {
         <AxisSurface as="article" padding="md" className="overview__scenario">
           <div className="overview__scenario-top"><span className="axis-text-caption overview__eyebrow">CENÁRIO 01 / EXPERIMENTAL</span><AxisBadge tone={sourceExample === "experimental" ? "accent" : "neutral"} showDot={false}>{sourceExample === "experimental" ? "Ativo" : "Exemplo"}</AxisBadge></div>
           <h3 className="axis-text-heading-3">Hatchback experimental</h3>
-          <div className="overview__metrics"><div><span className="axis-text-caption">Distância</span><strong className="axis-text-telemetry-sm">100 m</strong></div><div><span className="axis-text-caption">Velocidade de referência</span><strong className="axis-text-telemetry-sm">72 km/h</strong></div></div>
+          <div className="overview__metrics"><div><span className="axis-text-caption">Distância da viagem</span><strong className="axis-text-telemetry-sm">100 m</strong></div><div><span className="axis-text-caption">Velocidade de deslocamento</span><strong className="axis-text-telemetry-sm">72 km/h</strong></div></div>
           <p className="axis-text-caption">Pista plana · parâmetros físicos hipotéticos</p>
           <AxisButton variant="ghost" onClick={() => { if (selectExperimentalExample()) router.push("/simulation"); }}>Selecionar e abrir simulação →</AxisButton>
         </AxisSurface>
         <AxisSurface as="article" padding="md" className="overview__scenario">
-          <div className="overview__scenario-top"><span className="axis-text-caption overview__eyebrow">CENÁRIO 02 / DIDÁTICO</span><AxisBadge tone="neutral" showDot={false}>Exemplo separado</AxisBadge></div>
-          <h3 className="axis-text-heading-3">Otimização de percurso</h3>
-          <div className="overview__metrics"><div><span className="axis-text-caption">Distância</span><strong className="axis-text-telemetry-sm">100 km</strong></div><div><span className="axis-text-caption">Velocidade de referência</span><strong className="axis-text-telemetry-sm">72 km/h</strong></div></div>
-          <p className="axis-text-caption">O motor de consumo já existe; a otimização matemática está planejada.</p>
-          <Link href="/mathematics" className="overview__scenario-link axis-text-label">Ver estado preparatório →</Link>
+          <div className="overview__scenario-top"><span className="axis-text-caption overview__eyebrow">ESTUDO MATEMÁTICO ATUAL</span><AxisBadge tone="accent" showDot={false}>Disponível</AxisBadge></div>
+          <h3 className="axis-text-heading-3">{COMMERCIAL_PROFILES.find((item) => item.id === mathStudy.result.profileId)?.name ?? mathStudy.result.profileId}</h3>
+          <div className="overview__metrics"><div><span className="axis-text-caption">Distância da viagem</span><strong className="axis-text-telemetry-sm">{mathStudy.input.distanceKm.toLocaleString("pt-BR")} km</strong></div><div><span className="axis-text-caption">Velocidade de comparação</span><strong className="axis-text-telemetry-sm">{mathStudy.input.referenceKmh.toLocaleString("pt-BR")} km/h</strong></div></div>
+          <p className="axis-text-caption">Modelo de velocidade constante; resultados estimados e resolução interativa disponíveis.</p>
+          <Link href="/mathematics" className="overview__scenario-link axis-text-label">Abrir laboratório matemático →</Link>
         </AxisSurface>
       </section>
     </div>

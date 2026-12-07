@@ -26,8 +26,8 @@ export function ControlPanel(props: Props) {
     <section>
       <div className="sectionhead"><span>01 / PERCURSO</span><h2>Configurar deslocamento</h2></div>
       <div className="fieldrow">
-        <label>Velocidade (km/h)<input aria-label="Velocidade km/h" type="number" min="0" step="any" value={speed} disabled={!editable} onChange={(event) => setSpeed(event.target.value)} /></label>
-        <label>Distância (m)<input aria-label="Distância total m" type="number" min="0" step="any" value={distance} disabled={!editable} onChange={(event) => setDistance(event.target.value)} /></label>
+        <label>Velocidade de deslocamento (km/h)<input aria-label="Velocidade de deslocamento km/h" type="number" min="0" step="any" value={speed} disabled={!editable} onChange={(event) => setSpeed(event.target.value)} /></label>
+        <label>Distância da viagem (m)<input aria-label="Distância da viagem m" type="number" min="0" step="any" value={distance} disabled={!editable} onChange={(event) => setDistance(event.target.value)} /></label>
       </div>
       <label className="fullfield">Escala de reprodução<select aria-label="Escala temporal" value={scale} disabled={!editable} onChange={(event) => setScale(event.target.value)}>{[1, 2, 5, 10].map((value) => <option key={value} value={value}>{value}×</option>)}</select></label>
       {error && <p className="error" role="alert">{error}</p>}

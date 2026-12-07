@@ -18,13 +18,13 @@ export function EnergyConfiguration() {
   return <section className="energy-config" aria-label="Perfil e fonte energética">
     <div className="sectionhead"><span>02 / ENERGIA</span><h2>Veículo e fonte</h2></div>
     <p className="hint">O modelo 3D é um hatchback experimental. Perfis comerciais fornecem apenas hipóteses para consumo, sem representação 3D própria.</p>
-    <label className="fullfield">Perfil energético<select aria-label="Perfil comercial" value={energyProfile?.id ?? ""} disabled={!editable} onChange={(event) => { selectEnergyProfile(event.target.value || null); setError(null); }}>
+    <label className="fullfield">Modelo energético de referência<select aria-label="Modelo energético de referência" value={energyProfile?.id ?? ""} disabled={!editable} onChange={(event) => { selectEnergyProfile(event.target.value || null); setError(null); }}>
       <option value="">Hatchback experimental · energia indisponível</option>
       {COMMERCIAL_PROFILES.map((profile) => <option key={profile.id} value={profile.id}>{profile.name} MY2025</option>)}
     </select></label>
     {(error || energyError) && <p className="error" role="alert">{error || energyError}</p>}
     {energyProfile && <>
-      <label className="fullfield">Fonte energética<select aria-label="Fonte energética" value={energySource} disabled={!editable} onChange={(event) => { selectEnergySource(event.target.value as typeof energySource); setError(null); }}>{energyProfile.sources.map((source) => <option key={source} value={source}>{MARKET_PRICES[source].label}</option>)}</select></label>
+      <label className="fullfield">Combustível ou energia<select aria-label="Combustível ou energia" value={energySource} disabled={!editable} onChange={(event) => { selectEnergySource(event.target.value as typeof energySource); setError(null); }}>{energyProfile.sources.map((source) => <option key={source} value={source}>{MARKET_PRICES[source].label}</option>)}</select></label>
       <label className="fullfield">Preço ({MARKET_PRICES[energySource].unit})<input aria-label="Preço energético" type="number" min="0" step="any" value={draftPrice} disabled={!editable} onChange={(event) => setDraftPrice(event.target.value)} onBlur={applyPrice} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} /></label>
       <p className="hint">Preço de referência: {MARKET_PRICES[energySource].location}, {MARKET_PRICES[energySource].period}. <a href={MARKET_PRICES[energySource].citation} target="_blank" rel="noreferrer">Fonte</a>. {MARKET_PRICES[energySource].excludes}</p>
       <p className="hint">Parâmetros físicos e energéticos internos são estimativas de demonstração, sem calibração comercial. PBEV descreve ciclos de ensaio.</p>

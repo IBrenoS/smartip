@@ -54,7 +54,7 @@ export default function Studio() {
     <div className="workspace">
       <ControlPanel status={motion.display.status} assetReady={asset.status === "ready" && asset.compatible} config={motion.display.config} onScenario={configure} onStart={motion.start} onPause={motion.pause} onResume={motion.resume} onReset={motion.reset} view={view} onView={setView} onCameraReset={() => setCameraReset((value) => value + 1)} />
       <div className="viewport">
-        <div className="simulation-hud" aria-label="Velocidade do cenário"><span>VELOCIDADE DO CENÁRIO</span><strong>{motion.display.config.speedKmh.toLocaleString("pt-BR")}</strong><span> km/h</span><small>Movimento uniforme</small></div>
+        <div className="simulation-hud" aria-label="Velocidade de deslocamento"><span>VELOCIDADE DE DESLOCAMENTO</span><strong>{motion.display.config.speedKmh.toLocaleString("pt-BR")}</strong><span> km/h</span><small>Movimento uniforme</small></div>
         <div className="viewportbadge">{viewLabels[view].toUpperCase()}</div>
         {asset.status !== "ready" && <div className="overlay" role="status">{asset.status === "error" ? `Falha ao carregar: ${asset.error}` : "Carregando modelo 3D…"}</div>}
         {asset.status === "ready" && !asset.compatible && <div className="asset-warning" role="status">O modelo não corresponde ao contrato do cenário.</div>}

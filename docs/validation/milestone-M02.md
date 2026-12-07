@@ -1,6 +1,6 @@
 # M02 — motor matemático e otimização
 
-**Status: Em validação.** Implementado em 06/12/2026 após homologação de M01. A homologação de M02 permanece com o usuário. Nenhuma interface M03, rota, trânsito variável, modelo 3D ou nova dependência foi incluída.
+**Status: Homologado pelo usuário em 06/12/2026.** Implementado em 06/12/2026 após homologação de M01. O escopo da entrega M02 não incluiu interface M03, rota, trânsito variável, modelo 3D ou nova dependência.
 
 ## Contrato e solução
 
