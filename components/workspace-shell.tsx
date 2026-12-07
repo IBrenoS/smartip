@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { id: "vehicles", label: "Veículos", icon: <WorkspaceIcon name="vehicles" />, href: "/vehicles" },
   { id: "simulation", label: "Simulação", icon: <WorkspaceIcon name="simulation" />, href: "/simulation" },
   { id: "mathematics", label: "Matemática", icon: <WorkspaceIcon name="mathematics" />, href: "/mathematics" },
+  { id: "navigation-poc", label: "Navegação POC", icon: <WorkspaceIcon name="simulation" />, href: "/navigation-poc" },
   { id: "comparison", label: "Comparação", icon: <WorkspaceIcon name="comparison" />, href: "/comparison" },
   { id: "presentation", label: "Apresentação", icon: <WorkspaceIcon name="presentation" />, href: "/presentation" },
 ] as const;

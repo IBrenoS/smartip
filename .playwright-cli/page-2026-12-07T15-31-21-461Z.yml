@@ -1,0 +1,128 @@
+- generic [ref=f2e1]:
+  - generic [ref=f2e2]:
+    - banner [ref=f2e3]:
+      - generic [ref=f2e4]:
+        - strong [ref=f2e5]: SmartTrip
+        - generic [ref=f2e6]: OTIMIZAÇÃO NO COTIDIANO
+      - generic [ref=f2e7]:
+        - generic [ref=f2e8]: Cenário da simulação · Volkswagen Polo Highline 2025 · Gasolina C comum
+        - generic [ref=f2e9]:
+          - text: Tema
+          - combobox "Tema" [ref=f2e10]:
+            - option "Sistema" [selected]
+            - option "Claro"
+            - option "Escuro"
+    - generic [ref=f2e11]:
+      - generic [ref=f2e12]:
+        - navigation "Navegação de laboratórios" [ref=f2e13]:
+          - generic [ref=f2e14]: AMBIENTES
+          - generic [ref=f2e15]:
+            - link "Visão geral" [ref=f2e16] [cursor=pointer]:
+              - /url: /
+            - link "Veículos" [ref=f2e25] [cursor=pointer]:
+              - /url: /vehicles
+            - link "Simulação" [ref=f2e34] [cursor=pointer]:
+              - /url: /simulation
+            - link "Matemática" [ref=f2e41] [cursor=pointer]:
+              - /url: /mathematics
+            - link "Navegação POC" [ref=f2e48] [cursor=pointer]:
+              - /url: /navigation-poc
+            - link "Comparação" [ref=f2e55] [cursor=pointer]:
+              - /url: /comparison
+            - link "Apresentação" [ref=f2e62] [cursor=pointer]:
+              - /url: /presentation
+          - generic [ref=f2e69]: Preferências
+        - button "Recolher navegação" [expanded] [ref=f2e70] [cursor=pointer]:
+          - generic [ref=f2e71]: Recolher
+      - main [ref=f2e75]:
+        - generic [ref=f2e76]:
+          - generic [ref=f2e77]:
+            - generic [ref=f2e78]:
+              - text: M05.POC · EXPERIMENTO
+              - heading "Navegação real em Salvador" [level=1] [ref=f2e79]
+              - paragraph [ref=f2e80]: Unijorge · Campus Paralela → Salvador Shopping. Geografia OpenStreetMap, rotas ORS e modelo próprio inspirado no Polo.
+            - button "Consultar rota real" [active] [ref=f2e81] [cursor=pointer]
+          - generic [ref=f2e83]:
+            - region "Mapa experimental de Salvador" [ref=f2e84]:
+              - img "Mapa interativo de Salvador com rota e veículo quando disponíveis" [ref=f2e85]:
+                - region "Map" [ref=f2e97]
+                - generic:
+                  - generic [ref=f2e98]:
+                    - button "Zoom in" [ref=f2e99] [cursor=pointer]
+                    - button "Zoom out" [ref=f2e101] [cursor=pointer]
+                    - button "Drag to rotate map, click to reset north" [ref=f2e103]
+                  - group [ref=f2e105]:
+                    - generic "Toggle attribution" [ref=f2e106] [cursor=pointer]
+                    - generic [ref=f2e107]:
+                      - link "MapLibre" [ref=f2e108] [cursor=pointer]:
+                        - /url: https://maplibre.org/
+                      - text: "|"
+                      - link "OpenFreeMap" [ref=f2e109] [cursor=pointer]:
+                        - /url: https://openfreemap.org
+                      - link "© OpenMapTiles" [ref=f2e110] [cursor=pointer]:
+                        - /url: https://www.openmaptiles.org/
+                      - text: Data from
+                      - link "OpenStreetMap" [ref=f2e111] [cursor=pointer]:
+                        - /url: https://www.openstreetmap.org/copyright
+              - status [ref=f2e86]: Mapa vetorial carregado · GLB do Polo carregado
+            - complementary [ref=f2e87]:
+              - generic [ref=f2e88]:
+                - text: ROTA / DADOS DO PROVEDOR
+                - heading "Trajeto viário" [level=2] [ref=f2e89]
+                - paragraph [ref=f2e90]: Unijorge · Campus Paralela→ Salvador Shopping
+                - status [ref=f2e91]: 1 trajeto(s) recebido(s) do ORS
+                - generic [ref=f2e112]:
+                  - text: Alternativa
+                  - combobox "Alternativa" [ref=f2e113]:
+                    - option "Rota 1 · 8,2 km" [selected]
+                - generic [ref=f2e114]:
+                  - generic [ref=f2e115]:
+                    - term [ref=f2e116]: Distância ORS
+                    - definition [ref=f2e117]: 8,2 km
+                  - generic [ref=f2e118]:
+                    - term [ref=f2e119]: Duração ORS
+                    - definition [ref=f2e120]: 15 min
+                  - generic [ref=f2e121]:
+                    - term [ref=f2e122]: Segmentos
+                    - definition [ref=f2e123]: "1"
+                  - generic [ref=f2e124]:
+                    - term [ref=f2e125]: Instruções
+                    - definition [ref=f2e126]: "1"
+                - generic [ref=f2e127]:
+                  - button "Início" [ref=f2e128] [cursor=pointer]
+                  - button "Meio" [ref=f2e130] [cursor=pointer]
+                  - button "Fim" [ref=f2e132] [cursor=pointer]
+                - generic [ref=f2e134]:
+                  - text: Posição no percurso · 0%
+                  - slider "Posição no percurso · 0%" [ref=f2e135]: "0"
+                - button "Percorrer rota" [ref=f2e136] [cursor=pointer]
+                - paragraph [ref=f2e138]: O GLB percorre a geometria GeoJSON. A animação comprime o trajeto para 24 s; não representa o tempo de viagem.
+                - paragraph [ref=f2e139]: "Primeira instrução ORS: Continue"
+              - generic [ref=f2e92]:
+                - text: MOTOR MATEMÁTICO EXISTENTE
+                - heading "Comparação energética" [level=2] [ref=f2e93]
+                - generic [ref=f2e140]:
+                  - generic [ref=f2e141]:
+                    - term [ref=f2e142]: Comparação
+                    - definition [ref=f2e143]: 50 km/h
+                  - generic [ref=f2e144]:
+                    - term [ref=f2e145]: Faixa analisada
+                    - definition [ref=f2e146]: 20–100 km/h
+                  - generic [ref=f2e147]:
+                    - term [ref=f2e148]: Ótima por derivadas
+                    - definition [ref=f2e149]: 32,55 km/h
+                  - generic [ref=f2e150]:
+                    - term [ref=f2e151]: Consumo ótimo
+                    - definition [ref=f2e152]: 0,38 L
+                  - generic [ref=f2e153]:
+                    - term [ref=f2e154]: Economia
+                    - definition [ref=f2e155]: 0,04 L (8,96%)
+                  - generic [ref=f2e156]:
+                    - term [ref=f2e157]: Tempo SmartTrip
+                    - definition [ref=f2e158]: 15,1 min
+                  - generic [ref=f2e159]:
+                    - term [ref=f2e160]: Custo ótimo
+                    - definition [ref=f2e161]: R$ 2,41
+                - paragraph [ref=f2e162]: "Hipótese: velocidade uniforme em toda a distância ORS. Parâmetros estimados do catálogo; sem trânsito urbano, paradas ou calibração real."
+          - paragraph [ref=f2e95]: "Mapa: © OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap. Rotas: © openrouteservice / HeiGIT, quando disponíveis. Extrusões representam alturas disponíveis nos dados vetoriais, não uma reprodução fotográfica."
+  - alert [ref=f2e96]

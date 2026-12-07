@@ -1,0 +1,53 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - strong [ref=e5]: SmartTrip
+      - generic [ref=e6]: OTIMIZAÇÃO NO COTIDIANO
+    - generic [ref=e7]:
+      - generic [ref=e8]: Cenário da simulação · Volkswagen Polo Highline 2025 · Gasolina C comum
+      - generic [ref=e9]:
+        - text: Tema
+        - combobox "Tema" [disabled] [ref=e10]:
+          - option "Sistema" [selected]
+          - option "Claro"
+          - option "Escuro"
+  - generic [ref=e11]:
+    - navigation "Navegação de laboratórios" [ref=e13]:
+      - generic [ref=e14]:
+        - link "Visão geral" [ref=e15] [cursor=pointer]:
+          - /url: /
+        - link "Veículos" [ref=e24] [cursor=pointer]:
+          - /url: /vehicles
+        - link "Simulação" [ref=e33] [cursor=pointer]:
+          - /url: /simulation
+        - link "Matemática" [ref=e40] [cursor=pointer]:
+          - /url: /mathematics
+        - link "Navegação POC" [ref=e47] [cursor=pointer]:
+          - /url: /navigation-poc
+        - link "Comparação" [ref=e54] [cursor=pointer]:
+          - /url: /comparison
+        - link "Apresentação" [ref=e61] [cursor=pointer]:
+          - /url: /presentation
+    - main [ref=e68]:
+      - generic [ref=e69]:
+        - generic [ref=e70]:
+          - generic [ref=e71]:
+            - text: M05.POC · EXPERIMENTO
+            - heading "Navegação real em Salvador" [level=1] [ref=e72]
+            - paragraph [ref=e73]: Unijorge · Campus Paralela → Salvador Shopping. Geografia OpenStreetMap, rotas ORS e modelo próprio inspirado no Polo.
+          - button "Consultar rota real" [ref=e74] [cursor=pointer]
+        - generic [ref=e76]:
+          - region "Mapa experimental de Salvador" [ref=e77]:
+            - img "Mapa interativo de Salvador com rota e veículo quando disponíveis" [ref=e78]
+            - status [ref=e79]: Inicializando mapa… · Aguardando rota real
+          - complementary [ref=e80]:
+            - generic [ref=e81]:
+              - text: ROTA / DADOS DO PROVEDOR
+              - heading "Trajeto viário" [level=2] [ref=e82]
+              - paragraph [ref=e83]: Unijorge · Campus Paralela→ Salvador Shopping
+              - status [ref=e84]: Aguardando consulta ao ORS
+            - generic [ref=e85]:
+              - text: MOTOR MATEMÁTICO EXISTENTE
+              - heading "Comparação energética" [level=2] [ref=e86]
+              - paragraph [ref=e87]: Disponível após receber uma distância viária real do ORS.
+        - paragraph [ref=e88]: "Mapa: © OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap. Extrusões representam alturas disponíveis nos dados vetoriais, não uma reprodução fotográfica."

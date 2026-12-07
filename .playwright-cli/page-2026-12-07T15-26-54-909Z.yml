@@ -1,0 +1,79 @@
+- generic [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - banner [ref=f1e3]:
+      - generic [ref=f1e4]:
+        - strong [ref=f1e5]: SmartTrip
+        - generic [ref=f1e6]: OTIMIZAÇÃO NO COTIDIANO
+      - generic [ref=f1e7]:
+        - generic [ref=f1e8]: Cenário da simulação · Volkswagen Polo Highline 2025 · Gasolina C comum
+        - generic [ref=f1e9]:
+          - text: Tema
+          - combobox "Tema" [ref=f1e10]:
+            - option "Sistema" [selected]
+            - option "Claro"
+            - option "Escuro"
+    - generic [ref=f1e11]:
+      - generic [ref=f1e12]:
+        - navigation "Navegação de laboratórios" [ref=f1e13]:
+          - generic [ref=f1e106]: AMBIENTES
+          - generic [ref=f1e14]:
+            - link "Visão geral" [ref=f1e15] [cursor=pointer]:
+              - /url: /
+            - link "Veículos" [ref=f1e24] [cursor=pointer]:
+              - /url: /vehicles
+            - link "Simulação" [ref=f1e33] [cursor=pointer]:
+              - /url: /simulation
+            - link "Matemática" [ref=f1e40] [cursor=pointer]:
+              - /url: /mathematics
+            - link "Navegação POC" [ref=f1e47] [cursor=pointer]:
+              - /url: /navigation-poc
+            - link "Comparação" [ref=f1e54] [cursor=pointer]:
+              - /url: /comparison
+            - link "Apresentação" [ref=f1e61] [cursor=pointer]:
+              - /url: /presentation
+          - generic [ref=f1e107]: Preferências
+        - button "Recolher navegação" [expanded] [ref=f1e108] [cursor=pointer]:
+          - generic [ref=f1e109]: Recolher
+      - main [ref=f1e68]:
+        - generic [ref=f1e69]:
+          - generic [ref=f1e70]:
+            - generic [ref=f1e71]:
+              - text: M05.POC · EXPERIMENTO
+              - heading "Navegação real em Salvador" [level=1] [ref=f1e72]
+              - paragraph [ref=f1e73]: Unijorge · Campus Paralela → Salvador Shopping. Geografia OpenStreetMap, rotas ORS e modelo próprio inspirado no Polo.
+            - button "Consultar rota real" [ref=f1e74] [cursor=pointer]
+          - generic [ref=f1e76]:
+            - region "Mapa experimental de Salvador" [ref=f1e77]:
+              - img "Mapa interativo de Salvador com rota e veículo quando disponíveis" [ref=f1e78]:
+                - region "Map" [ref=f1e79]
+                - generic:
+                  - generic [ref=f1e80]:
+                    - button "Zoom in" [active] [ref=f1e81] [cursor=pointer]
+                    - button "Zoom out" [ref=f1e83] [cursor=pointer]
+                    - button "Drag to rotate map, click to reset north" [ref=f1e85]
+                  - group [ref=f1e87]:
+                    - generic "Toggle attribution" [ref=f1e88] [cursor=pointer]
+                    - generic [ref=f1e89]:
+                      - link "MapLibre" [ref=f1e102] [cursor=pointer]:
+                        - /url: https://maplibre.org/
+                      - text: "|"
+                      - link "OpenFreeMap" [ref=f1e103] [cursor=pointer]:
+                        - /url: https://openfreemap.org
+                      - link "© OpenMapTiles" [ref=f1e104] [cursor=pointer]:
+                        - /url: https://www.openmaptiles.org/
+                      - text: Data from
+                      - link "OpenStreetMap" [ref=f1e105] [cursor=pointer]:
+                        - /url: https://www.openstreetmap.org/copyright
+              - status [ref=f1e91]: Mapa vetorial carregado · Aguardando rota real
+            - complementary [ref=f1e92]:
+              - generic [ref=f1e93]:
+                - text: ROTA / DADOS DO PROVEDOR
+                - heading "Trajeto viário" [level=2] [ref=f1e94]
+                - paragraph [ref=f1e95]: Unijorge · Campus Paralela→ Salvador Shopping
+                - status [ref=f1e96]: Aguardando consulta ao ORS
+              - generic [ref=f1e97]:
+                - text: MOTOR MATEMÁTICO EXISTENTE
+                - heading "Comparação energética" [level=2] [ref=f1e98]
+                - paragraph [ref=f1e99]: Disponível após receber uma distância viária real do ORS.
+          - paragraph [ref=f1e100]: "Mapa: © OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap. Rotas: © openrouteservice / HeiGIT, quando disponíveis. Extrusões representam alturas disponíveis nos dados vetoriais, não uma reprodução fotográfica."
+  - alert [ref=f1e101]
