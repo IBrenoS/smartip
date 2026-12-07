@@ -22,10 +22,12 @@ export function Vehicle({
   url,
   simulation,
   onReady,
+  onError,
 }: {
   url: string;
   simulation: RefObject<SimulationState>;
-  onReady: (scene: Object3D, metrics: AssetMetrics) => void;
+  onReady: (url: string, scene: Object3D, metrics: AssetMetrics) => void;
+  onError?: (url: string, error: Error) => void;
 }) {
   const gltf = useGLTF(url);
   const instance = useMemo(() => {
@@ -58,14 +60,22 @@ export function Vehicle({
   }, [gltf.scene]);
 
   useEffect(() => {
-    onReady(
-      instance.scene,
-      inspectAsset(instance.scene, countGltfInventory(gltf.parser.json)),
-    );
+    let cancelled = false;
+    try {
+      const metrics = inspectAsset(instance.scene, countGltfInventory(gltf.parser.json));
+      if (!cancelled) onReady(url, instance.scene, metrics);
+    } catch (cause) {
+      const error = cause instanceof Error ? cause : new Error("Falha ao inspecionar o modelo 3D.");
+      if (!cancelled) {
+        if (onError) onError(url, error);
+        else throw error;
+      }
+    }
     return () => {
+      cancelled = true;
       for (const material of instance.materials) material.dispose();
     };
-  }, [instance, gltf.parser, onReady]);
+  }, [url, instance, gltf.parser, onReady, onError]);
 
   useFrame(() => {
     const state = simulation.current;
